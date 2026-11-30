@@ -124,9 +124,81 @@
         }
     }
 
+    /*
+     * Payment-method dropdowns (Cash / Bank / Mobile ...) shown as tabs.
+     * The real <select> stays in the form (hidden) and keeps the value; a
+     * click sets it and fires "change" so the page's own handlers (which
+     * show the bank / mobile fields) run exactly as before.
+     */
+    var METHOD_SELECT = 'select.transactionMethod, select[id$="_transactionMethod"]';
+
+    function methodTabs(root) {
+        var selects = (root || document).querySelectorAll(METHOD_SELECT);
+        for (var i = 0; i < selects.length; i++) {
+            var sel = selects[i];
+            if (sel.dataset.tbTabs || sel.multiple) { continue; }
+            var opts = [];
+            for (var j = 0; j < sel.options.length; j++) {
+                if (sel.options[j].value !== '') { opts.push(sel.options[j]); }
+            }
+            if (opts.length < 2 || opts.length > 6) { continue; }
+            sel.dataset.tbTabs = '1';
+
+            var bar = document.createElement('div');
+            bar.className = 'tb-seg-tabs';
+            bar.setAttribute('role', 'tablist');
+            opts.forEach(function (o) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('role', 'tab');
+                b.dataset.value = o.value;
+                b.textContent = o.text;
+                bar.appendChild(b);
+            });
+            sel.parentNode.insertBefore(bar, sel.nextSibling);
+            sel.classList.add('tb-seg-source');
+
+            (function (sel, bar) {
+                function sync() {
+                    var btns = bar.querySelectorAll('button');
+                    for (var k = 0; k < btns.length; k++) {
+                        var on = btns[k].dataset.value === sel.value;
+                        btns[k].classList.toggle('is-on', on);
+                        btns[k].setAttribute('aria-selected', on ? 'true' : 'false');
+                    }
+                }
+                bar.addEventListener('click', function (e) {
+                    var b = e.target.closest('button');
+                    if (!b || b.dataset.value === sel.value) { return; }
+                    sel.value = b.dataset.value;
+                    if (window.jQuery) { window.jQuery(sel).trigger('change'); }
+                    else { sel.dispatchEvent(new Event('change', { bubbles: true })); }
+                    sync();
+                });
+                sel.addEventListener('change', sync);
+                if (window.jQuery) { window.jQuery(sel).on('change', sync); }
+                sync();
+            })(sel, bar);
+        }
+    }
+
     function ready() {
         build();
         tabsIntoHeader();
+        methodTabs();
+        // forms loaded later into the pop-up (.dialogModal) get tabs too
+        if (window.MutationObserver) {
+            new MutationObserver(function (list) {
+                for (var m = 0; m < list.length; m++) {
+                    for (var n = 0; n < list[m].addedNodes.length; n++) {
+                        var node = list[m].addedNodes[n];
+                        if (node.nodeType === 1 && (node.matches(METHOD_SELECT) || node.querySelector(METHOD_SELECT))) {
+                            methodTabs(node.parentNode || document);
+                        }
+                    }
+                }
+            }).observe(document.body, { childList: true, subtree: true });
+        }
     }
 
     if (document.readyState === 'loading') {

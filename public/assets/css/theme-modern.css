@@ -2774,7 +2774,9 @@ html[data-style] body .page-content form.search-form .input-append > .btn{
 html[data-style] body .page-content form.form-horizontal.purchase{
     margin: 0;
 }
-html[data-style] body .page-content form.form-horizontal.purchase :is(> .row-fluid, > .customer > .row-fluid, > div > .row-fluid){
+html[data-style] body .page-content form.form-horizontal.purchase > .row-fluid,
+html[data-style] body .page-content form.form-horizontal.purchase > .customer > .row-fluid,
+html[data-style] body .page-content form.form-horizontal.purchase > div > .row-fluid{
     display: flex;
     align-items: flex-start;
     gap: 8px;
@@ -3144,4 +3146,748 @@ html[data-style] body :is(.page-content, .dialogModal) :is(div, span):has(> :is(
     font-size: 13px;
     line-height: 1 !important;
     white-space: nowrap;
+}
+
+/* ==========================================================================
+   Table action buttons: one segmented group per cell
+   Any table cell with two or more .btn.mini becomes a single-line group of
+   joined white buttons; the colour class only tints the icon/text (and the
+   hover). Process / Reverse keep their label.
+   ========================================================================== */
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini){
+    white-space: nowrap;
+    font-size: 0;           /* drop the gaps between inline buttons */
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini{
+    --ic: var(--tb-text-2);
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-sizing: border-box;
+    height: 26px;
+    min-width: 28px;
+    margin: 0 0 0 -1px !important;
+    padding: 0 8px !important;
+    background: #fff !important;
+    background-image: none !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--ic) !important;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1 !important;
+    vertical-align: middle;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini:first-child{
+    margin-left: 0 !important;
+    border-radius: 6px 0 0 6px !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini:last-child{
+    border-radius: 0 6px 6px 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini > i{
+    font-size: 12px;
+    color: var(--ic) !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini:hover{
+    position: relative;
+    z-index: 1;
+    background: color-mix(in srgb, var(--ic) 10%, #fff) !important;
+    border-color: color-mix(in srgb, var(--ic) 45%, #fff) !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini.green{  --ic: #16a34a; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini.red{    --ic: #dc2626; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini.yellow{ --ic: #d97706; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini.blue{   --ic: #334155; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini.purple{ --ic: var(--tb-primary); }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini:is(.black, .dark, .grey, .default){ --ic: #475569; }
+/* labelled actions (Process, Reverse ...) read as the group's main button */
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini:has(> i + *),
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini.yellow:first-child{
+    background: color-mix(in srgb, var(--ic) 9%, #fff) !important;
+}
+
+/* ---- Pagination: one joined group, current page in the accent --------- */
+html[data-style] body .page-content .pagination{
+    margin: 12px 0 4px;
+    text-align: center;
+}
+html[data-style] body .page-content .pagination > ul,
+html[data-style] body .page-content ul.pagination{
+    display: inline-flex !important;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+}
+html[data-style] body .page-content .pagination li{
+    display: flex;
+    list-style: none;
+}
+html[data-style] body .page-content .pagination li > :is(a, span){
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 32px;
+    height: 30px;
+    margin: 0 0 0 -1px !important;
+    padding: 0 10px !important;
+    background: #fff !important;
+    background-image: none !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--tb-text-2) !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1 !important;
+    text-shadow: none !important;
+}
+html[data-style] body .page-content .pagination li:first-child > :is(a, span){
+    margin-left: 0 !important;
+    border-radius: 6px 0 0 6px !important;
+}
+html[data-style] body .page-content .pagination li:last-child > :is(a, span){
+    border-radius: 0 6px 6px 0 !important;
+}
+html[data-style] body .page-content .pagination li > a:hover{
+    position: relative;
+    z-index: 1;
+    background: var(--tb-primary-s) !important;
+    color: var(--tb-primary) !important;
+}
+html[data-style] body .page-content .pagination li:is(.active, .current) > :is(a, span){
+    position: relative;
+    z-index: 2;
+    background: var(--tb-primary) !important;
+    border-color: var(--tb-primary) !important;
+    color: #fff !important;
+}
+html[data-style] body .page-content .pagination li.disabled > :is(a, span){
+    color: var(--tb-muted) !important;
+}
+/* coloured .btn classes inside pagination follow the pager style */
+html[data-style] body .page-content .pagination li > a.btn,
+html[data-style] body .page-content .pagination a.btn{
+    --bb: #fff; --bh: var(--tb-primary-s); --bt: var(--tb-text-2); --bd: var(--tb-border-2);
+}
+/* KnpPaginator "sliding" markup: <div class="pagination"><span class="current|page|next|last">… */
+html[data-style] body .page-content div.pagination:has(> span){
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0;
+}
+html[data-style] body .page-content div.pagination > span > a,
+html[data-style] body .page-content div.pagination > span.current{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 32px;
+    height: 30px;
+    margin-left: -1px;
+    padding: 0 10px;
+    background: #fff;
+    border: 1px solid var(--tb-border-2);
+    color: var(--tb-text-2) !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+html[data-style] body .page-content div.pagination > span:first-of-type > a,
+html[data-style] body .page-content div.pagination > span.current:first-of-type{
+    margin-left: 0;
+    border-radius: 6px 0 0 6px;
+}
+html[data-style] body .page-content div.pagination > span:last-of-type > a,
+html[data-style] body .page-content div.pagination > span.current:last-of-type{
+    border-radius: 0 6px 6px 0;
+}
+html[data-style] body .page-content div.pagination > span > a:hover{
+    position: relative;
+    z-index: 1;
+    background: var(--tb-primary-s);
+    color: var(--tb-primary) !important;
+}
+html[data-style] body .page-content div.pagination > span.current{
+    position: relative;
+    z-index: 2;
+    background: var(--tb-primary);
+    border-color: var(--tb-primary);
+    color: #fff !important;
+}
+html[data-style] body .page-content .pagination li > a.btn:is(.yellow, .red, .green, .blue, .purple){
+    background: #fff !important;
+    border-color: var(--tb-border-2) !important;
+    color: var(--tb-text-2) !important;
+}
+html[data-style] body .page-content .pagination li > a.btn:is(.yellow, .red, .green, .blue, .purple):hover{
+    background: var(--tb-primary-s) !important;
+    color: var(--tb-primary) !important;
+}
+
+/* Filter group: even padding top/bottom and a gap between its rows */
+html[data-style] body .page-content .portlet-body form.search-form{
+    padding: 6px 8px !important;
+}
+html[data-style] body .page-content form.search-form > .row-fluid + .row-fluid,
+html[data-style] body .page-content form.search-form > .clearfix + .row-fluid{
+    margin-top: 6px !important;
+}
+html[data-style] body .page-content form.search-form > .row-fluid > [class*="span"] > :is(input, select, .select2-container, .input-append, .input-icon){
+    margin-bottom: 0 !important;
+}
+html[data-style] body .page-content form.search-form .input-icon > input{
+    height: 30px !important;
+}
+
+/* .input-append (field + button[s]) anywhere: one joined control, the button
+   takes exactly the field's height */
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)){
+    display: flex !important;
+    align-items: stretch;
+    margin-bottom: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)) > :is(input:not([type="hidden"]), select, .select2-container){
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)) > .btn-group{
+    display: flex;
+    margin: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)) > .btn,
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)) > .btn-group > .btn,
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)) > .add-on{
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    height: auto !important;
+    min-height: 0 !important;
+    min-width: 34px;
+    margin: 0 0 0 -1px !important;
+    padding: 0 10px !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    line-height: 1 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)) > .btn:last-child,
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)) > .btn-group:last-child > .btn:last-child,
+html[data-style] body :is(.page-content, .dialogModal) .input-append:has(> :is(input, select, .select2-container) ~ :is(.btn-group, .btn, .add-on)) > .add-on:last-child{
+    border-radius: 0 6px 6px 0 !important;
+}
+
+/* .form-actions used as a section heading: legacy gives it margin-bottom
+   -10px, so the following table slid under it. Sit flush on the content. */
+html[data-style] body .page-content .form-actions:has(> .portlet-title){
+    margin: 14px 0 0 !important;
+}
+html[data-style] body .page-content .form-actions:has(> .portlet-title):first-child{
+    margin-top: 0 !important;
+}
+html[data-style] body .page-content .form-actions:has(> .portlet-title) > .portlet-title{
+    min-height: 40px;
+    margin: 0 !important;
+    border-radius: 6px 6px 0 0 !important;
+}
+html[data-style] body .page-content .form-actions:has(> .portlet-title) + .clearfix{
+    height: 0;
+    font-size: 0;
+    line-height: 0;
+    overflow: hidden;
+}
+
+/* ---- Checkboxes and radios: native size, no legacy red "uniform" frame - */
+html[data-style] body :is(.page-content, .dialogModal) div.checker,
+html[data-style] body :is(.page-content, .dialogModal) div.radio{
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) input:is([type="checkbox"], [type="radio"]),
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .sales-right input:is([type="checkbox"], [type="radio"]){
+    -webkit-appearance: auto !important;
+    appearance: auto !important;
+    box-sizing: border-box;
+    width: 16px !important;
+    height: 16px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    accent-color: var(--tb-primary);
+    vertical-align: middle;
+}
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .sales-right:has(> input:is([type="checkbox"], [type="radio"])){
+    min-width: 0;
+    padding-right: 10px !important;
+}
+
+/* ---- Form action bar: no overflow, labels centred in the buttons ------ */
+html[data-style] body .page-content .form-actions{
+    box-sizing: border-box;
+    max-width: 100%;
+}
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) .btn{
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1 !important;
+}
+
+/* ---- Medicine POS payment box --------------------------------------- */
+/* Receivable row: its label text is forced white inline, so the row gets
+   the accent bar look used for Receivable everywhere else */
+html[data-style] body .page-content .payment-info .control-label[style*="background: red"],
+html[data-style] body .page-content .payment-info .control-label[style*="background:red"]{
+    height: auto !important;
+    min-height: 40px;
+    background: var(--tb-grad, var(--tb-primary)) !important;
+    background-color: var(--tb-primary) !important;
+    border-color: var(--tb-primary) !important;
+    line-height: 1.2 !important;
+}
+/* oversized Due / Receivable figures */
+html[data-style] body .page-content .payment-info .sales-right.dueAmount,
+html[data-style] body .page-content .payment-info .sales-right[style*="font-size"]{
+    width: auto !important;
+    padding-right: 10px !important;
+    font-size: 22px !important;
+    font-weight: 700;
+}
+html[data-style] body .page-content .form-horizontal .payment-info .sales-right input[class*="span"]{
+    font-size: 18px !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .form-horizontal .payment-info .control-group > label.control-label:is([style*="background: red"], [style*="background:red"]){
+    background: var(--tb-grad, var(--tb-primary)) !important;
+    background-color: var(--tb-primary) !important;
+    border-color: var(--tb-primary) !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .form-horizontal .payment-info .control-group > label.control-label .sales-right input.salesInput[class*="span"]#salesTemporary_received{
+    height: 32px !important;
+    margin: 4px 4px 4px 0 !important;
+    border-radius: 2px !important;
+}
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)){
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .form-horizontal .payment-info .control-group > label.control-label .sales-right :is(input, select)[class]{
+    font-size: 14px !important;
+}
+html[data-style] body .page-content .form-horizontal .payment-info .sales-right input[class*="span"]#salesTemporary_received{
+    height: 32px !important;
+    font-size: 20px !important;
+}
+
+/* ---- Item-entry row with an .input-group (Medicine POS ...): full width -- */
+html[data-style] body .page-content .particular-info > .row-fluid:has(.input-group){
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+html[data-style] body .page-content .particular-info > .row-fluid:has(.input-group)::before,
+html[data-style] body .page-content .particular-info > .row-fluid:has(.input-group)::after{
+    content: none;
+    display: none;
+}
+html[data-style] body .page-content .particular-info > .row-fluid:has(.input-group) > [class*="span"]{
+    float: none;
+    flex: 1 1 45%;
+    width: auto;
+    min-width: 0;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .particular-info > .row-fluid:has(.input-group) > [class*="span"]:has(.input-group){
+    flex: 1 1 55%;
+}
+html[data-style] body .page-content .particular-info > .row-fluid:has(.input-group) .select2-container{
+    width: 100% !important;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .particular-info .input-append:has(> .input-group){
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .particular-info .input-group{
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+}
+html[data-style] body .page-content .particular-info .input-group > input:not([type="hidden"]){
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+    height: 30px !important;
+    margin: 0 0 0 -1px !important;
+    border-radius: 0 !important;
+}
+/* checkbox: a small joined box at the start of the group */
+html[data-style] body .page-content .particular-info .input-group > :is(.checker, input[type="checkbox"]){
+    flex: 0 0 34px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 34px !important;
+    height: 30px !important;
+    margin: 0 !important;
+    background: #fff;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 4px 0 0 4px !important;
+}
+html[data-style] body .page-content .particular-info .input-group > .checker > span{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    height: auto !important;
+    background: none !important;
+}
+html[data-style] body .page-content .particular-info .input-group > input:not([type="hidden"]):first-child{
+    margin-left: 0 !important;
+    border-radius: 4px 0 0 4px !important;
+}
+html[data-style] body .page-content .particular-info .input-group > .btn{
+    flex: 0 0 auto;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    height: 30px !important;
+    margin: 0 0 0 -1px !important;
+    padding: 0 16px !important;
+    border-radius: 0 6px 6px 0 !important;
+    box-shadow: none !important;
+    line-height: 1 !important;
+}
+/* the entry row's columns sit inside an inline <form>: let it fill the row */
+html[data-style] body .page-content .particular-info > .row-fluid > form:has(.input-group){
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0;
+}
+html[data-style] body .page-content .particular-info > .row-fluid > form:has(.input-group) > [class*="span"]{
+    float: none;
+    flex: 1 1 45%;
+    width: auto;
+    min-width: 0;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .particular-info > .row-fluid > form:has(.input-group) > [class*="span"]:has(.input-group){
+    flex: 1 1 55%;
+}
+/* legacy "uniform" checkboxes: show the real checkbox, drop the sprite */
+html[data-style] body :is(.page-content, .dialogModal) div.checker span,
+html[data-style] body :is(.page-content, .dialogModal) div.radio span{
+    background: none !important;
+    width: auto !important;
+    height: auto !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) div.checker input,
+html[data-style] body :is(.page-content, .dialogModal) div.radio input{
+    opacity: 1 !important;
+    position: static !important;
+    filter: none !important;
+}
+
+/* empty spacer line (.clearfix with &nbsp;) right after the item-entry row */
+html[data-style] body .page-content :is(.particular-info, form:has(> .particular-info)) + .clearfix{
+    height: 0;
+    font-size: 0;
+    line-height: 0;
+    overflow: hidden;
+}
+
+/* Action bar laid out as an empty column + a button column (span8 + span4):
+   the buttons go to the right edge, sized to their labels */
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) > .row-fluid{
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+}
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) > .row-fluid::before,
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) > .row-fluid::after{
+    content: none;
+    display: none;
+}
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) > .row-fluid > [class*="span"]:empty{
+    display: none;
+}
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) > .row-fluid > [class*="span"]{
+    float: none;
+    width: auto;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) :is(.input-append, .btn-group)[class*="span"],
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) .input-append,
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) .btn-group{
+    display: flex !important;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    float: none !important;
+    width: auto !important;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .form-actions:not(:has(> .portlet-title)) .btn[class*="span"]{
+    width: auto !important;
+    min-width: 120px;
+    margin: 0 !important;
+}
+
+/* ---- Payment box: one 2px radius for every row, field and button ------- */
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-label,
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-group > label.control-label,
+html[data-style] body :is(.page-content, .dialogModal) .payment-info #receive-label,
+html[data-style] body :is(.page-content, .dialogModal) .payment-info :is(select, textarea, input:not([type="checkbox"]):not([type="radio"])),
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .select2-container .select2-choice,
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .row-fluid[style*="#d9b133"]{
+    border-radius: 2px !important;
+}
+/* fields inside a label row: flush with the row's right edge, square inner side */
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-label .sales-right{
+    align-self: stretch;
+}
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-label .sales-right :is(input, select):not([type="checkbox"]):not([type="radio"]){
+    height: 100% !important;
+    min-height: 30px;
+    margin: 0 !important;
+    border-radius: 0 2px 2px 0 !important;
+    box-shadow: none !important;
+}
+/* buttons joined to payment-box fields */
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .btn{
+    border-radius: 0 2px 2px 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .save-box .btn{
+    border-radius: 2px !important;
+}
+
+/* ==========================================================================
+   One field height everywhere: 30px, 13px text
+   Native selects, text-like inputs and select2 boxes all match, on every
+   page and dialog. Deliberate exceptions keep their size: inline table
+   inputs (.td-inline-input*), the large POS search (.m-wrap-bg), the
+   Receivable amount, textareas, checkboxes/radios and multi-selects.
+   ========================================================================== */
+html[data-style] body :is(.page-content, .dialogModal) :is(
+    select:not([multiple]):not([size]),
+    input:is([type="text"], [type="number"], [type="email"], [type="password"], [type="tel"], [type="date"], [type="search"], [type="url"], :not([type]))
+):not(.td-inline-input):not(.td-inline-input-qnt):not(.m-wrap-bg):not(#salesTemporary_received):not(.select2-input):not(.select2-focusser):not(.select2-offscreen){
+    box-sizing: border-box !important;
+    height: 30px !important;
+    min-height: 0 !important;
+    font-size: 13px !important;
+    line-height: 28px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .select2-container:not(.select2-container-multi) .select2-choice{
+    box-sizing: border-box !important;
+    height: 30px !important;
+    font-size: 13px !important;
+    line-height: 28px !important;
+    padding-top: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .select2-container:not(.select2-container-multi) .select2-choice > .select2-chosen{
+    line-height: 28px !important;
+}
+/* a field sitting inside a payment-box label row fills that row instead */
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-label .sales-right :is(input, select):not([type="checkbox"]):not([type="radio"]){
+    height: 100% !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .particular-info :is(input:not([type="checkbox"]):not([type="hidden"]), select),
+html[data-style] body :is(.page-content, .dialogModal) form.search-form :is(input:not([type="checkbox"]):not([type="hidden"]), select){
+    font-size: 13px !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .portlet-body .select2-container:not(.select2-container-multi) .select2-choice{
+    font-size: 13px !important;
+}
+
+/* ==========================================================================
+   Button corners: 2px everywhere (matches the payment box)
+   ========================================================================== */
+html[data-style] body :is(.page-content, .dialogModal, .header) .btn{
+    border-radius: 2px !important;
+}
+/* header buttons: separate pills with a small gap, never overlapping */
+html[data-style] body .page-content .portlet-title :is(.actions, .tools, .btn-group, .input-append):has(> .btn){
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+}
+html[data-style] body .page-content .portlet-title :is(.actions, .tools, .btn-group, .input-append) > .btn{
+    margin: 0 !important;
+}
+
+/* table cells with two or more buttons (any size): one joined group */
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn){
+    white-space: nowrap;
+    font-size: 0;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn{
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 26px;
+    min-width: 28px;
+    margin: 0 0 0 -1px !important;
+    padding: 0 8px !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-size: 11.5px;
+    line-height: 1 !important;
+    vertical-align: middle;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:first-child{
+    margin-left: 0 !important;
+    border-radius: 2px 0 0 2px !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:last-child{
+    border-radius: 0 2px 2px 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini:first-child{
+    border-radius: 2px 0 0 2px !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn.mini) > .btn.mini:last-child{
+    border-radius: 0 2px 2px 0 !important;
+}
+/* pagination and top-bar pills follow the same corner */
+html[data-style] body .page-content .pagination li:first-child > :is(a, span){ border-radius: 2px 0 0 2px !important; }
+html[data-style] body .page-content .pagination li:last-child > :is(a, span){ border-radius: 0 2px 2px 0 !important; }
+.header .navbar-inner .nav.pull-right > li > a.btn,
+.header .navbar-inner .nav.pull-right > li > a:not(.dropdown-toggle){ border-radius: 2px !important; }
+/* the same when the cell's buttons sit inside a .btn-group */
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn){
+    display: inline-flex !important;
+    white-space: nowrap;
+}
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn{
+    --ic: var(--tb-text-2);
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 26px !important;
+    min-width: 28px;
+    margin: 0 0 0 -1px !important;
+    padding: 0 8px !important;
+    background: #fff !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--ic) !important;
+    font-size: 11.5px;
+    line-height: 1 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn > i{ color: var(--ic) !important; font-size: 12px; }
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn:first-child{ margin-left: 0 !important; border-radius: 2px 0 0 2px !important; }
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn:last-child{ border-radius: 0 2px 2px 0 !important; }
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn:hover{
+    position: relative; z-index: 1;
+    background: color-mix(in srgb, var(--ic) 10%, #fff) !important;
+    border-color: color-mix(in srgb, var(--ic) 45%, #fff) !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn.green{  --ic: #16a34a; }
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn.red{    --ic: #dc2626; }
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn.yellow{ --ic: #d97706; }
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn.blue{   --ic: #334155; }
+html[data-style] body :is(.page-content, .dialogModal) td > .btn-group:has(> .btn ~ .btn) > .btn.purple{ --ic: var(--tb-primary); }
+/* the plain-td variant uses the same white segmented look */
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:not(.mini){
+    --ic: var(--tb-text-2);
+    background: #fff !important;
+    border: 1px solid var(--tb-border-2) !important;
+    color: var(--ic) !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:not(.mini) > i{ color: var(--ic) !important; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:not(.mini).green{  --ic: #16a34a; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:not(.mini).red{    --ic: #dc2626; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:not(.mini).yellow{ --ic: #d97706; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:not(.mini).blue{   --ic: #334155; }
+html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn ~ .btn) > .btn:not(.mini).purple{ --ic: var(--tb-primary); }
+
+/* Solid buttons: border the same colour as the fill (no light outline) */
+html[data-style] body :is(.page-content, .dialogModal) .btn:is(.blue, .green, .red, .yellow, .purple, .black, .dark){
+    --bd: var(--bb) !important;
+    border-color: var(--bb) !important;
+}
+html[data-style="colorful"] body :is(.page-content, .dialogModal) .portlet.box > .portlet-title .btn:is(.blue, .green, .red, .yellow, .purple, .black, .dark){
+    border-color: var(--bb) !important;
+}
+/* form-action main button */
+html[data-style] body :is(.page-content, .dialogModal) .form-actions:not(:has(> .portlet-title)) :is(button[type="submit"], input[type="submit"], .btn.confirmSubmit),
+html[data-style] body :is(.page-content, .dialogModal) .form-actions:not(:has(> .portlet-title)) .btn:has(> :is(.icon-save, .fa-save, .icon-ok, .fa-check)){
+    border-color: var(--bb) !important;
+}
+/* coloured (non-submit) buttons in the action bar keep their colour, with
+   a matching border */
+html[data-style] body :is(.page-content, .dialogModal) .form-actions:not(:has(> .portlet-title)) .btn.yellow:not([type="submit"]){
+    background: #f59e0b !important;
+    border-color: #f59e0b !important;
+    color: #fff !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .form-actions:not(:has(> .portlet-title)) .btn.yellow:not([type="submit"]):hover{
+    background: #d97706 !important;
+    border-color: #d97706 !important;
+}
+
+/* ---- Payment-method tabs (theme-switcher.js turns the select into these) */
+html[data-style] body :is(.page-content, .dialogModal) select.tb-seg-source{
+    display: none !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .tb-seg-tabs{
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+}
+html[data-style] body :is(.page-content, .dialogModal) .tb-seg-tabs > button{
+    flex: 1 1 0;
+    height: 30px;
+    margin: 0 0 0 -1px;
+    padding: 0 10px;
+    background: #fff;
+    border: 1px solid var(--tb-border-2);
+    border-radius: 0;
+    color: var(--tb-text-2);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+html[data-style] body :is(.page-content, .dialogModal) .tb-seg-tabs > button:first-child{
+    margin-left: 0;
+    border-radius: 2px 0 0 2px;
+}
+html[data-style] body :is(.page-content, .dialogModal) .tb-seg-tabs > button:last-child{
+    border-radius: 0 2px 2px 0;
+}
+html[data-style] body :is(.page-content, .dialogModal) .tb-seg-tabs > button:hover{
+    background: var(--tb-primary-s);
+    color: var(--tb-primary);
+}
+html[data-style] body :is(.page-content, .dialogModal) .tb-seg-tabs > button.is-on{
+    position: relative;
+    z-index: 1;
+    background: var(--tb-primary);
+    border-color: var(--tb-primary);
+    color: #fff;
 }

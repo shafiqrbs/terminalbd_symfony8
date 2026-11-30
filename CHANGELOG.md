@@ -22,9 +22,27 @@ Each entry is written in English first, then in Bangla.
 - Filter forms: every control is 30px high on one line, and the invoice / date inputs and search button form one joined control.
 - A field followed by its button (for example customer + Add New) is one joined control of the same height.
 - The file-upload picker has the same 30px height, with its button joined.
+- One field size everywhere: every dropdown, text field and searchable field is 30px high with 13px text, on pages and in dialogs. The exceptions are the small inline table inputs and the large POS search.
+- Payment-method dropdowns (Cash / Bank / Mobile) are shown as one-click tabs. The real select still holds the value and runs the page's own change logic.
+- Table action buttons in a row (Process, edit, delete, print, view …) form one joined group on a single line: white buttons with coloured icons.
+- Pagination is one joined group of buttons, with the current page in the accent colour.
+- Buttons have 2px corners everywhere. Solid buttons have a border the same colour as their fill, and header buttons have even gaps.
+- Payment box:
+  - every row, field and button uses a 2px radius;
+  - fields inside a row sit flush;
+  - the Receivable row is an accent bar with a readable label.
+- Medicine POS:
+  - the item-entry row fills the full width;
+  - the empty band under it is gone;
+  - POS PRINT / SAVE sit at the right edge of the action bar.
+- Report section headers (Sales Summary and others) sit flush on their tables. The filter group has even padding, with a gap between its rows.
 
 #### Fixed
 - Petty Cash → New (and Employee Transaction → New) no longer hide the top bar and sidebar. Their `print.css` now applies only when printing.
+- The Medicine POS page no longer scrolls sideways: an over-wide checkbox and the action bar were wider than the window.
+- Checkboxes no longer show the old red "uniform" frame; the real checkbox is shown in the accent colour.
+- The search button beside a field (for example the patient invoice search) is now the same height as the field and joined to it.
+- Two CSS rules written with an invalid `:is(> …)` selector were silently ignored by browsers; they are rewritten.
 
 ### বাংলা
 
@@ -43,9 +61,27 @@ Each entry is written in English first, then in Bangla.
 - ফিল্টার ফর্ম: সব কন্ট্রোল ৩০px উচ্চতায় এক লাইনে; ইনভয়েস / তারিখের ইনপুট ও সার্চ বাটন একসাথে এক বক্সে।
 - কোনো ফিল্ড ও তার বাটন (যেমন কাস্টমার + Add New) একই উচ্চতায় একসাথে এক বক্সে।
 - ফাইল আপলোড বক্স একই ৩০px উচ্চতায়, বাটন সংযুক্ত।
+- সব জায়গায় একই ফিল্ড সাইজ: পেজ ও ডায়ালগে সব ড্রপডাউন, টেক্সট ফিল্ড ও সার্চযোগ্য ফিল্ড ৩০px উচ্চতায় ও ১৩px লেখায়। ব্যতিক্রম শুধু টেবিলের ছোট ইনলাইন ইনপুট ও বড় POS সার্চ।
+- পেমেন্ট মেথড ড্রপডাউন (Cash / Bank / Mobile) এখন এক ক্লিকের ট্যাব। আসল select-এ মান থাকে এবং পেজের নিজস্ব change লজিক আগের মতোই চলে।
+- টেবিলের সারির অ্যাকশন বাটনগুলো (Process, edit, delete, print, view …) এক লাইনে একসাথে এক গ্রুপে: সাদা বাটন, রঙিন আইকন।
+- পেজিনেশন একসাথে এক বাটন গ্রুপে, বর্তমান পেজ অ্যাকসেন্ট রঙে।
+- সব জায়গায় বাটনের কোণা ২px। সলিড বাটনের বর্ডার তার রঙেরই, হেডারের বাটনগুলোর মাঝে সমান ফাঁক।
+- পেমেন্ট বক্স:
+  - প্রতিটি সারি, ফিল্ড ও বাটন ২px রেডিয়াসে;
+  - সারির ভিতরের ফিল্ড সমান্তরালে বসানো;
+  - Receivable সারি অ্যাকসেন্ট বারে, লেবেল পড়া যায়।
+- মেডিসিন POS:
+  - আইটেম-এন্ট্রি সারি পুরো প্রস্থে;
+  - নিচের ফাঁকা অংশ সরানো হয়েছে;
+  - POS PRINT / SAVE অ্যাকশন বারের ডান প্রান্তে।
+- রিপোর্টের সেকশন হেডার (Sales Summary ইত্যাদি) টেবিলের সাথে লাগানো। ফিল্টার গ্রুপে উপরে-নিচে সমান প্যাডিং ও সারির মাঝে ফাঁক।
 
 #### সংশোধন
 - Petty Cash → New (এবং Employee Transaction → New) পেজে আর টপ বার ও সাইডবার লুকিয়ে যায় না; এদের `print.css` এখন শুধু প্রিন্টের সময় প্রয়োগ হয়।
+- মেডিসিন POS পেজ আর পাশে স্ক্রল হয় না; একটি অতিরিক্ত চওড়া চেকবক্স ও অ্যাকশন বার উইন্ডোর চেয়ে চওড়া ছিল।
+- চেকবক্সে আর পুরনো লাল "uniform" ফ্রেম নেই; আসল চেকবক্স অ্যাকসেন্ট রঙে দেখায়।
+- ফিল্ডের পাশের সার্চ বাটন (যেমন পেশেন্ট ইনভয়েস সার্চ) এখন ফিল্ডের সমান উচ্চতায় ও একসাথে লাগানো।
+- অবৈধ `:is(> …)` সিলেক্টরে লেখা দুটি CSS রুল ব্রাউজার চুপচাপ উপেক্ষা করছিল; সেগুলো ঠিক করে লেখা হয়েছে।
 
 ## 2026-11-30
 
