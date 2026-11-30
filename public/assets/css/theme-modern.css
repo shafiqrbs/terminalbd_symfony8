@@ -4326,3 +4326,17 @@ html[data-style] body :is(.page-content, .dialogModal) .controls:has(> :is(input
     border-radius: 0 2px 2px 0 !important;
     white-space: nowrap;
 }
+
+/* collapsed-sidebar fly-out: as wide as its longest item, one line each */
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu{
+    width: max-content !important;
+    min-width: 240px;
+    max-width: 420px;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu li > a{
+    white-space: nowrap;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > a{
+    min-width: 240px;
+    box-sizing: border-box;
+}
