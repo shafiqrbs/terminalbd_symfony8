@@ -341,9 +341,9 @@ class PrescriptionController extends AbstractController
         $inWords = $this->toolManager->intToWords($entity->getPayment());
 
         if($hospital->isCustomPrint() == 1){
-            $template = "Print/{$hospital->getGlobalOption()->getId()}:{$entity->getPrintFor()}";
+            $template = "Print/{$hospital->getGlobalOption()->getId()}/{$entity->getPrintFor()}";
         }else{
-            $template = "Print:{$entity->getPrintFor()}";
+            $template = "Print/{$entity->getPrintFor()}";
         }
         return $this->render("Hospital/{$template}.html.twig", array(
             'entity'                => $entity,
@@ -369,9 +369,9 @@ class PrescriptionController extends AbstractController
         $inWords = $this->toolManager->intToWords($entity->getPayment());
 
         if($hospital->isCustomPrint() == 1){
-            $template = "Print/{$hospital->getGlobalOption()->getId()}:prescription";
+            $template = "Print/{$hospital->getGlobalOption()->getId()}/prescription";
         }else{
-            $template = "Print:prescription";
+            $template = "Print/prescription";
         }
         $barcode = $this->getBarcode($entity->getInvoice());
         return $this->render("Hospital/{$template}.html.twig", array(

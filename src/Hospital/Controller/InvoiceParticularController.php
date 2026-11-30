@@ -546,9 +546,9 @@ class InvoiceParticularController extends AbstractController
         }
         $hospital = $global->getHospitalConfig();
         if($hospital->isCustomPrint() == 1){
-            $template = "Print/{$global->getId()}:pathological";
+            $template = "Print/{$global->getId()}/pathological";
         }else{
-            $template = "InvoiceParticular:pathologicalReportPrint";
+            $template = "InvoiceParticular/pathologicalReportPrint";
         }
         return $this->render("Hospital/{$template}.html.twig", array(
             'entity'            => $entity,
@@ -628,13 +628,13 @@ class InvoiceParticularController extends AbstractController
             }
         endforeach;
 
-        $template = "InvoiceParticular:pathologicalGroupReportPrint";
+        $template = "InvoiceParticular/pathologicalGroupReportPrint";
 
         $hospital = $global->getHospitalConfig();
         if($hospital->isCustomPrint() == 1){
-            $template = "Print/{$global->getId()}:pathologicalGroupReportPrint";
+            $template = "Print/{$global->getId()}/pathologicalGroupReportPrint";
         }else{
-            $template = "InvoiceParticular:pathologicalGroupReportPrint";
+            $template = "InvoiceParticular/pathologicalGroupReportPrint";
         }
         return $this->render("Hospital/{$template}.html.twig", array(
              'reportGroup'            => $entity,

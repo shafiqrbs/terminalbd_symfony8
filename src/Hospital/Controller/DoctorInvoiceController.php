@@ -260,9 +260,9 @@ class DoctorInvoiceController extends AbstractController
         $hospital = $this->getUser()->getGlobalOption()->getHospitalConfig();
         $inWords = $this->toolManager->intToWords($invoice->getPayment());
         if($hospital->isCustomPrint() == 1){
-            $template = "DoctorInvoice:print/{$hospital->getGlobalOption()->getSubDomain()}";
+            $template = "DoctorInvoice/print/{$hospital->getGlobalOption()->getSubDomain()}";
         }else{
-            $template = "DoctorInvoice:print";
+            $template = "DoctorInvoice/print";
         }
         $entity = $invoice->getHmsInvoice();
         return $this->render("Hospital/{$template}.html.twig", array(

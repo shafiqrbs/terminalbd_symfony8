@@ -791,9 +791,9 @@ class InvoiceController extends AbstractController
         }
 
         if($hospital->isCustomPrint() == 1){
-            $template = "Print/{$hospital->getGlobalOption()->getId()}:{$entity->getPrintFor()}";
+            $template = "Print/{$hospital->getGlobalOption()->getId()}/{$entity->getPrintFor()}";
         }else{
-            $template = "Print:{$entity->getPrintFor()}";
+            $template = "Print/{$entity->getPrintFor()}";
         }
         return $this->render("Hospital/{$template}.html.twig", array(
             'entity'                => $entity,
@@ -821,9 +821,9 @@ class InvoiceController extends AbstractController
         $inWords = $this->toolManager->intToWords($entity->getPayment());
 
         if($hospital->isCustomPrint() == 1){
-            $template = "Print/{$hospital->getGlobalOption()->getId()}:{$entity->getPrintFor()}";
+            $template = "Print/{$hospital->getGlobalOption()->getId()}/{$entity->getPrintFor()}";
         }else{
-            $template = "Print:{$entity->getPrintFor()}";
+            $template = "Print/{$entity->getPrintFor()}";
         }
         return $this->render("Hospital/{$template}.html.twig", array(
             'entity'                => $entity,

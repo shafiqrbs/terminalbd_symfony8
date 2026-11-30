@@ -940,19 +940,19 @@ class InvoiceAdmissionController extends AbstractController
         $hospital = $entity->getHospitalConfig();
         if($hospital->isCustomPrint() == 1){
             if(in_array($entity->getProcess(),array('Admitted'))){
-                $template = "Print/{$hospital->getGlobalOption()->getId()}:admitted";
+                $template = "Print/{$hospital->getGlobalOption()->getId()}/admitted";
             }elseif(in_array($entity->getProcess(),array('Released'))){
-                $template = "Print/{$hospital->getGlobalOption()->getId()}:released";
+                $template = "Print/{$hospital->getGlobalOption()->getId()}/released";
             }elseif(in_array($entity->getProcess(),array('Dead'))){
-                $template = "Print/{$hospital->getGlobalOption()->getId()}:dead";
+                $template = "Print/{$hospital->getGlobalOption()->getId()}/dead";
             }
         }else{
             if(in_array($entity->getProcess(),array('Admitted'))){
-                $template = "Print:admission";
+                $template = "Print/admission";
             }elseif(in_array($entity->getProcess(),array('Released'))){
-                $template = "Print:released";
+                $template = "Print/released";
             }elseif(in_array($entity->getProcess(),array('Dead'))){
-                $template = "Print:dead";
+                $template = "Print/dead";
             }
         }
         return $this->render("Hospital/{$template}.html.twig", array(
