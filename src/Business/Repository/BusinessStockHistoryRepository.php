@@ -34,7 +34,7 @@ class BusinessStockHistoryRepository extends EntityRepository
         $qb = $this->createQueryBuilder('e');
         $qb->join('e.item','i');
         $qb->join('e.wearHouse','wh');
-        $qb->select('(COALESCE(SUM(e.quantity),0) AS quantity');
+        $qb->select('COALESCE(SUM(e.quantity),0) AS quantity');
         $qb->addSelect('i.id as itemId','i.name');
         $qb->addSelect('wh.id as wearHouseId','wh.name as wearHouse');
         $qb->where('i.id IN (:config)')->setParameter('config', $arrs) ;
@@ -54,7 +54,7 @@ class BusinessStockHistoryRepository extends EntityRepository
     public function getItemOpeningQuantity(BusinessParticular $item){
         $em = $this->getEntityManager();
         $qb = $this->createQueryBuilder('e');
-        $qb->select('(COALESCE(SUM(e.quantity),0) AS openingQuantity');
+        $qb->select('COALESCE(SUM(e.quantity),0) AS openingQuantity');
         $qb->where("e.item = :item")->setParameter('item', $item->getId());
         $result = $qb->getQuery()->getSingleResult();
         $openingQuantity = $result['openingQuantity'];

@@ -561,7 +561,7 @@ HAVING customerBalance > 0 ORDER BY vendor.`companyName` ASC";
     public function vendorOutstanding($globalOption,$head,$data)
     {
         $qb = $this->createQueryBuilder('e');
-        $qb->select('(COALESCE(SUM(e.purchaseAmount),0) AS purchaseAmount, COALESCE(SUM(e.payment),0) AS payment');
+        $qb->select('COALESCE(SUM(e.purchaseAmount),0) AS purchaseAmount, COALESCE(SUM(e.payment),0) AS payment');
 	    $qb->addSelect('e.companyName as vendorName');
         $qb->where("e.globalOption = :globalOption");
         $qb->setParameter('globalOption', $globalOption);

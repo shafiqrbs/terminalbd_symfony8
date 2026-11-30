@@ -25,7 +25,7 @@ class RestaurantStockHistoryRepository extends EntityRepository
     public function getItemOpeningQuantity(Particular $item){
         $em = $this->getEntityManager();
         $qb = $this->createQueryBuilder('e');
-        $qb->select('(COALESCE(SUM(e.quantity),0) AS openingQuantity');
+        $qb->select('COALESCE(SUM(e.quantity),0) AS openingQuantity');
         $qb->where("e.item = :item")->setParameter('item', $item->getId());
         $result = $qb->getQuery()->getSingleResult();
         $openingQuantity = $result['openingQuantity'];
