@@ -302,7 +302,7 @@ class StockController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'globalOption' => $option));
+            ), 'option' => $option));
         return $form;
     }
 
@@ -345,7 +345,7 @@ class StockController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'globalOption' => $option));
+            ), 'option' => $option));
         return $form;
     }
     /**
