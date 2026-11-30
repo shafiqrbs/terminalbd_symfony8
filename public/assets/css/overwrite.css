@@ -732,45 +732,116 @@ ul.ui-autocomplete li:hover , ul.ui-autocomplete li a:hover{
     box-shadow: none !important;
 }
 
-/* Page header: put the page title and the breadcrumb on one compact line.
-   Every page uses <h3 class="page-title"> followed by <ul class="breadcrumb">
-   inside the same .span12, so this is styled here instead of in 760 templates. */
-.span12:has(> h3.page-title + ul.breadcrumb){
+/* Page header: the page title and the breadcrumb sit on one line inside a
+   light card. Every page uses <h3 class="page-title"> followed by
+   <ul class="breadcrumb"> in the same .span12, so it is styled here instead
+   of in 760 templates. */
+:is(.span12, .col-md-12):has(> h3:is(.page-title, [class$="-title"]) + ul.breadcrumb){
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-top: 8px;
-    margin-bottom: 8px;
+    gap: 16px;
+    margin: 12px 0 14px;
+    padding: 8px 16px;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-left: 4px solid var(--tb-primary, #35aa47);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .06);
 }
-.span12 > h3.page-title:has(+ ul.breadcrumb){
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]):has(+ ul.breadcrumb){
     flex: 0 0 auto;
     margin: 0;
-    font-size: 20px;
-    line-height: 32px;
+    padding-right: 16px;
+    border-right: 1px solid #e3e8ee;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 28px;
     letter-spacing: 0;
+    color: #2b3643;
     white-space: nowrap;
 }
-.span12 > h3.page-title + ul.breadcrumb{
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb{
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
     align-items: center;
     flex-wrap: nowrap;
     margin: 0;
-    padding: 4px 10px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    font-size: 13px;
+    line-height: 28px;
 }
-.span12 > h3.page-title + ul.breadcrumb > li{
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li{
+    display: inline-flex;
+    align-items: center;
     white-space: nowrap;
+    color: #8a96a3;
+    text-shadow: none;
 }
-.span12 > h3.page-title + ul.breadcrumb > li.pull-right{
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li > a{
+    color: #5b6b7d;
+    font-size: 13px;
+    text-decoration: none;
+}
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li > a:hover{
+    color: var(--tb-primary, #35aa47);
+}
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li:nth-last-child(1 of :not(.pull-right)) > a{
+    color: #2b3643;
+    font-weight: 600;
+    pointer-events: none;
+}
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li > i{
+    margin-right: 6px;
+    font-size: 14px;
+    color: #9aa6b2;
+}
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li > span[class^="icon-angle"]{
+    margin: 0 8px;
+    font-size: 12px;
+    color: #c0c8d0;
+}
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li.pull-right{
     float: none;
     margin-left: auto;
 }
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li.pull-right.btn{
+    padding: 2px 12px;
+    font-size: 12px;
+    line-height: 22px;
+    color: #4a5866 !important;
+    background: #f3f6f9 !important;
+    border: 1px solid #e1e6ec;
+    border-radius: 14px !important;
+    box-shadow: none;
+    text-shadow: none;
+    opacity: 1;
+    cursor: default;
+}
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb > li.pull-right.btn > i{
+    margin-right: 6px;
+    color: var(--tb-primary, #35aa47);
+}
 @media (max-width: 767px){
-    .span12:has(> h3.page-title + ul.breadcrumb){
+    :is(.span12, .col-md-12):has(> h3:is(.page-title, [class$="-title"]) + ul.breadcrumb){
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    :is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]):has(+ ul.breadcrumb){
+        border-right: 0;
+        padding-right: 0;
+    }
+    :is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]) + ul.breadcrumb{
+        flex-basis: 100%;
         flex-wrap: wrap;
     }
-    .span12 > h3.page-title + ul.breadcrumb{
-        flex-basis: 100%;
-    }
+}
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]):has(+ ul.breadcrumb) small{
+    margin-left: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #8a96a3;
 }

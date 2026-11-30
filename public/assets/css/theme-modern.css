@@ -1,0 +1,1355 @@
+/* ==========================================================================
+   Modern admin theme
+   A single skin over the legacy Metronic/Bootstrap 2 styles. It is loaded
+   after overwrite.css and before each page's own cssBlock, so page-specific
+   styles still win. Many legacy rules use !important, which is why some of
+   the rules below need it too.
+   ========================================================================== */
+
+:root{
+    --tb-bg:        #f3f5f9;
+    --tb-surface:   #ffffff;
+    --tb-subtle:    #f8fafc;
+    --tb-border:    #e3e8ee;
+    --tb-border-2:  #d5dce5;
+    --tb-text:      #1f2937;
+    --tb-text-2:    #475569;
+    --tb-muted:     #8a96a3;
+    --tb-success:   #16a34a;
+    --tb-danger:    #dc2626;
+    --tb-warning:   #d97706;
+    --tb-purple:    #7c3aed;
+    --tb-radius:    6px;
+    --tb-shadow:    0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+
+    /* Accent colour: set by html[data-accent] below */
+    --tb-primary:   #2563eb;
+    --tb-primary-h: #1d4ed8;
+    --tb-primary-s: color-mix(in srgb, var(--tb-primary) 9%, #fff);
+
+    /* Top bar: set by html[data-topbar] below (default dark) */
+    --top-bg:       #0f172a;
+    --top-text:     #ffffff;
+    --top-line:     rgba(255, 255, 255, .06);
+
+    /* Sidebar: set by html[data-sidebar] below (default light) */
+    --sb-bg:          #ffffff;
+    --sb-line:        #e3e8ee;
+    --sb-text:        #475569;
+    --sb-text-strong: #1f2937;
+    --sb-muted:       #8a96a3;
+    --sb-hover:       #f8fafc;
+    --sb-active:      var(--tb-primary);
+    --sb-active-bg:   var(--tb-primary-s);
+}
+
+/* ---- Accent colours ------------------------------------------------------ */
+html[data-accent="blue"]   { --tb-primary: #2563eb; --tb-primary-h: #1d4ed8; }
+html[data-accent="indigo"] { --tb-primary: #4f46e5; --tb-primary-h: #4338ca; }
+html[data-accent="teal"]   { --tb-primary: #0d9488; --tb-primary-h: #0f766e; }
+html[data-accent="green"]  { --tb-primary: #16a34a; --tb-primary-h: #15803d; }
+html[data-accent="purple"] { --tb-primary: #7c3aed; --tb-primary-h: #6d28d9; }
+html[data-accent="rose"]   { --tb-primary: #e11d48; --tb-primary-h: #be123c; }
+html[data-accent="orange"] { --tb-primary: #ea580c; --tb-primary-h: #c2410c; }
+html[data-accent="slate"]  { --tb-primary: #475569; --tb-primary-h: #334155; }
+html[data-accent]{ --tb-primary-s: color-mix(in srgb, var(--tb-primary) 9%, #fff); --sb-active: var(--tb-primary); --sb-active-bg: var(--tb-primary-s); }
+
+/* ---- Top bar styles ------------------------------------------------------ */
+html[data-topbar="light"]  { --top-bg: #ffffff; --top-text: #1f2937; --top-line: #e3e8ee; }
+html[data-topbar="accent"] { --top-bg: var(--tb-primary); --top-text: #ffffff; --top-line: rgba(255, 255, 255, .12); }
+
+/* ---- Sidebar styles ------------------------------------------------------ */
+html[data-sidebar="dark"]{
+    --sb-bg: #0f172a; --sb-line: #1e293b; --sb-text: #cbd5e1; --sb-text-strong: #ffffff;
+    --sb-muted: #64748b; --sb-hover: rgba(255, 255, 255, .06);
+    --sb-active: #ffffff; --sb-active-bg: color-mix(in srgb, var(--tb-primary) 55%, #0f172a);
+}
+html[data-sidebar="accent"]{
+    --sb-bg: color-mix(in srgb, var(--tb-primary) 88%, #000); --sb-line: rgba(255, 255, 255, .14);
+    --sb-text: rgba(255, 255, 255, .82); --sb-text-strong: #ffffff; --sb-muted: rgba(255, 255, 255, .55);
+    --sb-hover: rgba(255, 255, 255, .10); --sb-active: #ffffff; --sb-active-bg: rgba(255, 255, 255, .18);
+}
+
+
+/* ---- Base --------------------------------------------------------------- */
+body{
+    background: var(--tb-bg) !important;
+    color: var(--tb-text);
+    -webkit-font-smoothing: antialiased;
+}
+.page-content{
+    background: var(--tb-bg) !important;
+}
+.page-content a:not(.btn){
+    color: var(--tb-primary);
+}
+
+/* ---- Top bar ------------------------------------------------------------ */
+.header.navbar-inverse .navbar-inner{
+    background: var(--top-bg) !important;
+    border-bottom: 1px solid var(--top-line);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+}
+.header .brand,
+.header .navbar-inner .brand{
+    color: var(--top-text) !important;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+.header .nav > li > a,
+.header .nav > li > .btn{
+    border-radius: 4px;
+}
+
+.header .navbar-inner .nav > li.dropdown > a,
+.header .navbar-inner .nav > li.dropdown > a .username,
+.header .navbar-inner .nav > li.dropdown > a > i{
+    color: var(--top-text) !important;
+}
+.mobile-nav, .mobile-nav i{ color: var(--top-text) !important; }
+
+/* ---- Sidebar ------------------------------------------------------------ */
+.page-sidebar,
+.page-sidebar .page-sidebar-menu{
+    background: var(--sb-bg) !important;
+}
+.page-sidebar{
+    border-right: 1px solid var(--sb-line);
+}
+ul.page-sidebar-menu > li > a,
+.page-sidebar .page-sidebar-menu > li > a{
+    margin: 2px 8px;
+    padding: 9px 12px !important;
+    border: 0 !important;
+    border-radius: var(--tb-radius);
+    background: transparent !important;
+    color: var(--sb-text) !important;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+ul.page-sidebar-menu > li > a > i,
+.page-sidebar .page-sidebar-menu > li > a > i{
+    color: var(--sb-muted) !important;
+}
+ul.page-sidebar-menu > li > a:hover,
+ul.page-sidebar-menu > li.open > a{
+    background: var(--sb-hover) !important;
+    color: var(--sb-text-strong) !important;
+}
+ul.page-sidebar-menu > li.active > a,
+ul.page-sidebar-menu > li.current_ancestor > a{
+    background: var(--sb-active-bg) !important;
+    color: var(--sb-active) !important;
+    box-shadow: inset 3px 0 0 var(--sb-active);
+}
+ul.page-sidebar-menu > li.active > a > i,
+ul.page-sidebar-menu > li.current_ancestor > a > i,
+.page-sidebar .page-sidebar-menu > li.active > a > i{
+    color: var(--sb-active) !important;
+}
+ul.page-sidebar-menu > li > a .selected,
+ul.page-sidebar-menu > li.current_ancestor > a .selected{
+    display: none !important;
+}
+ul.page-sidebar-menu ul.sub-menu,
+.page-sidebar .page-sidebar-menu .sub-menu{
+    background: transparent !important;
+    margin: 2px 0 6px !important;
+}
+ul.page-sidebar-menu > li > ul.sub-menu > li > a,
+.page-sidebar .page-sidebar-menu .sub-menu > li > a{
+    margin: 0 8px 0 20px;
+    padding: 6px 12px !important;
+    border: 0 !important;
+    border-left: 1px solid var(--sb-line) !important;
+    border-radius: 0 4px 4px 0;
+    background: transparent !important;
+    color: var(--sb-text) !important;
+    font-size: 13px;
+    font-weight: 400;
+}
+.page-sidebar .page-sidebar-menu .sub-menu > li > a > i{
+    color: var(--sb-muted) !important;
+}
+.page-sidebar .page-sidebar-menu .sub-menu > li > a:hover{
+    background: var(--sb-hover) !important;
+    color: var(--sb-text-strong) !important;
+}
+.page-sidebar .page-sidebar-menu .sub-menu > li.active > a,
+.page-sidebar .page-sidebar-menu .sub-menu > li.current > a,
+.page-sidebar .page-sidebar-menu .sub-menu > li.current_ancestor > a{
+    border-left-color: var(--sb-active) !important;
+    color: var(--sb-active) !important;
+    font-weight: 500;
+}
+.page-sidebar .sidebar-toggler{
+    opacity: .7;
+}
+
+/* ---- Portlets (panels) -------------------------------------------------- */
+.portlet.box{
+    background: var(--tb-surface) !important;
+    border: 1px solid var(--tb-border) !important;
+    border-top: 3px solid var(--tb-primary) !important;
+    border-radius: var(--tb-radius);
+    box-shadow: var(--tb-shadow);
+    padding: 0 !important;
+}
+.portlet.box.blue,  .portlet.box.sky-blue, .portlet.box.royal-blue{ border-top-color: var(--tb-primary) !important; }
+.portlet.box.red{    border-top-color: var(--tb-danger) !important; }
+.portlet.box.yellow{ border-top-color: var(--tb-warning) !important; }
+.portlet.box.purple{ border-top-color: var(--tb-purple) !important; }
+.portlet.box.grey, .portlet.box.silver{ border-top-color: #64748b !important; }
+
+.portlet.box > .portlet-title{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 46px;
+    margin: 0 !important;
+    padding: 6px 14px !important;
+    background: var(--tb-surface) !important;
+    border-bottom: 1px solid var(--tb-border) !important;
+    border-radius: var(--tb-radius) var(--tb-radius) 0 0;
+    color: var(--tb-text) !important;
+}
+.portlet.box > .portlet-title > .caption{
+    float: none;
+    flex: 1 1 auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--tb-text) !important;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 32px;
+}
+.portlet.box > .portlet-title > .caption > i{
+    margin-right: 8px;
+    color: var(--tb-primary) !important;
+}
+.portlet.box.blue > .portlet-title > .caption > i,
+.portlet.box.sky-blue > .portlet-title > .caption > i{ color: var(--tb-primary) !important; }
+.portlet.box.red > .portlet-title > .caption > i{ color: var(--tb-danger) !important; }
+.portlet.box.yellow > .portlet-title > .caption > i{ color: var(--tb-warning) !important; }
+.portlet.box.purple > .portlet-title > .caption > i{ color: var(--tb-purple) !important; }
+.portlet.box > .portlet-title > .actions,
+.portlet.box > .portlet-title > .tools{
+    float: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 !important;
+}
+.portlet.box > .portlet-title > .actions > .btn,
+.portlet.box > .portlet-title > .actions .btn{
+    margin: 0 !important;
+}
+.portlet.box > .portlet-title > .tools > a{
+    filter: invert(.55);
+}
+.portlet.box > .portlet-body{
+    padding: 14px !important;
+    background: var(--tb-surface) !important;
+    border: 0 !important;
+    border-radius: 0 0 var(--tb-radius) var(--tb-radius);
+}
+
+/* ---- Coloured header rows and filter bars (head-*) ---------------------- */
+.head-green, .head-blue, .head-grey, .head-gray, .head-red, .head-black,
+.head-yellow, .head-purple, .head-royal, .head-feroza, .head-silver,
+.head-sky-blue, .head-bottle-green{
+    background: var(--tb-subtle) !important;
+    border: 1px solid var(--tb-border) !important;
+    border-radius: 0;
+    color: var(--tb-text-2) !important;
+}
+div.head-green, div.head-blue, div.head-grey, div.head-gray, div.head-red,
+div.head-black, div.head-yellow, div.head-purple, div.head-royal,
+div.head-feroza, div.head-silver, div.head-sky-blue, div.head-bottle-green{
+    border-radius: var(--tb-radius);
+}
+tr[class^="head-"] > th,
+tr[class^="head-"] > td,
+thead tr[class*="head-"] th{
+    color: var(--tb-text-2) !important;
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: none;
+    border-bottom: 1px solid var(--tb-border-2) !important;
+}
+tr[class^="head-"] a{
+    color: var(--tb-text-2) !important;
+}
+
+/* ---- Tables ------------------------------------------------------------- */
+.page-content .table{
+    background: var(--tb-surface);
+    border-color: var(--tb-border) !important;
+    border-radius: 0;
+}
+.page-content .table th,
+.page-content .table td{
+    border-color: var(--tb-border) !important;
+    vertical-align: middle;
+}
+.page-content .table thead th{
+    background: var(--tb-subtle);
+    color: var(--tb-text-2);
+    font-weight: 600;
+}
+.page-content .table-condensed th,
+.page-content .table-condensed td{
+    padding: 7px 8px;
+}
+.page-content .table-striped tbody > tr:nth-child(odd) > td,
+.page-content .table-striped tbody > tr:nth-child(odd) > th{
+    background-color: #fbfcfd;
+}
+.page-content .table-hover tbody tr:hover > td,
+.page-content .table-striped tbody tr:hover > td{
+    background-color: #f1f5ff;
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.page-content .btn,
+.modal .btn{
+    border-radius: 4px !important;
+    box-shadow: none;
+    text-shadow: none;
+    font-weight: 500;
+    transition: background-color .15s, box-shadow .15s;
+}
+.btn.blue{   background-color: var(--tb-primary); }
+.btn.green{  background-color: var(--tb-success); }
+.btn.red{    background-color: var(--tb-danger); }
+.btn.yellow{ background-color: #eab308; }
+.btn.purple{ background-color: var(--tb-purple); }
+.btn.blue:hover,   .btn.blue:focus{   background-color: #1d4ed8 !important; }
+.btn.green:hover,  .btn.green:focus{  background-color: #15803d !important; }
+.btn.red:hover,    .btn.red:focus{    background-color: #b91c1c !important; }
+.btn.purple:hover, .btn.purple:focus{ background-color: #6d28d9 !important; }
+.page-content .btn.mini{
+    padding: 2px 7px;
+}
+
+/* ---- Form fields -------------------------------------------------------- */
+.page-content input[type="text"],
+.page-content input[type="number"],
+.page-content input[type="email"],
+.page-content input[type="password"],
+.page-content input[type="tel"],
+.page-content input[type="date"],
+.page-content select,
+.page-content textarea,
+.page-content input.m-wrap,
+.page-content select.m-wrap,
+.page-content textarea.m-wrap{
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 4px;
+    background-color: #fff;
+    color: var(--tb-text);
+    box-shadow: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+.page-content input:focus,
+.page-content select:focus,
+.page-content textarea:focus{
+    border-color: var(--tb-primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tb-primary) 15%, transparent) !important;
+    outline: 0;
+}
+.page-content .input-append input,
+.page-content .input-append select{
+    border-radius: 4px 0 0 4px;
+}
+.page-content .input-prepend input,
+.page-content .input-prepend select{
+    border-radius: 0 4px 4px 0;
+}
+.page-content .select2-container .select2-choice,
+.page-content .select2-container-multi .select2-choices{
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 4px;
+    background: #fff !important;
+}
+.search-form select[class*="span"].m-wrap,
+.search-form textarea[class*="span"].m-wrap,
+.search-form input[class*="span"].m-wrap,
+.search-form .select2-container{
+    border: 1px solid var(--tb-border-2) !important;
+}
+.page-content label,
+.page-content .control-label{
+    color: var(--tb-text-2);
+    font-weight: 500;
+}
+
+/* ---- Tabs --------------------------------------------------------------- */
+.page-content .nav-tabs{
+    border-bottom: 1px solid var(--tb-border);
+}
+.page-content .nav-tabs > li > a{
+    border-radius: 4px 4px 0 0;
+    color: var(--tb-text-2);
+}
+.page-content .nav-tabs > li.active > a,
+.page-content .nav-tabs > li.active > a:hover{
+    color: var(--tb-primary);
+    border-color: var(--tb-border) var(--tb-border) transparent;
+    box-shadow: inset 0 2px 0 var(--tb-primary);
+}
+
+/* ---- Badges, alerts, modals -------------------------------------------- */
+.page-content .badge,
+.page-content .label{
+    border-radius: 10px;
+    text-shadow: none;
+    font-weight: 500;
+}
+.page-content .alert{
+    border-radius: var(--tb-radius);
+    text-shadow: none;
+}
+.modal{
+    border: 0;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
+}
+.modal-header{
+    border-bottom: 1px solid var(--tb-border);
+}
+.modal-footer{
+    background: var(--tb-subtle);
+    border-top: 1px solid var(--tb-border);
+    box-shadow: none;
+}
+
+/* ---- Footer ------------------------------------------------------------- */
+.footer{
+    background: var(--tb-surface) !important;
+    border-top: 1px solid var(--tb-border);
+    color: var(--tb-muted) !important;
+}
+.footer a{ color: var(--tb-text-2) !important; }
+
+/* ---- Hospital search bars (were solid red / blue) ----------------------- */
+.page-content .patient-global-search,
+.page-content .patient-search{
+    background: var(--tb-subtle) !important;
+    border: 1px solid var(--tb-border);
+    border-radius: var(--tb-radius);
+    padding: 10px 10px 0 !important;
+    margin-bottom: 8px !important;
+}
+.page-content .patient-global-search{
+    border-left: 3px solid var(--tb-primary);
+}
+
+/* ---- Status tabs (were a teal strip) ------------------------------------ */
+.page-content .tabs{
+    margin: 4px 0 0 !important;
+    background: transparent !important;
+    border-bottom: 1px solid var(--tb-border);
+}
+.page-content .tabs .tab-label{
+    top: 0 !important;
+    margin-bottom: -1px;
+    padding: 0 16px;
+    line-height: 38px;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    color: var(--tb-text-2) !important;
+    font-weight: 500;
+    text-decoration: none;
+}
+.page-content .tabs .tab-label:hover{
+    color: var(--tb-text) !important;
+    border-bottom-color: var(--tb-border-2) !important;
+}
+.page-content .tabs .tab-label.checked,
+.page-content .tabs .tab-switch:checked + .tab-label{
+    color: var(--tb-primary) !important;
+    border-bottom-color: var(--tb-primary) !important;
+    background: transparent !important;
+}
+.page-content .tabs .tab-label .badge,
+.page-content .tabs .tab-label .label{
+    margin-left: 6px;
+    background: #eef2f7 !important;
+    color: var(--tb-text-2) !important;
+}
+.page-content .tabs .tab-label.checked .badge,
+.page-content .tabs .tab-label.checked .label{
+    background: var(--tb-primary) !important;
+    color: #fff !important;
+}
+
+/* Nested sidebar items carried a lavender background */
+.page-sidebar .page-sidebar-menu ul.sub-menu li,
+.page-sidebar .page-sidebar-menu ul.sub-menu li.current_ancestor,
+.page-sidebar .page-sidebar-menu ul.sub-menu li.active{
+    background: transparent !important;
+}
+
+/* ---- Theme switcher panel ---------------------------------------------- */
+#tb-theme-toggle{
+    position: fixed;
+    right: 18px;
+    bottom: 54px;
+    z-index: 10050;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50% !important;
+    background: var(--tb-primary);
+    color: #fff;
+    font-size: 16px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, .25);
+    cursor: pointer;
+}
+#tb-theme-toggle:hover{ background: var(--tb-primary-h); }
+#tb-theme-panel{
+    position: fixed;
+    right: 18px;
+    bottom: 106px;
+    z-index: 10050;
+    width: 240px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid var(--tb-border);
+    border-radius: 10px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, .18);
+    color: var(--tb-text);
+    font-size: 13px;
+}
+#tb-theme-panel[hidden]{ display: none; }
+#tb-theme-panel .tb-tp-head{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+#tb-theme-panel .tb-tp-close{
+    border: 0;
+    background: none;
+    color: var(--tb-muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+#tb-theme-panel .tb-tp-label{
+    margin: 12px 0 6px;
+    color: var(--tb-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+}
+#tb-theme-panel .tb-tp-swatches{
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+}
+#tb-theme-panel .tb-tp-swatch{
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 2px solid #fff;
+    border-radius: 50% !important;
+    box-shadow: 0 0 0 1px var(--tb-border);
+    cursor: pointer;
+}
+#tb-theme-panel .tb-tp-swatch.is-on{
+    box-shadow: 0 0 0 2px var(--tb-text);
+}
+#tb-theme-panel .tb-tp-seg{
+    display: flex;
+    padding: 2px;
+    background: var(--tb-subtle);
+    border: 1px solid var(--tb-border);
+    border-radius: 6px;
+}
+#tb-theme-panel .tb-tp-seg button{
+    flex: 1;
+    padding: 5px 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--tb-text-2);
+    font-size: 12px;
+    cursor: pointer;
+}
+#tb-theme-panel .tb-tp-seg button.is-on{
+    background: #fff;
+    color: var(--tb-text);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .12);
+}
+#tb-theme-panel .tb-tp-reset{
+    width: 100%;
+    margin-top: 14px;
+    padding: 6px 0;
+    border: 1px solid var(--tb-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--tb-text-2);
+    font-size: 12px;
+    cursor: pointer;
+}
+#tb-theme-panel .tb-tp-reset:hover{ background: var(--tb-subtle); }
+@media print{
+    #tb-theme-toggle, #tb-theme-panel{ display: none !important; }
+}
+
+/* ==========================================================================
+   Colourful style (html[data-style="colorful"], the default)
+   Same layout as the minimal style, with colour on the panels, table
+   headers, filter bars, tabs and sidebar icons. Every colour is derived
+   from the accent, except where a panel carries its own colour class.
+   ========================================================================== */
+html[data-style="colorful"]{
+    --tb-bg: color-mix(in srgb, var(--tb-primary) 5%, #f4f6fa);
+    --tb-grad: linear-gradient(135deg, var(--tb-primary-h) 0%, var(--tb-primary) 55%, color-mix(in srgb, var(--tb-primary) 70%, #fff) 100%);
+    --tb-tint: color-mix(in srgb, var(--tb-primary) 10%, #fff);
+    --tb-tint-2: color-mix(in srgb, var(--tb-primary) 5%, #fff);
+    --tb-ink: color-mix(in srgb, var(--tb-primary) 75%, #000);
+}
+
+/* Top bar: gradient when it uses the accent */
+html[data-style="colorful"][data-topbar="accent"] .header.navbar-inverse .navbar-inner{
+    background: var(--tb-grad) !important;
+}
+
+/* Page header card */
+html[data-style="colorful"] .page-content :is(.span12, .col-md-12):has(> h3:is(.page-title, [class$="-title"]) + ul.breadcrumb){
+    background: linear-gradient(90deg, var(--tb-tint) 0%, #fff 60%) !important;
+    border-color: color-mix(in srgb, var(--tb-primary) 18%, #fff) !important;
+}
+html[data-style="colorful"] .page-content :is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]):has(+ ul.breadcrumb){
+    color: var(--tb-ink) !important;
+}
+
+/* Panels: gradient title bar in the panel's colour */
+html[data-style="colorful"] .portlet.box{
+    --pc: var(--tb-primary);
+    border-top: 0 !important;
+    border-color: color-mix(in srgb, var(--pc) 22%, #fff) !important;
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--pc) 10%, transparent);
+}
+html[data-style="colorful"] .portlet.box.blue,
+html[data-style="colorful"] .portlet.box.sky-blue,
+html[data-style="colorful"] .portlet.box.royal-blue{ --pc: #2563eb; }
+html[data-style="colorful"] .portlet.box.red{    --pc: #dc2626; }
+html[data-style="colorful"] .portlet.box.yellow{ --pc: #d97706; }
+html[data-style="colorful"] .portlet.box.purple{ --pc: #7c3aed; }
+html[data-style="colorful"] .portlet.box.grey,
+html[data-style="colorful"] .portlet.box.silver{ --pc: #475569; }
+html[data-style="colorful"] .portlet.box > .portlet-title{
+    background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 85%, #000) 0%, var(--pc) 60%, color-mix(in srgb, var(--pc) 75%, #fff) 100%) !important;
+    border-bottom: 0 !important;
+}
+html[data-style="colorful"] .portlet.box > .portlet-title > .caption,
+html[data-style="colorful"] .portlet.box > .portlet-title > .caption > i{
+    color: #fff !important;
+}
+html[data-style="colorful"] .portlet.box > .portlet-title > .tools > a{
+    filter: none;
+}
+html[data-style="colorful"] .portlet.box > .portlet-title .btn{
+    border: 1px solid rgba(255, 255, 255, .35) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+
+/* Table headers: tinted with the accent */
+html[data-style="colorful"] .page-content .table thead th,
+html[data-style="colorful"] .page-content tr[class^="head-"] > th,
+html[data-style="colorful"] .page-content tr[class^="head-"] > td{
+    background: var(--tb-tint) !important;
+    color: var(--tb-ink) !important;
+    border-bottom: 2px solid color-mix(in srgb, var(--tb-primary) 35%, #fff) !important;
+}
+html[data-style="colorful"] .page-content tr[class^="head-"]{
+    background: var(--tb-tint) !important;
+}
+html[data-style="colorful"] .page-content .table-striped tbody > tr:nth-child(odd) > td{
+    background-color: var(--tb-tint-2);
+}
+html[data-style="colorful"] .page-content .table-striped tbody tr:hover > td,
+html[data-style="colorful"] .page-content .table-hover tbody tr:hover > td{
+    background-color: color-mix(in srgb, var(--tb-primary) 12%, #fff);
+}
+html[data-style="colorful"] .page-content div[class^="head-"]{
+    background: var(--tb-tint) !important;
+    border-color: color-mix(in srgb, var(--tb-primary) 20%, #fff) !important;
+}
+
+/* Filter bars: two soft tints so the rows stay distinguishable */
+html[data-style="colorful"] .page-content .patient-global-search{
+    background: var(--tb-tint) !important;
+    border-color: color-mix(in srgb, var(--tb-primary) 22%, #fff);
+    border-left: 4px solid var(--tb-primary);
+}
+html[data-style="colorful"] .page-content .patient-search{
+    background: #f5f3ff !important;
+    border-color: #ddd6fe;
+    border-left: 4px solid #7c3aed;
+}
+
+/* Status tabs: filled pills */
+html[data-style="colorful"] .page-content .tabs{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 0;
+    border-bottom: 0;
+}
+html[data-style="colorful"] .page-content .tabs .tab-label{
+    margin: 0;
+    line-height: 32px;
+    border: 1px solid color-mix(in srgb, var(--tb-primary) 25%, #fff) !important;
+    border-radius: 18px !important;
+    background: #fff !important;
+    color: var(--tb-ink) !important;
+}
+html[data-style="colorful"] .page-content .tabs .tab-label:hover{
+    background: var(--tb-tint) !important;
+}
+html[data-style="colorful"] .page-content .tabs .tab-label.checked,
+html[data-style="colorful"] .page-content .tabs .tab-switch:checked + .tab-label{
+    background: var(--tb-grad) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--tb-primary) 30%, transparent);
+}
+html[data-style="colorful"] .page-content .tabs .tab-label .badge,
+html[data-style="colorful"] .page-content .tabs .tab-label .label{
+    background: #ef4444 !important;
+    color: #fff !important;
+}
+html[data-style="colorful"] .page-content .tabs .tab-label.checked .badge,
+html[data-style="colorful"] .page-content .tabs .tab-label.checked .label{
+    background: #fff !important;
+    color: var(--tb-ink) !important;
+}
+
+/* Buttons: soft gradient */
+html[data-style="colorful"] .page-content .btn.blue,
+html[data-style="colorful"] .page-content .btn.green,
+html[data-style="colorful"] .page-content .btn.red,
+html[data-style="colorful"] .page-content .btn.purple,
+html[data-style="colorful"] .page-content .btn.yellow{
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0));
+}
+
+/* Sidebar: each top-level icon in its own colour */
+html[data-style="colorful"] ul.page-sidebar-menu > li:nth-child(8n+1) > a > i{ color: #2563eb !important; }
+html[data-style="colorful"] ul.page-sidebar-menu > li:nth-child(8n+2) > a > i{ color: #16a34a !important; }
+html[data-style="colorful"] ul.page-sidebar-menu > li:nth-child(8n+3) > a > i{ color: #ea580c !important; }
+html[data-style="colorful"] ul.page-sidebar-menu > li:nth-child(8n+4) > a > i{ color: #7c3aed !important; }
+html[data-style="colorful"] ul.page-sidebar-menu > li:nth-child(8n+5) > a > i{ color: #e11d48 !important; }
+html[data-style="colorful"] ul.page-sidebar-menu > li:nth-child(8n+6) > a > i{ color: #0d9488 !important; }
+html[data-style="colorful"] ul.page-sidebar-menu > li:nth-child(8n+7) > a > i{ color: #d97706 !important; }
+html[data-style="colorful"] ul.page-sidebar-menu > li:nth-child(8n+8) > a > i{ color: #4f46e5 !important; }
+html[data-style="colorful"][data-sidebar="accent"] ul.page-sidebar-menu > li > a > i{ color: rgba(255, 255, 255, .85) !important; }
+html[data-style="colorful"] ul.page-sidebar-menu > li.active > a,
+html[data-style="colorful"] ul.page-sidebar-menu > li.current_ancestor > a{
+    background: var(--tb-grad) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--tb-primary) 30%, transparent);
+}
+html[data-style="colorful"] ul.page-sidebar-menu > li.active > a > i,
+html[data-style="colorful"] ul.page-sidebar-menu > li.current_ancestor > a > i{
+    color: #fff !important;
+}
+
+/* Sidebar column: fill the full height in the sidebar colour */
+.page-container{
+    background-color: var(--sb-bg) !important;
+}
+
+/* Collapsed sidebar: hovering an icon opens one fly-out panel, a coloured
+   title row (the section name) above a single white list. */
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > a,
+.page-sidebar-closed .page-sidebar .page-sidebar-menu > li:hover > a{
+    margin: 0 !important;
+    background: var(--tb-grad, var(--tb-primary)) !important;
+    background-color: var(--tb-primary) !important;
+    color: #fff !important;
+    border-radius: 0 8px 0 0 !important;
+    box-shadow: 8px 0 24px rgba(15, 23, 42, .12) !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > a > i,
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > a .title{
+    color: #fff !important;
+}
+/* the outer list of the fly-out */
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu{
+    margin: 0 !important;
+    padding: 6px 0 8px !important;
+    background: #fff !important;
+    border: 1px solid var(--tb-border) !important;
+    border-top: 0 !important;
+    border-radius: 0 0 8px 0 !important;
+    box-shadow: 8px 12px 24px rgba(15, 23, 42, .14) !important;
+    z-index: 10000;
+}
+/* lists nested inside it: no box of their own */
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu ul.sub-menu{
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    position: static !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu li > a{
+    margin: 0 10px !important;
+    padding: 7px 12px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--tb-text-2) !important;
+    font-size: 13px;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu ul.sub-menu li > a{
+    margin-left: 22px !important;
+    border-left: 1px solid var(--tb-border) !important;
+    border-radius: 0 6px 6px 0 !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu li > a:hover{
+    background: var(--tb-primary-s) !important;
+    color: var(--tb-primary) !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu > li > a{
+    color: var(--tb-text) !important;
+    font-weight: 600;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu li.active > a,
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu li.current > a{
+    color: var(--tb-primary) !important;
+}
+
+/* ==========================================================================
+   Compact spacing (all pages)
+   ========================================================================== */
+/* page header card */
+:is(.span12, .col-md-12):has(> h3:is(.page-title, [class$="-title"]) + ul.breadcrumb){
+    margin: 6px 0 8px !important;
+    padding: 4px 12px !important;
+}
+:is(.span12, .col-md-12) > h3:is(.page-title, [class$="-title"]):has(+ ul.breadcrumb){
+    font-size: 16px !important;
+    line-height: 26px !important;
+}
+
+/* panels */
+.portlet.box{
+    margin-bottom: 12px !important;
+}
+.portlet.box > .portlet-title{
+    min-height: 38px;
+    padding: 3px 10px !important;
+}
+.portlet.box > .portlet-title > .caption{
+    font-size: 14px;
+    line-height: 28px;
+}
+.portlet.box > .portlet-title .btn{
+    padding: 4px 10px;
+    font-size: 13px;
+    line-height: 18px;
+}
+.portlet.box > .portlet-body{
+    padding: 10px !important;
+}
+
+/* search / filter bars */
+.page-content .patient-global-search,
+.page-content .patient-search{
+    padding: 6px 8px 0 !important;
+    margin-bottom: 6px !important;
+}
+.page-content .patient-global-search .row-fluid,
+.page-content .patient-search .row-fluid{
+    margin-bottom: 0 !important;
+}
+.page-content form.search-form{
+    margin-bottom: 6px !important;
+}
+.page-content form.search-form > .row-fluid{
+    margin-bottom: 6px !important;
+}
+.page-content form.search-form > .row-fluid:last-child{
+    margin-bottom: 0 !important;
+}
+
+/* inputs: one height everywhere, small gap below */
+.page-content .portlet-body input[type="text"].m-wrap,
+.page-content .portlet-body input[type="number"].m-wrap,
+.page-content .portlet-body input[type="email"].m-wrap,
+.page-content .portlet-body select.m-wrap,
+.search-form select[class*="span"].m-wrap,
+.search-form input[class*="span"].m-wrap{
+    height: 32px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+.page-content .portlet-body .select2-container .select2-choice{
+    height: 30px !important;
+    line-height: 30px !important;
+}
+.page-content .portlet-body .select2-container .select2-choice .select2-arrow b,
+.page-content .portlet-body .select2-container .select2-choice div b{
+    background-position: 0 3px;
+}
+.page-content .portlet-body .select2-container{
+    margin-bottom: 6px;
+}
+.page-content .portlet-body .input-append .btn,
+.page-content .portlet-body .input-prepend .btn,
+.search-form .btn{
+    height: 32px;
+    padding: 5px 12px !important;
+}
+.page-content .input-icon > i{
+    margin-top: 9px !important;
+}
+
+/* status tabs */
+.page-content .tabs{
+    margin: 2px 0 6px !important;
+    padding: 0 !important;
+}
+.page-content .tabs .tab-label{
+    padding: 0 12px !important;
+    line-height: 28px !important;
+    font-size: 13px;
+}
+html[data-style="colorful"] .page-content .tabs{
+    gap: 5px;
+}
+
+/* tables */
+.page-content .table th,
+.page-content .table td{
+    padding: 6px 8px;
+}
+.page-content .table-condensed th,
+.page-content .table-condensed td{
+    padding: 5px 7px;
+}
+
+/* ==========================================================================
+   Sidebar toggle button and collapsed sidebar
+   ========================================================================== */
+.page-sidebar .sidebar-toggler{
+    position: relative;
+    width: 34px !important;
+    height: 30px !important;
+    margin: 10px 12px 8px auto !important;
+    border-radius: 6px;
+    background: var(--sb-hover) !important;
+    background-image: none !important;
+    border: 1px solid var(--sb-line);
+    opacity: 1 !important;
+}
+.page-sidebar .sidebar-toggler::before{
+    content: "\f0c9";
+    position: absolute;
+    inset: 0;
+    font: normal 15px/28px FontAwesome;
+    text-align: center;
+    color: var(--sb-text);
+}
+.page-sidebar .sidebar-toggler:hover{
+    background: var(--tb-primary-s) !important;
+}
+.page-sidebar .sidebar-toggler:hover::before{
+    color: var(--tb-primary);
+}
+
+/* one divider line between sidebar and content, full height */
+.page-sidebar{
+    border-right: 0 !important;
+}
+.page-content{
+    min-height: calc(100vh - 42px);
+    border-left: 1px solid var(--sb-line);
+}
+
+/* collapsed: 64px column, icons centred */
+.page-sidebar-closed .page-sidebar{
+    width: 64px !important;
+    padding-left: 0 !important;
+}
+.page-sidebar-closed .page-content{
+    margin-left: 64px !important;
+}
+.page-sidebar-closed .page-sidebar .sidebar-toggler{
+    margin: 10px auto 8px !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li > a{
+    margin: 3px 10px !important;
+    padding: 9px 0 !important;
+    text-align: center;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li > a > i{
+    margin: 0 !important;
+    font-size: 16px;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li > a > .title,
+.page-sidebar-closed ul.page-sidebar-menu > li > a > .arrow{
+    display: none;
+}
+/* hovered item turns into the fly-out title row; keep the icon in place */
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > a{
+    margin: 3px 0 0 10px !important;
+    padding: 9px 14px 9px 13px !important;
+    text-align: left;
+    white-space: nowrap;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > a > i{
+    margin-right: 10px !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > a > .title{
+    display: inline !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:hover > ul.sub-menu{
+    margin-left: 10px !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu{
+    width: 64px !important;
+}
+.page-sidebar-closed ul.page-sidebar-menu > li:not(:hover){
+    width: 64px !important;
+}
+
+/* Expanded sidebar: each nested level indents further than its parent */
+.page-sidebar .page-sidebar-menu .sub-menu .sub-menu > li > a{
+    margin-left: 34px !important;
+    padding-left: 12px !important;
+}
+.page-sidebar .page-sidebar-menu .sub-menu .sub-menu .sub-menu > li > a{
+    margin-left: 48px !important;
+}
+
+/* ---- Extra compact (second pass) --------------------------------------- */
+.page-content .portlet-body input[type="text"].m-wrap,
+.page-content .portlet-body input[type="number"].m-wrap,
+.page-content .portlet-body input[type="email"].m-wrap,
+.page-content .portlet-body select.m-wrap,
+.search-form select[class*="span"].m-wrap,
+.search-form input[class*="span"].m-wrap{
+    height: 28px !important;
+    padding: 3px 8px !important;
+    margin-bottom: 4px;
+    font-size: 12.5px;
+    line-height: 20px;
+}
+.page-content .input-icon.left input{
+    padding-left: 28px !important;
+}
+.page-content .input-icon > i{
+    margin: 7px 0 0 8px !important;
+    font-size: 13px;
+}
+/* select2: one border only (the container also had one) */
+.page-content .portlet-body .select2-container.m-wrap,
+.search-form .select2-container{
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    margin-bottom: 4px;
+}
+.page-content .portlet-body .select2-container .select2-choice{
+    height: 28px !important;
+    line-height: 26px !important;
+    font-size: 12.5px;
+}
+.page-content .portlet-body .select2-container .select2-choice > .select2-chosen,
+.page-content .portlet-body .select2-container .select2-choice > span{
+    line-height: 26px !important;
+}
+.page-content .portlet-body .select2-container .select2-choice .select2-arrow,
+.page-content .portlet-body .select2-container .select2-choice > div{
+    height: 26px;
+}
+.page-content .portlet-body .select2-container .select2-choice .select2-arrow b,
+.page-content .portlet-body .select2-container .select2-choice > div b{
+    background-position: 0 1px;
+}
+.page-content .portlet-body .input-append .btn,
+.page-content .portlet-body .input-prepend .btn,
+.search-form .btn{
+    height: 28px;
+    padding: 3px 10px !important;
+    line-height: 20px;
+}
+/* bars and rows */
+.page-content .patient-global-search,
+.page-content .patient-search{
+    padding: 4px 6px 0 !important;
+    margin-bottom: 4px !important;
+}
+.page-content form.search-form{
+    margin-bottom: 4px !important;
+}
+.page-content form.search-form > .row-fluid{
+    margin-bottom: 0 !important;
+}
+/* tabs */
+.page-content .tabs{
+    margin: 0 0 4px !important;
+}
+.page-content .tabs .tab-label{
+    padding: 0 10px !important;
+    line-height: 24px !important;
+    font-size: 12.5px;
+}
+.page-content .tabs .tab-label .badge,
+.page-content .tabs .tab-label .label{
+    padding: 1px 5px;
+    font-size: 11px;
+}
+html[data-style="colorful"] .page-content .tabs{
+    gap: 4px;
+    padding: 2px 0 !important;
+}
+html body .page-content .select2-container .select2-choice{
+    box-sizing: border-box !important;
+    height: 28px !important;
+    padding-top: 0 !important;
+    line-height: 26px !important;
+}
+html body .page-content .portlet-body input.m-wrap:not([type="checkbox"]):not([type="radio"]),
+html body .page-content .portlet-body select.m-wrap{
+    box-sizing: border-box !important;
+    height: 28px !important;
+}
+html body .page-content .portlet-body .input-append .btn,
+html body .page-content .search-form .btn{
+    box-sizing: border-box !important;
+    height: 28px !important;
+}
+.page-content .portlet-body .input-append,
+.page-content .portlet-body .input-prepend{
+    margin-bottom: 4px !important;
+}
+.page-content .portlet-body .input-append > input,
+.page-content .portlet-body .input-append > select,
+.page-content .portlet-body .input-prepend > input{
+    margin-bottom: 0 !important;
+}
+
+/* ---- Global search + patient search: one merged panel ------------------ */
+html[data-style] body .page-content .patient-global-search,
+html[data-style] body .page-content .patient-search{
+    background: var(--tb-tint, var(--tb-subtle)) !important;
+    border: 1px solid color-mix(in srgb, var(--tb-primary) 20%, #fff) !important;
+    border-left: 4px solid var(--tb-primary) !important;
+}
+/* global bar directly followed by the patient bar: join them */
+html[data-style] body .page-content .row-fluid:has(> .patient-global-search):has(+ .row-fluid > .patient-search) > .patient-global-search{
+    margin-bottom: 0 !important;
+    border-bottom: 1px dashed color-mix(in srgb, var(--tb-primary) 22%, #fff) !important;
+    border-radius: var(--tb-radius) var(--tb-radius) 0 0 !important;
+}
+html[data-style] body .page-content .row-fluid:has(> .patient-global-search) + .row-fluid > .patient-search{
+    border-top: 0 !important;
+    border-radius: 0 0 var(--tb-radius) var(--tb-radius) !important;
+}
+
+/* ---- Filter form: its own group, in a neutral colour ------------------- */
+html[data-style] body .page-content .portlet-body form.search-form{
+    padding: 4px 6px 0 !important;
+    margin: 4px 0 6px !important;
+    background: #f8fafc !important;
+    border: 1px solid var(--tb-border) !important;
+    border-left: 4px solid #64748b !important;
+    border-radius: var(--tb-radius) !important;
+}
+html[data-style="colorful"] body .page-content .portlet-body form.search-form{
+    background: #fffbeb !important;
+    border-color: #fde68a !important;
+    border-left-color: #d97706 !important;
+}
+
+/* ---- Panel header: title and buttons centred on one line --------------- */
+.portlet.box > .portlet-title{
+    align-items: center !important;
+}
+.portlet.box > .portlet-title > .caption{
+    display: flex !important;
+    align-items: center;
+}
+.portlet.box > .portlet-title > .caption > i{
+    float: none !important;
+    display: inline-block !important;
+    margin: 0 8px 0 0 !important;
+    line-height: 1;
+}
+.portlet.box > .portlet-title > .actions,
+.portlet.box > .portlet-title > .tools{
+    align-self: center;
+    margin: 0 !important;
+}
+.portlet.box > .portlet-title > .actions .btn-group,
+.portlet.box > .portlet-title > .tools .btn-group{
+    margin: 0 !important;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ---- Status tabs: blocks attached to the table ------------------------- */
+html[data-style] body .page-content .tabs{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 4px 0 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border-bottom: 2px solid var(--tb-primary) !important;
+}
+html[data-style] body .page-content .tabs .tab{
+    float: none;
+}
+html[data-style] body .page-content .tabs .tab-label{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    line-height: 30px !important;
+    border: 1px solid var(--tb-border) !important;
+    border-bottom: 0 !important;
+    border-radius: 6px 6px 0 0 !important;
+    background: var(--tb-subtle) !important;
+    color: var(--tb-text-2) !important;
+    box-shadow: none !important;
+    font-weight: 500;
+}
+html[data-style] body .page-content .tabs .tab-label:hover{
+    background: var(--tb-primary-s) !important;
+    color: var(--tb-primary) !important;
+}
+html[data-style] body .page-content .tabs .tab-label.checked,
+html[data-style] body .page-content .tabs .tab-switch:checked + .tab-label{
+    background: var(--tb-primary) !important;
+    border-color: var(--tb-primary) !important;
+    color: #fff !important;
+}
+html[data-style] body .page-content .tabs .tab-label .badge,
+html[data-style] body .page-content .tabs .tab-label .label{
+    margin: 0 !important;
+    border-radius: 9px;
+    background: #e2e8f0 !important;
+    color: var(--tb-text-2) !important;
+}
+html[data-style] body .page-content .tabs .tab-label.checked .badge,
+html[data-style] body .page-content .tabs .tab-label.checked .label{
+    background: rgba(255, 255, 255, .25) !important;
+    color: #fff !important;
+}
+/* the table right under the tabs: no gap */
+html[data-style] body .page-content :is(div:has(> .tabs), .tabs) + .table,
+html[data-style] body .page-content div:has(> .tabs) + * .table:first-child{
+    margin-top: 0 !important;
+}
+
+/* ---- Status tabs moved into the panel header (theme-switcher.js) -------- */
+.portlet.box > .portlet-title.has-tabs > .caption{
+    flex: 0 0 auto;
+    padding-right: 14px !important;
+    margin-right: 4px !important;
+    border-right: 1px solid rgba(255, 255, 255, .3);
+}
+html[data-style="minimal"] .portlet.box > .portlet-title.has-tabs > .caption{
+    border-right-color: var(--tb-border);
+}
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs{
+    flex: 1 1 auto;
+    align-self: stretch;
+    align-items: center;
+    gap: 4px;
+    margin: 0 !important;
+    border: 0 !important;
+}
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label{
+    line-height: 26px !important;
+    padding: 0 12px !important;
+    border: 1px solid rgba(255, 255, 255, .35) !important;
+    border-radius: 6px !important;
+    background: rgba(255, 255, 255, .12) !important;
+    color: #fff !important;
+    font-size: 12.5px;
+}
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label:hover{
+    background: rgba(255, 255, 255, .25) !important;
+    color: #fff !important;
+}
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label.checked,
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-switch:checked + .tab-label{
+    background: #fff !important;
+    border-color: #fff !important;
+    color: var(--tb-primary) !important;
+    font-weight: 600;
+}
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label .badge,
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label .label{
+    background: #ef4444 !important;
+    color: #fff !important;
+}
+/* minimal style: header is white, so the tabs use the normal colours */
+html[data-style="minimal"] body .page-content .portlet-title.has-tabs > .tabs .tab-label{
+    border-color: var(--tb-border) !important;
+    background: var(--tb-subtle) !important;
+    color: var(--tb-text-2) !important;
+}
+html[data-style="minimal"] body .page-content .portlet-title.has-tabs > .tabs .tab-label.checked{
+    background: var(--tb-primary) !important;
+    border-color: var(--tb-primary) !important;
+    color: #fff !important;
+}
+
+/* ---- select2 dropdown arrow: centred CSS chevron instead of the sprite -- */
+html body .page-content .select2-container .select2-choice .select2-arrow,
+html body .page-content .select2-container .select2-choice > div{
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 26px !important;
+    height: auto !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+html body .page-content .select2-container .select2-choice .select2-arrow b,
+html body .page-content .select2-container .select2-choice > div b{
+    width: 7px !important;
+    height: 7px !important;
+    margin-top: -4px;
+    background: none !important;
+    border-right: 1.5px solid #64748b;
+    border-bottom: 1.5px solid #64748b;
+    transform: rotate(45deg);
+    transition: transform .15s;
+}
+html body .page-content .select2-dropdown-open .select2-choice .select2-arrow b,
+html body .page-content .select2-dropdown-open .select2-choice > div b{
+    margin-top: 3px;
+    transform: rotate(225deg);
+}
+html body .page-content .select2-container .select2-choice .select2-chosen{
+    margin-right: 26px !important;
+}
