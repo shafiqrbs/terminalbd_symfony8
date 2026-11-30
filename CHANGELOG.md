@@ -7,6 +7,10 @@ Each entry is written in English first, then in Bangla.
 
 ### English
 
+#### Added
+
+- New entity `MedicineStockHistory` (table `medicine_stock_history`): the Medicine module's version of `business_stock_history`, one row per stock movement with opening and closing quantities. It links to the medicine, purchase item, purchase return item, sales item, sales return, damage, transfer item, stock adjustment and warehouse, and has an adjustment quantity. Created by the migration `migrations/Version20261201000000.php`, which only adds the new table.
+
 #### Changed
 - One button system across every page and dialog:
   - Same shape and one colour palette, tied to the accent colour.
@@ -58,6 +62,7 @@ Each entry is written in English first, then in Bangla.
   - the sign-in form with labelled fields, "Remember me" and a full-width Login button.
 
   The form action, CSRF token and field names are unchanged.
+- In the collapsed sidebar the menu toggle stays in its 64px column when you point at it. Before, its row widened for the fly-out and the button slid over the page.
 
 #### Fixed
 - Petty Cash → New (and Employee Transaction → New) no longer hide the top bar and sidebar. Their `print.css` now applies only when printing.
@@ -71,8 +76,25 @@ Each entry is written in English first, then in Bangla.
 - The Business invoice page no longer scrolls sideways: the item-entry bar's padding was added on top of its full width.
 - The customer search box is the same 30px height as other fields: its extra outer border was removed.
 - Accounting → Account Customer → New no longer returns a 500 error. The template showed Email and Location fields that the form type doesn't define (the old app's form is the same), and strict Twig stopped on them. They now show only if the form defines them.
+- Pages that crashed with a 500 error now load:
+  - Customer and payment pages with a comment box (5 templates): they embedded a FOSCommentBundle widget that the new app doesn't have. The widget is removed.
+  - User group new/edit: the shared form layout `partials/form.elements.html.twig` used the `spaceless` tag that Symfony 8's Twig dropped; it now uses `apply spaceless`.
+  - Accounting purchase overview (Business, Hospital, Hotel, Medicine): `accountPurchaseOverview()` now accepts either the user or the business.
+  - Accounting sales lists (Business, Hospital, Hotel, Medicine): the templates now read the fields the query returns, so the customer, mobile, method and invoice columns show data (the old app showed them blank).
+  - Customer Outstanding: the query now returns the customer address the page shows.
+  - Customer Ledger (Hotel and two Business pages): the result is no longer read twice.
+  - Accounting → Config: the Business Mode field was rendered twice.
+  - Business Balance Sheet: a stray line queried fields `Transaction` doesn't have (also broken in the old app).
+- Signed-out visitors are sent to the login page instead of a 500 error on `/tutor`, `/webtheme/`, `/mobiletheme/`, `/system-users/group/list`, `/profile` and the two customer ledger lookups. The lookups also answer "0 Taka" when no customer is given.
+- Security:
+  - The Customer Ledger search finds customers in your own business only. It used to match the mobile number across all businesses.
+  - The three one-off data migration pages (`/accounting/migration-vendor`, `-purchase`, `-sales`) now need a super-admin. Opening one used to run a migration over every business.
 
 ### বাংলা
+
+#### সংযোজন
+
+- নতুন এনটিটি `MedicineStockHistory` (টেবিল `medicine_stock_history`): `business_stock_history`-এর মেডিসিন মডিউল সংস্করণ, প্রতিটি স্টক চলাচলে একটি সারি, শুরুর ও শেষের পরিমাণসহ। এটি ওষুধ, ক্রয় আইটেম, ক্রয় রিটার্ন আইটেম, বিক্রয় আইটেম, বিক্রয় রিটার্ন, ড্যামেজ, ট্রান্সফার আইটেম, স্টক অ্যাডজাস্টমেন্ট ও গুদামের সাথে যুক্ত, এবং এতে অ্যাডজাস্টমেন্টের পরিমাণ আছে। মাইগ্রেশন `migrations/Version20261201000000.php` টেবিলটি তৈরি করে; এটি শুধু নতুন টেবিল যোগ করে।
 
 #### পরিবর্তন
 - সব পেজ ও ডায়ালগে একই বাটন সিস্টেম:
@@ -125,6 +147,7 @@ Each entry is written in English first, then in Bangla.
   - সাইন-ইন ফর্মে লেবেলসহ ফিল্ড, "Remember me" ও পুরো প্রস্থের Login বাটন।
 
   ফর্মের অ্যাকশন, CSRF টোকেন ও ফিল্ডের নাম অপরিবর্তিত।
+- ছোট সাইডবারে মেনু টগল বাটনে মাউস রাখলেও সেটি ৬৪px কলামেই থাকে। আগে পপ-আউটের জন্য সারিটি চওড়া হয়ে বাটনটি পেজের ওপর সরে যেত।
 
 #### সংশোধন
 - Petty Cash → New (এবং Employee Transaction → New) পেজে আর টপ বার ও সাইডবার লুকিয়ে যায় না; এদের `print.css` এখন শুধু প্রিন্টের সময় প্রয়োগ হয়।
@@ -138,6 +161,19 @@ Each entry is written in English first, then in Bangla.
 - বিজনেস ইনভয়েস পেজ আর পাশে স্ক্রল হয় না; আইটেম-এন্ট্রি বারের প্যাডিং তার পুরো প্রস্থের উপর যোগ হচ্ছিল।
 - কাস্টমার সার্চ বক্স অন্য ফিল্ডের মতো ৩০px উচ্চতায়; এর অতিরিক্ত বাইরের বর্ডার সরানো হয়েছে।
 - Accounting → Account Customer → New পেজে আর 500 ত্রুটি আসে না। টেমপ্লেটে এমন Email ও Location ফিল্ড ছিল যা ফর্ম টাইপে নেই (পুরনো অ্যাপের ফর্মও একই), আর কঠোর Twig সেখানে থেমে যাচ্ছিল। এখন ফর্মে থাকলেই কেবল দেখায়।
+- যেসব পেজ 500 ত্রুটি দিত সেগুলো এখন খোলে:
+  - কমেন্ট বক্সসহ কাস্টমার ও পেমেন্ট পেজ (৫টি টেমপ্লেট): এগুলোতে FOSCommentBundle-এর উইজেট ছিল, যা নতুন অ্যাপে নেই। উইজেটটি সরানো হয়েছে।
+  - ইউজার গ্রুপ নতুন/সম্পাদনা: শেয়ার করা ফর্ম লেআউট `partials/form.elements.html.twig`-এ `spaceless` ট্যাগ ছিল, যা Symfony 8-এর Twig-এ নেই; এখন `apply spaceless` ব্যবহার করে।
+  - অ্যাকাউন্টিং ক্রয় সারসংক্ষেপ (Business, Hospital, Hotel, Medicine): `accountPurchaseOverview()` এখন ইউজার বা ব্যবসা দুটোই নেয়।
+  - অ্যাকাউন্টিং বিক্রয় তালিকা (Business, Hospital, Hotel, Medicine): টেমপ্লেট এখন কোয়েরির ফেরত দেওয়া ফিল্ড পড়ে, তাই কাস্টমার, মোবাইল, পদ্ধতি ও ইনভয়েস কলামে তথ্য দেখায় (পুরনো অ্যাপে ফাঁকা থাকত)।
+  - Customer Outstanding: কোয়েরি এখন পেজে দেখানো কাস্টমারের ঠিকানা দেয়।
+  - Customer Ledger (Hotel ও Business-এর দুটি পেজ): ফলাফল আর দুবার পড়া হয় না।
+  - Accounting → Config: Business Mode ফিল্ড দুবার দেখানো হচ্ছিল।
+  - Business Balance Sheet: একটি ভুল লাইন `Transaction`-এ নেই এমন ফিল্ড খুঁজত (পুরনো অ্যাপেও ভাঙা ছিল)।
+- লগইন না করা ভিজিটর `/tutor`, `/webtheme/`, `/mobiletheme/`, `/system-users/group/list`, `/profile` ও দুটি কাস্টমার লেজার লুকআপে 500 ত্রুটির বদলে লগইন পেজে যায়। কাস্টমার না দিলে লুকআপ "0 Taka" দেখায়।
+- নিরাপত্তা:
+  - Customer Ledger সার্চ এখন শুধু নিজের ব্যবসার কাস্টমার খোঁজে। আগে সব ব্যবসা জুড়ে মোবাইল নম্বর মেলাত।
+  - তিনটি এককালীন ডেটা মাইগ্রেশন পেজ (`/accounting/migration-vendor`, `-purchase`, `-sales`) এখন শুধু সুপার-অ্যাডমিন খুলতে পারেন। আগে যেকোনো পেজ খুললে সব ব্যবসার ওপর মাইগ্রেশন চলত।
 
 ## 2026-11-30
 

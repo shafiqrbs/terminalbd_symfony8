@@ -1,3 +1,4 @@
+{# rows come from AccountSalesRepository::findWithSearch as flat arrays (customerName, customerMobile, method, sourceInvoice ...) #}
 
 {% extends 'base.html.twig' %}
 {% block body %}
@@ -114,17 +115,17 @@
                                 {% for entity in entities %}
                                     <tr id="remove-{{ entity.id }}">
                                         <td class="numeric" >{{ entity.updated|date('d-m-Y') }}</td>
-                                        <td class="numeric" >{% if entity.customer is not empty %}{{ entity.customer.name }}{% endif %}</td>
-                                        <td class="numeric" >{% if entity.customer is not empty %}{{ entity.customer.mobile }}{% endif %}</td>
+                                        <td class="numeric" >{{ entity.customerName }}</td>
+                                        <td class="numeric" >{{ entity.customerMobile }}</td>
                                         <td class="numeric" >
-                                            {% if entity.hmsInvoices is not empty %}{{ entity.hmsInvoices.invoice }} {% endif %}
+                                            {{ entity.sourceInvoice }}
                                         </td>
                                         <td class="numeric" >
-                                            {% if entity.hmsInvoices is not empty %}{{ entity.hmsInvoices.invoiceMode }} {% endif %}
+                                            
                                         </td>
                                         <td class="numeric" >{{ entity.accountRefNo }}</td>
                                          <td class="numeric" >
-                                             {% if entity.transactionMethod is defined and entity.transactionMethod is not empty %}{{ entity.transactionMethod.name }}{% endif %}
+                                             {{ entity.method }}
                                          </td>
                                         <td class="numeric" >
                                                 {% if entity.process == 'approved'  %}

@@ -11,6 +11,8 @@
 
 namespace App\User\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 use Symfony\Component\HttpFoundation\RequestStack;
 use Doctrine\ORM\EntityManagerInterface;
 use App\User\Entity\User;
@@ -33,6 +35,7 @@ class ProfileController extends AbstractController
      * Show the user. FOSUserBundle's ProfileController supplied this before
      * the class stopped extending it; fos_user_profile_show routes here.
      */
+    #[IsGranted('IS_AUTHENTICATED')] // signed-out visitors go to the login page
     public function showAction()
     {
         return $this->render('_fosuser/Profile/show.html.twig', [

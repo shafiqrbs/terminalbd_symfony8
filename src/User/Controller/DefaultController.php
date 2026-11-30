@@ -2,6 +2,8 @@
 
 namespace App\User\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 use Doctrine\ORM\EntityManagerInterface;
 use App\Tool\Service\ToolManager;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -217,6 +219,7 @@ class DefaultController extends AbstractController
             'user' => $user
         ]);
     }
+    #[IsGranted('IS_AUTHENTICATED')] // signed-out visitors go to the login page (the layout needs a user)
     public function tutorAction()
     {
         $em = $this->em;

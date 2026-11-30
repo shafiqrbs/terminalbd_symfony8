@@ -23,7 +23,6 @@ class BusinessReportController extends AbstractController
 		$data = $_REQUEST;
 		$overview = $this->em->getRepository(\App\Accounting\Entity\AccountSales::class)->reportBusinessMonthlyIncome($this->getUser(),$data);
 		$accountHeads = $this->em->getRepository(\App\Accounting\Entity\AccountHead::class)->findBy(['isParent'=>1],['sorting'=>'ASC']);
-		$accountHeads = $this->em->getRepository(\App\Accounting\Entity\Transaction::class)->findBy(['isParent'=>1],['sorting'=>'ASC']);
 		return $this->render('Accounting/Report/Business/balanceSheet.html.twig', [
 			'overview' => $overview,
 			'accountHeads' => $accountHeads,

@@ -2,6 +2,8 @@
 
 namespace App\Tool\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,6 +31,7 @@ class MobileThemeController extends AbstractController
      * Lists all MobileTheme entities.
      *
      */
+    #[IsGranted('IS_AUTHENTICATED')] // signed-out visitors go to the login page (the layout needs a user)
     public function indexAction()
     {
         $em = $this->em;

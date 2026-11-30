@@ -4340,3 +4340,14 @@ html[data-style] body :is(.page-content, .dialogModal) .controls:has(> :is(input
     min-width: 240px;
     box-sizing: border-box;
 }
+
+/* collapsed sidebar: the toggle's row must not widen on hover (Metronic widens
+   hovered rows for the fly-out), or the centred button jumps into the page */
+.page-sidebar-closed ul.page-sidebar-menu > li:has(> .sidebar-toggler),
+.page-sidebar-closed ul.page-sidebar-menu > li:has(> .sidebar-toggler):hover{
+    width: 64px !important;
+    background: none !important;
+}
+.page-sidebar-closed .page-sidebar .sidebar-toggler{
+    margin: 10px 15px 8px !important;
+}

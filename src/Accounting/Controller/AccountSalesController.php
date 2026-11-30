@@ -539,10 +539,11 @@ class AccountSalesController extends AbstractController
 	    );
     }
 
+    #[IsGranted('IS_AUTHENTICATED')] // the lookup needs the signed-in user's business
     public function getCustomerLedgerAction()
     {
 
-	    $customerId = $_REQUEST['customer'];
+	    $customerId = $_REQUEST['customer'] ?? null; // missing customer: answer 0 Taka instead of a 500
 	    $globalOption = $this->getUser()->getGlobalOption();
 	    $balance = 0;
 	    $customer = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findOneBy(array('globalOption' => $globalOption,'id'=> $customerId));
@@ -555,10 +556,11 @@ class AccountSalesController extends AbstractController
 
     }
 
+    #[IsGranted('IS_AUTHENTICATED')] // the lookup needs the signed-in user's business
     public function getCustomerSalesLedgerAction()
     {
 
-        $customerId = $_REQUEST['customer'];
+        $customerId = $_REQUEST['customer'] ?? null; // missing customer: answer 0 Taka instead of a 500
         $globalOption = $this->getUser()->getGlobalOption();
         $balance = 0;
         $customer = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findOneBy(array('globalOption' => $globalOption,'mobile'=> $customerId));

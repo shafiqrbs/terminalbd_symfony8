@@ -568,7 +568,7 @@ class AccountSalesRepository extends EntityRepository
         $mobile = $data['mobile'] ?? '';
 
         $qb = $this->createQueryBuilder('e');
-        $qb->select('customer.id as customerId ,customer.name as customerName , customer.mobile as customerMobile,COALESCE(SUM(e.totalAmount),0) as totalAmount, COALESCE(SUM(e.amount),0) as amount,(COALESCE(SUM(e.totalAmount),0) - COALESCE(SUM(e.amount),0)) as customerBalance ');
+        $qb->select('customer.id as customerId ,customer.name as customerName , customer.mobile as customerMobile, customer.address as customerAddress,COALESCE(SUM(e.totalAmount),0) as totalAmount, COALESCE(SUM(e.amount),0) as amount,(COALESCE(SUM(e.totalAmount),0) - COALESCE(SUM(e.amount),0)) as customerBalance ');
         $qb->join('e.customer','customer');
         $qb->where("e.globalOption = :globalOption")->setParameter('globalOption', $globalOption->getId());
         $qb->andWhere("e.process = 'approved'");

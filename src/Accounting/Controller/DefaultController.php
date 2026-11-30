@@ -2,6 +2,8 @@
 
 namespace App\Accounting\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Accounting\Entity\AccountVendor;
@@ -18,6 +20,7 @@ class DefaultController extends AbstractController
         return $this->render('Accounting/Default/index.html.twig', ['name' => $name]);
     }
 
+	#[IsGranted('ROLE_SUPER_ADMIN')] // one-off data migration across ALL businesses: never for ordinary users
 	public function vendorMigrationAction()
 	{
 		set_time_limit(0);
@@ -103,6 +106,7 @@ class DefaultController extends AbstractController
 		exit;
 	}
 
+	#[IsGranted('ROLE_SUPER_ADMIN')] // one-off data migration across ALL businesses: never for ordinary users
 	public function purchaseMigrationAction()
 	{
 		set_time_limit(0);
@@ -165,6 +169,7 @@ class DefaultController extends AbstractController
 	}
 
 
+	#[IsGranted('ROLE_SUPER_ADMIN')] // one-off data migration across ALL businesses: never for ordinary users
 	public function salesMigrationAction()
 	{
 		set_time_limit(0);

@@ -112,9 +112,10 @@ class AccountPurchaseRepository extends EntityRepository
     }
 
 
-    public function accountPurchaseOverview(User $user ,$data)
+    public function accountPurchaseOverview(User|GlobalOption $user ,$data)
     {
-        $globalOption = $user->getGlobalOption();
+        // callers pass either the signed-in user or the business (GlobalOption)
+        $globalOption = $user instanceof User ? $user->getGlobalOption() : $user;
         $qb = $this->createQueryBuilder('e');
         $qb->select('COALESCE(SUM(e.purchaseAmount),0) AS purchaseAmount, COALESCE(SUM(e.payment),0) AS payment');
         $qb->where("e.globalOption = :globalOption");

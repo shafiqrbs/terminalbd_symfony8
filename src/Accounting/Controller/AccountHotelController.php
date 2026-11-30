@@ -360,13 +360,13 @@ class AccountHotelController extends AbstractController
 	    $customer ='';
 	    $overview = '';
 	    if(isset($data['mobile']) and !empty($data['mobile'])){
-		    $customer = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findOneBy(array('mobile'=>$data['mobile']));
+		    $customer = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findOneBy(array('globalOption' => $user->getGlobalOption(), 'mobile'=>$data['mobile'])); // only this business's customer
 		    $overview = $this->em->getRepository(\App\Accounting\Entity\AccountSales::class)->salesOverview($user,$data);
 
 	    }
 	    $entities = $em->getRepository(\App\Accounting\Entity\AccountSales::class)->customerLedger($user,$data);
 	    return $this->render('Accounting/AccountHotel/salesLedger.html.twig', array(
-		    'entities' => $entities->getResult(),
+		    'entities' => $entities, // customerLedger() already returns the result array
 		    'overview' => $overview,
 		    'customer' => $customer,
 		    'searchForm' => $data,

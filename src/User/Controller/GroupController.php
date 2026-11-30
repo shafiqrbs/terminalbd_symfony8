@@ -42,6 +42,7 @@ class GroupController extends AbstractController
     ) {
     }
 
+    #[IsGranted('IS_AUTHENTICATED')] // signed-out visitors go to the login page (the layout needs a user)
     public function listAction(): Response
     {
         return $this->render('User/Group/list.html.twig', [
