@@ -634,7 +634,7 @@ class Product
 
     protected function getUploadRootDir($user)
     {
-        return __DIR__.'/../../../../../web/'.$this->getUploadDir($user);
+        return WEB_PATH.'/'.$this->getUploadDir($user);
     }
 
     protected function getUploadDir($user)

@@ -300,7 +300,7 @@ class Feature
 
     protected function getUploadRootDir()
     {
-        return __DIR__.'/../../../../../web/'.$this->getUploadDir();
+        return WEB_PATH.'/'.$this->getUploadDir();
     }
 
 

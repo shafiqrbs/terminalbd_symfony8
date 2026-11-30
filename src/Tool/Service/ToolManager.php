@@ -94,7 +94,7 @@ class ToolManager
 
     public function create_slide_dir($globalOption)
     {
-        $assets_dir = __DIR__.'/../../../../../web/uploads/domain/';
+        $assets_dir = WEB_PATH.'/uploads/domain/';
         if(!file_exists($assets_dir.$globalOption)){
             if(mkdir($assets_dir.$globalOption, 0777)){
                 mkdir($assets_dir.$globalOption.'/thumbs', 0777);

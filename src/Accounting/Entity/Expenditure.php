@@ -539,7 +539,7 @@ class Expenditure
 
     protected function getUploadRootDir()
     {
-        return __DIR__.'/../../../../../web/'.$this->getUploadDir();
+        return WEB_PATH.'/'.$this->getUploadDir();
     }
 
     public function getUploadDir()

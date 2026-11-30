@@ -146,7 +146,7 @@ class ItemImport
 
     protected function getUploadRootDir()
     {
-        return __DIR__.'/../../../../../web/'.$this->getUploadDir();
+        return WEB_PATH.'/'.$this->getUploadDir();
     }
 
     protected function getUploadDir()

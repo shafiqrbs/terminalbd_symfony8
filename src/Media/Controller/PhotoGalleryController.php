@@ -140,7 +140,7 @@ class PhotoGalleryController extends AbstractController
     public function createDirectory($gallery, $dir = null)
     {
         $globalOption = $this->getUser()->getGlobalOption()->getId();
-        $assets_dir = __DIR__.'/../../../../../web/uploads/domain/';
+        $assets_dir = WEB_PATH.'/uploads/domain/';
         if(file_exists($assets_dir.$globalOption)){
             mkdir($assets_dir.$globalOption.'/media/'.$gallery, 0777);
         }else{

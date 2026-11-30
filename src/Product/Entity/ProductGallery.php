@@ -89,7 +89,7 @@ class ProductGallery
 
     protected function getUploadRootDir($user)
     {
-        return __DIR__.'/../../../../../web/'.$this->getUploadDir().'/'.$user.'/'.'products/';
+        return WEB_PATH.'/'.$this->getUploadDir().'/'.$user.'/'.'products/';
     }
 
     protected function getUploadDir()

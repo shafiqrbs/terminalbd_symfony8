@@ -350,7 +350,7 @@ class Profile
     {
         // the absolute directory path where uploaded
         // documents should be saved
-        return __DIR__ . '/../../../../web/' . $this->getUploadDir();
+        return WEB_PATH.'/' . $this->getUploadDir();
         if(!file_exists( $this->getUploadDir())){
             mkdir( $this->getUploadDir(), 0777, true);
         }
