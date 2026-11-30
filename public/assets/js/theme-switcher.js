@@ -241,12 +241,33 @@
         }
     }
 
+    /*
+     * The legacy Metronic script writes an inline "min-height: <window
+     * height>px !important" on .page-content, ignoring the fixed top bar, so
+     * every short page scrolled by ~43px. Size it to what is left below the
+     * point where the content starts. Runs after Metronic (and again after
+     * resizes, which Metronic also handles).
+     */
+    function fitContentHeight() {
+        var pc = document.querySelector('.page-content');
+        if (!pc) { return; }
+        var top = pc.getBoundingClientRect().top + window.pageYOffset;
+        var h = Math.max(0, window.innerHeight - top);
+        pc.style.setProperty('min-height', h + 'px', 'important');
+    }
+
     function ready() {
         build();
         tabsIntoHeader();
         methodTabs();
         actionBarFooters();
-        window.addEventListener('resize', function () { actionBarFooters(); });
+        fitContentHeight();
+        setTimeout(fitContentHeight, 300);   // after Metronic's own sizing
+        window.addEventListener('load', fitContentHeight);
+        window.addEventListener('resize', function () {
+            actionBarFooters();
+            setTimeout(fitContentHeight, 100);
+        });
         // forms loaded later into the pop-up (.dialogModal) get tabs too
         if (window.MutationObserver) {
             new MutationObserver(function (list) {

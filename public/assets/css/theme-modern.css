@@ -4162,3 +4162,126 @@ html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.fo
 html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) br:not(.control-group *){
     display: none !important;
 }
+
+/* item-entry bar: padding/border inside its width (no sideways scroll) */
+html[data-style] body :is(.page-content, .dialogModal) .particular-info{
+    box-sizing: border-box !important;
+    max-width: 100%;
+}
+/* select2 boxes: the outer container adds no border of its own, so the box
+   is exactly the 30px field height (the focus ring is drawn on the choice) */
+html[data-style] body :is(.page-content, .dialogModal) .select2-container:not(.select2-container-multi){
+    border: 0 !important;
+    box-shadow: none !important;
+    height: auto !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .select2-container-active:not(.select2-container-multi) .select2-choice{
+    border-color: var(--tb-primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tb-primary) 15%, transparent) !important;
+}
+
+/* theme button + panel: bottom-left over the sidebar, so they never cover a
+   form's Save / action buttons at the bottom-right */
+#tb-theme-toggle{
+    right: auto !important;
+    left: 12px !important;
+    bottom: 12px !important;
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 14px !important;
+    opacity: .85;
+}
+#tb-theme-toggle:hover{ opacity: 1; }
+#tb-theme-panel{
+    right: auto !important;
+    left: 12px !important;
+    bottom: 56px !important;
+}
+
+/* No extra vertical scroll: the page area fills the window exactly.
+   page-footer-fixed reserves 32px for a fixed footer the admin layout does
+   not render, and the content's min-height must leave room for the 42px
+   top bar and its 1px top margin. */
+body.page-footer-fixed .page-container{
+    margin-bottom: 0 !important;
+}
+html[data-style] body .page-content{
+    min-height: calc(100vh - 43px) !important;
+    box-sizing: border-box;
+}
+html[data-style] body .page-content{
+    min-height: calc(100dvh - 43px) !important;
+}
+
+/* ---- Even vertical rhythm inside panels ----------------------------------
+   Templates separate sections with <div class="clearfix">&nbsp;</div>, which
+   adds a ~20px blank line of its own. Spacers keep clearing floats but take
+   no height; sections inside a panel body get one even 12px gap instead. */
+html[data-style] body :is(.page-content, .dialogModal) .clearfix{
+    height: 0 !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    overflow: hidden;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+html[data-style] body .page-content .portlet-body > :is(.row-fluid, form, .portlet, .portlet-body):not(:first-child):not(.form-actions),
+html[data-style] body .page-content .portlet-body > form > .row-fluid:not(:first-child){
+    margin-top: 12px;
+}
+html[data-style] body .page-content .portlet-body > .clearfix:first-child + *{
+    margin-top: 0;
+}
+
+/* ---- Compact sub-panels and entry tables --------------------------------
+   Panels nested inside a panel (Stock Product, Custom Invoice Particular …)
+   get a 34px header; table cells holding form fields get small padding and
+   every field centred on one line. */
+html[data-style] body .page-content .portlet-body :is(.portlet.box, .form-actions:has(> .portlet-title)) > .portlet-title{
+    min-height: 34px !important;
+    padding: 2px 12px !important;
+}
+html[data-style] body .page-content .portlet-body :is(.portlet.box, .form-actions:has(> .portlet-title)) > .portlet-title > .caption{
+    font-size: 13.5px !important;
+    line-height: 28px !important;
+}
+html[data-style] body .page-content .portlet-body .portlet.box > .portlet-body{
+    padding: 8px !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) table td:has(> :is(input:not([type="hidden"]), select, .select2-container, .input-append, .btn-group)),
+html[data-style] body :is(.page-content, .dialogModal) table th:has(> :is(input:not([type="hidden"]), select, .select2-container)){
+    padding: 5px 6px !important;
+    vertical-align: middle !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) table td > :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, .select2-container),
+html[data-style] body :is(.page-content, .dialogModal) table td > .input-append{
+    margin: 0 !important;
+    vertical-align: middle;
+}
+/* entry tables (thead labels + one row of fields): labels compact too */
+html[data-style] body .page-content table:has(td > :is(input:not([type="hidden"]), select, .select2-container)) > thead th{
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}
+/* tighter vertical rhythm: one 8px step between sections */
+html[data-style] body .page-content .form-actions:has(> .portlet-title){
+    margin-top: 8px !important;
+}
+html[data-style] body .page-content :is(.portlet-body, .span12, .row-fluid) > .form-actions:has(> .portlet-title):first-child,
+html[data-style] body .page-content :is(.portlet-body, .span12, .row-fluid) > :is(.clearfix, input[type="hidden"]) + .form-actions:has(> .portlet-title){
+    margin-top: 0 !important;
+}
+html[data-style] body .page-content .portlet-body > :is(.row-fluid, form, .portlet, .portlet-body):not(:first-child):not(.form-actions),
+html[data-style] body .page-content .portlet-body > form > .row-fluid:not(:first-child){
+    margin-top: 8px;
+}
+html[data-style] body .page-content .particular-info{
+    margin-bottom: 0 !important;
+}
+html[data-style] body .page-content .portlet-body .table{
+    margin-bottom: 0;
+}
+/* a section that only has an (empty) spacer before it is the first one */
+html[data-style] body .page-content .portlet-body > :is(.clearfix, input[type="hidden"]):first-child + :is(.row-fluid, form, .portlet, .portlet-body){
+    margin-top: 0 !important;
+}

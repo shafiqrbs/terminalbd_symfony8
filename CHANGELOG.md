@@ -45,6 +45,11 @@ Each entry is written in English first, then in Bangla.
   - forms with labels on top have three columns, with remark and address boxes across the full width.
 
   Forms with item tables, repeatable rows (Double Entry Journal) and filter forms keep their own layout.
+- Compact spacing:
+  - Sections inside a panel are one even step apart. The blank spacer lines (`<div class="clearfix">&nbsp;</div>`) no longer add space.
+  - Sub-panel headers are 34px.
+  - Table cells holding form fields have small padding, with every field centred on one line.
+- The theme paint-brush button sits at the bottom-left, so it never covers a form's Save button.
 
 #### Fixed
 - Petty Cash → New (and Employee Transaction → New) no longer hide the top bar and sidebar. Their `print.css` now applies only when printing.
@@ -52,6 +57,11 @@ Each entry is written in English first, then in Bangla.
 - Checkboxes no longer show the old red "uniform" frame; the real checkbox is shown in the accent colour.
 - The search button beside a field (for example the patient invoice search) is now the same height as the field and joined to it.
 - Two CSS rules written with an invalid `:is(> …)` selector were silently ignored by browsers; they are rewritten.
+- Pages no longer show an extra vertical scrollbar when their content fits the window. Two causes were fixed:
+  - the layout reserved 32px for a footer that doesn't exist;
+  - the old Metronic script set the page's minimum height to the full window, ignoring the top bar.
+- The Business invoice page no longer scrolls sideways: the item-entry bar's padding was added on top of its full width.
+- The customer search box is the same 30px height as other fields: its extra outer border was removed.
 
 ### বাংলা
 
@@ -93,6 +103,11 @@ Each entry is written in English first, then in Bangla.
   - উপরে লেবেলের ফর্ম তিন কলামে, রিমার্ক ও ঠিকানার বক্স পুরো প্রস্থে।
 
   আইটেম টেবিল, পুনরাবৃত্ত সারি (Double Entry Journal) ও ফিল্টার ফর্ম নিজস্ব লেআউটে থাকে।
+- কমপ্যাক্ট স্পেসিং:
+  - প্যানেলের ভিতরের সেকশনগুলোর মাঝে সমান এক ধাপ ফাঁক। ফাঁকা স্পেসার লাইন (`<div class="clearfix">&nbsp;</div>`) আর জায়গা নেয় না।
+  - সাব-প্যানেলের হেডার ৩৪px।
+  - ফর্ম ফিল্ডসহ টেবিলের ঘরে ছোট প্যাডিং, সব ফিল্ড এক লাইনে মাঝ বরাবর।
+- থিমের পেইন্ট-ব্রাশ বাটন এখন নিচে বামে, তাই ফর্মের Save বাটন ঢাকা পড়ে না।
 
 #### সংশোধন
 - Petty Cash → New (এবং Employee Transaction → New) পেজে আর টপ বার ও সাইডবার লুকিয়ে যায় না; এদের `print.css` এখন শুধু প্রিন্টের সময় প্রয়োগ হয়।
@@ -100,6 +115,11 @@ Each entry is written in English first, then in Bangla.
 - চেকবক্সে আর পুরনো লাল "uniform" ফ্রেম নেই; আসল চেকবক্স অ্যাকসেন্ট রঙে দেখায়।
 - ফিল্ডের পাশের সার্চ বাটন (যেমন পেশেন্ট ইনভয়েস সার্চ) এখন ফিল্ডের সমান উচ্চতায় ও একসাথে লাগানো।
 - অবৈধ `:is(> …)` সিলেক্টরে লেখা দুটি CSS রুল ব্রাউজার চুপচাপ উপেক্ষা করছিল; সেগুলো ঠিক করে লেখা হয়েছে।
+- কনটেন্ট উইন্ডোতে এঁটে গেলে পেজে আর অতিরিক্ত ভার্টিক্যাল স্ক্রলবার আসে না। দুটি কারণ ঠিক করা হয়েছে:
+  - লেআউট এমন একটি ফুটারের জন্য ৩২px জায়গা রাখছিল যা নেই;
+  - পুরনো Metronic স্ক্রিপ্ট টপ বার বাদ না দিয়ে পেজের ন্যূনতম উচ্চতা পুরো উইন্ডোর সমান করছিল।
+- বিজনেস ইনভয়েস পেজ আর পাশে স্ক্রল হয় না; আইটেম-এন্ট্রি বারের প্যাডিং তার পুরো প্রস্থের উপর যোগ হচ্ছিল।
+- কাস্টমার সার্চ বক্স অন্য ফিল্ডের মতো ৩০px উচ্চতায়; এর অতিরিক্ত বাইরের বর্ডার সরানো হয়েছে।
 
 ## 2026-11-30
 
