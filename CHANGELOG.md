@@ -51,6 +51,7 @@ Each entry is written in English first, then in Bangla.
   - Table cells holding form fields have small padding, with every field centred on one line.
 - The theme paint-brush button sits at the bottom-left, so it never covers a form's Save button.
 - The file-upload picker fills the full width of its column, with the "Select File" button attached at the right.
+- A field followed by its button in the same box (for example Amount + Add on Cash Reconciliation) sits on one joined line instead of wrapping the button below.
 
 #### Fixed
 - Petty Cash → New (and Employee Transaction → New) no longer hide the top bar and sidebar. Their `print.css` now applies only when printing.
@@ -110,6 +111,7 @@ Each entry is written in English first, then in Bangla.
   - ফর্ম ফিল্ডসহ টেবিলের ঘরে ছোট প্যাডিং, সব ফিল্ড এক লাইনে মাঝ বরাবর।
 - থিমের পেইন্ট-ব্রাশ বাটন এখন নিচে বামে, তাই ফর্মের Save বাটন ঢাকা পড়ে না।
 - ফাইল আপলোড বক্স তার কলামের পুরো প্রস্থে, "Select File" বাটন ডান পাশে সংযুক্ত।
+- একই বক্সে থাকা ফিল্ড ও তার বাটন (যেমন Cash Reconciliation-এ Amount + Add) এখন এক লাইনে একসাথে লাগানো, বাটন আর নিচে নামে না।
 
 #### সংশোধন
 - Petty Cash → New (এবং Employee Transaction → New) পেজে আর টপ বার ও সাইডবার লুকিয়ে যায় না; এদের `print.css` এখন শুধু প্রিন্টের সময় প্রয়োগ হয়।

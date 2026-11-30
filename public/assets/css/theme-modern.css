@@ -4301,3 +4301,28 @@ html[data-style] body :is(.page-content, .dialogModal) .fileupload .input-append
 html[data-style] body :is(.page-content, .dialogModal) .fileupload .input-append > :is(.btn, .btn-file){
     flex: 0 0 auto;
 }
+
+/* a field followed by its button inside .controls: one joined line */
+html[data-style] body :is(.page-content, .dialogModal) .controls:has(> :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select) + .btn){
+    display: flex !important;
+    align-items: stretch;
+}
+html[data-style] body :is(.page-content, .dialogModal) .controls:has(> :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select) + .btn) > :is(input, select){
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .controls:has(> :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select) + .btn) > .btn{
+    flex: 0 0 auto;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    height: 30px !important;
+    margin: 0 0 0 -1px !important;
+    padding: 0 14px !important;
+    border-radius: 0 2px 2px 0 !important;
+    white-space: nowrap;
+}
