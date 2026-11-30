@@ -3,6 +3,50 @@
 Each entry is written in English first, then in Bangla.
 প্রতিটি পরিবর্তন প্রথমে ইংরেজিতে, তারপর বাংলায় লেখা হয়েছে।
 
+## 2026-12-01
+
+### English
+
+#### Changed
+- One button system across every page and dialog:
+  - Same shape and one colour palette, tied to the accent colour.
+  - Form actions: Save / Payment use the accent colour, while Reset / Cancel are a neutral outline.
+  - Panel-header buttons without a colour are white "ghost" buttons.
+  - Helper buttons beside fields (Add New, Add Category) are soft accent buttons.
+- Top bar: MIS Reports, Settings, Contact and the user menu are pills with even gaps, vertically centred. MIS Reports is highlighted.
+- Accounting entry forms (vendor payment, expenditure, loan, balance transfer, sales adjustment, account head and others) form one clean column:
+  - equal-width fields and right-aligned labels;
+  - the Add New / Add Category button beside its field;
+  - read-only values such as Current Outstanding in a value box;
+  - 10px row spacing.
+- Filter forms: every control is 30px high on one line, and the invoice / date inputs and search button form one joined control.
+- A field followed by its button (for example customer + Add New) is one joined control of the same height.
+- The file-upload picker has the same 30px height, with its button joined.
+
+#### Fixed
+- Petty Cash → New (and Employee Transaction → New) no longer hide the top bar and sidebar. Their `print.css` now applies only when printing.
+
+### বাংলা
+
+#### পরিবর্তন
+- সব পেজ ও ডায়ালগে একই বাটন সিস্টেম:
+  - একই আকার ও অ্যাকসেন্ট রঙের সাথে মিল রেখে একটিই রঙের প্যালেট।
+  - ফর্মের অ্যাকশনে Save / Payment অ্যাকসেন্ট রঙে, Reset / Cancel সাধারণ আউটলাইনে।
+  - প্যানেল হেডারের রঙহীন বাটন সাদা "ghost" বাটন।
+  - ফিল্ডের পাশের সহায়ক বাটন (Add New, Add Category) হালকা অ্যাকসেন্ট রঙে।
+- টপ বার: MIS Reports, Settings, Contact ও ইউজার মেনু সমান ফাঁকে, মাঝ বরাবর পিল আকারে; MIS Reports হাইলাইট করা।
+- অ্যাকাউন্টিংয়ের এন্ট্রি ফর্ম (ভেন্ডর পেমেন্ট, খরচ, লোন, ব্যালেন্স ট্রান্সফার, সেলস অ্যাডজাস্টমেন্ট, অ্যাকাউন্ট হেড ইত্যাদি) এক পরিষ্কার কলামে:
+  - সমান প্রস্থের ফিল্ড ও ডানে সাজানো লেবেল;
+  - Add New / Add Category বাটন তার ফিল্ডের পাশে;
+  - Current Outstanding-এর মতো শুধু-দেখার মান একটি বক্সে;
+  - সারির মাঝে ১০px ফাঁক।
+- ফিল্টার ফর্ম: সব কন্ট্রোল ৩০px উচ্চতায় এক লাইনে; ইনভয়েস / তারিখের ইনপুট ও সার্চ বাটন একসাথে এক বক্সে।
+- কোনো ফিল্ড ও তার বাটন (যেমন কাস্টমার + Add New) একই উচ্চতায় একসাথে এক বক্সে।
+- ফাইল আপলোড বক্স একই ৩০px উচ্চতায়, বাটন সংযুক্ত।
+
+#### সংশোধন
+- Petty Cash → New (এবং Employee Transaction → New) পেজে আর টপ বার ও সাইডবার লুকিয়ে যায় না; এদের `print.css` এখন শুধু প্রিন্টের সময় প্রয়োগ হয়।
+
 ## 2026-11-30
 
 ### English

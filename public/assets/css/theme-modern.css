@@ -2701,3 +2701,447 @@ html[data-style] body .page-content .form-horizontal .control-group > .control-l
     padding-top: 4px !important;
     line-height: 20px;
 }
+
+/* ---- Filter forms: every control the same 30px height, one baseline ---- */
+html[data-style] body .page-content form.search-form > .row-fluid{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+html[data-style] body .page-content form.search-form > .row-fluid::before,
+html[data-style] body .page-content form.search-form > .row-fluid::after{
+    content: none;
+    display: none;
+}
+html[data-style] body .page-content form.search-form > .row-fluid > [class*="span"]{
+    float: none;
+}
+html[data-style] body .page-content form.search-form :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, .btn, .add-on),
+html[data-style] body .page-content form.search-form .select2-container .select2-choice{
+    box-sizing: border-box !important;
+    height: 30px !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    vertical-align: middle;
+}
+html[data-style] body .page-content form.search-form :is(input:not([type="hidden"]), select){
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 28px !important;
+}
+html[data-style] body .page-content form.search-form .select2-container{
+    margin: 0 !important;
+}
+/* several inputs + a button in one .input-append: one joined row */
+html[data-style] body .page-content form.search-form .controls{
+    margin: 0 !important;
+}
+html[data-style] body .page-content form.search-form .input-append{
+    display: flex !important;
+    align-items: center;
+    width: 100% !important;
+    margin: 0 !important;
+}
+html[data-style] body .page-content form.search-form .input-append > input{
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-right-width: 0 !important;
+}
+html[data-style] body .page-content form.search-form .input-append > input:first-child{
+    border-radius: 4px 0 0 4px !important;
+}
+html[data-style] body .page-content form.search-form .input-append > .btn-group{
+    display: flex;
+    margin: 0 !important;
+}
+html[data-style] body .page-content form.search-form .input-append > .btn-group > .btn,
+html[data-style] body .page-content form.search-form .input-append > .btn{
+    width: 34px;
+    padding: 0 !important;
+    border-radius: 0 4px 4px 0 !important;
+}
+
+/* ==========================================================================
+   Accounting entry forms (form.form-horizontal.purchase: vendor payment,
+   expenditure, loans, balance transfer, sales adjustment, account head ...)
+   One clean column: label 170px, every field the same width, 10px rhythm.
+   ========================================================================== */
+html[data-style] body .page-content form.form-horizontal.purchase{
+    margin: 0;
+}
+html[data-style] body .page-content form.form-horizontal.purchase :is(> .row-fluid, > .customer > .row-fluid, > div > .row-fluid){
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 820px;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .row-fluid::before,
+html[data-style] body .page-content form.form-horizontal.purchase .row-fluid::after{
+    content: none;
+    display: none;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .row-fluid > [class*="span"]{
+    float: none;
+    flex: 1 1 auto;
+    width: auto;
+    margin: 0 !important;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .row-fluid > [class*="span"] > .row-fluid{
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .control-group{
+    display: flex;
+    align-items: flex-start;
+    margin: 0 0 10px !important;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .control-group > .control-label{
+    flex: 0 0 170px;
+    width: 170px !important;
+    padding: 5px 14px 0 0 !important;
+    color: var(--tb-text-2);
+    font-weight: 500;
+    text-align: right;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .control-group > .controls{
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .controls :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea, .select2-container){
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 0 !important;
+}
+/* read-only value (e.g. Current Outstanding) shown as a value box */
+html[data-style] body .page-content form.form-horizontal.purchase .controls:not(:has(input:not([type="hidden"]), select, textarea, .select2-container, .btn)){
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 10px;
+    background: var(--tb-subtle);
+    border: 1px solid var(--tb-border);
+    border-radius: 4px;
+    color: var(--tb-text);
+    font-weight: 600;
+}
+/* field + "Add New" button: the button sits right next to the field */
+html[data-style] body .page-content form.form-horizontal.purchase .row-fluid > .btn-group{
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0 !important;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .row-fluid > .btn-group > .btn{
+    float: none !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto !important;
+    height: 30px;
+    padding: 0 12px !important;
+    border-radius: 4px !important;
+    font-size: 13px;
+    white-space: nowrap;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .row-fluid:has(.control-group){
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 900px;
+}
+/* field and its button inside the same .controls: one line */
+html[data-style] body .page-content form.form-horizontal.purchase .controls:has(> :is(select, .select2-container, input:not([type="hidden"])) ~ .btn){
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .controls:has(> :is(select, .select2-container, input:not([type="hidden"])) ~ .btn) > :is(select, .select2-container, input:not([type="hidden"])){
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .controls > .btn{
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    white-space: nowrap;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .controls > .row-fluid{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .controls > .row-fluid > [class*="span"]{
+    float: none;
+    flex: 1 1 auto;
+    width: auto;
+    margin: 0 !important;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .controls > .row-fluid > [class*="span"]:has(> .btn-group, > .btn){
+    flex: 0 0 auto;
+}
+html[data-style] body .page-content form.form-horizontal.purchase .controls > .row-fluid .btn-group > .btn{
+    float: none !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    white-space: nowrap;
+}
+/* bootstrap-fileupload widget: same 30px height, joined button */
+html[data-style] body .page-content .fileupload .input-append{
+    display: inline-flex !important;
+    align-items: stretch;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .fileupload .uneditable-input{
+    box-sizing: border-box;
+    height: 30px !important;
+    min-height: 0;
+    padding: 4px 8px !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-right: 0 !important;
+    border-radius: 4px 0 0 4px !important;
+    background: #fff;
+}
+html[data-style] body .page-content .fileupload .btn-file,
+html[data-style] body .page-content .fileupload .input-append > .btn{
+    display: inline-flex;
+    align-items: center;
+    height: 30px !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border-radius: 0 4px 4px 0 !important;
+}
+html[data-style] body .page-content .fileupload-new .fileupload-exists,
+html[data-style] body .page-content .fileupload-exists .fileupload-new{
+    display: none !important;
+}
+
+/* ==========================================================================
+   Button system (all pages and dialogs)
+   One shape and one palette for every .btn, tied to the accent colour:
+   - colour classes (green/red/blue/yellow/purple/black/grey) share a palette;
+   - form actions: submit = accent, reset/cancel = neutral outline;
+   - panel header buttons without a colour = ghost on the coloured bar;
+   - helper buttons beside fields (Add New, Add Category) = soft accent.
+   ========================================================================== */
+html[data-style] body :is(.page-content, .dialogModal) .btn{
+    --bb: #fff; --bh: var(--tb-subtle); --bt: var(--tb-text-2); --bd: var(--tb-border-2);
+    background-color: var(--bb) !important;
+    background-image: none !important;
+    border: 1px solid var(--bd) !important;
+    border-radius: 6px !important;
+    color: var(--bt) !important;
+    font-weight: 600;
+    text-shadow: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+    transition: background-color .15s, border-color .15s, box-shadow .15s, transform .15s;
+}
+html[data-style] body :is(.page-content, .dialogModal) .btn:hover,
+html[data-style] body :is(.page-content, .dialogModal) .btn:focus{
+    background-color: var(--bh) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .12);
+}
+html[data-style] body :is(.page-content, .dialogModal) .btn > i{ color: inherit !important; }
+
+/* palette */
+html[data-style] body :is(.page-content, .dialogModal) .btn.blue{   --bb: var(--tb-primary); --bh: var(--tb-primary-h); --bt: #fff; --bd: transparent; }
+html[data-style] body :is(.page-content, .dialogModal) .btn.green{  --bb: #16a34a; --bh: #15803d; --bt: #fff; --bd: transparent; }
+html[data-style] body :is(.page-content, .dialogModal) .btn.red{    --bb: #dc2626; --bh: #b91c1c; --bt: #fff; --bd: transparent; }
+html[data-style] body :is(.page-content, .dialogModal) .btn.yellow{ --bb: #f59e0b; --bh: #d97706; --bt: #fff; --bd: transparent; }
+html[data-style] body :is(.page-content, .dialogModal) .btn.purple{ --bb: #7c3aed; --bh: #6d28d9; --bt: #fff; --bd: transparent; }
+html[data-style] body :is(.page-content, .dialogModal) .btn:is(.black, .dark){ --bb: #334155; --bh: #1e293b; --bt: #fff; --bd: transparent; }
+html[data-style] body :is(.page-content, .dialogModal) .btn:is(.grey, .default, .light-grey){ --bb: #fff; --bh: var(--tb-subtle); --bt: var(--tb-text-2); --bd: var(--tb-border-2); }
+html[data-style] body :is(.page-content, .dialogModal) .btn:is(.disabled, [disabled]){ opacity: .55; box-shadow: none; }
+
+/* form action bar: submit = accent, everything else = neutral outline */
+html[data-style] body :is(.page-content, .dialogModal) .form-actions:not(:has(> .portlet-title)) .btn{
+    --bb: #fff; --bh: var(--tb-subtle); --bt: var(--tb-text-2); --bd: var(--tb-border-2);
+}
+html[data-style] body :is(.page-content, .dialogModal) .form-actions:not(:has(> .portlet-title)) :is(button[type="submit"], input[type="submit"], .btn.confirmSubmit),
+html[data-style] body :is(.page-content, .dialogModal) .form-actions:not(:has(> .portlet-title)) .btn:has(> :is(.icon-save, .fa-save, .icon-ok, .fa-check)){
+    --bb: var(--tb-primary); --bh: var(--tb-primary-h); --bt: #fff; --bd: transparent;
+    order: 2;
+}
+/* the same in dialogs' save rows */
+html[data-style] .dialogModal .save-box .btn[type="submit"]:first-of-type{
+    --bb: var(--tb-primary); --bh: var(--tb-primary-h); --bt: #fff; --bd: transparent;
+}
+
+/* panel header buttons without a colour: ghost on the coloured bar */
+html[data-style="colorful"] body :is(.page-content, .dialogModal) .portlet.box:not(.grey):not(.silver) > .portlet-title .btn:not(.blue):not(.green):not(.red):not(.yellow):not(.purple){
+    --bb: rgba(255, 255, 255, .14); --bh: rgba(255, 255, 255, .26); --bt: #fff; --bd: rgba(255, 255, 255, .45);
+    box-shadow: none;
+}
+html[data-style="colorful"] body :is(.page-content, .dialogModal) .portlet.box > .portlet-title .btn:is(.blue, .green, .red, .yellow, .purple){
+    --bd: rgba(255, 255, 255, .35);
+}
+
+/* helper buttons beside fields (Add New / Add Category / add customer) */
+html[data-style] body :is(.page-content, .dialogModal) :is(form.purchase .row-fluid > .btn-group > .btn, form.purchase .controls .btn, .controls > .row-fluid .btn-group > .btn, .btn.addCustomer){
+    --bb: var(--tb-primary-s); --bh: color-mix(in srgb, var(--tb-primary) 16%, #fff); --bt: var(--tb-primary); --bd: color-mix(in srgb, var(--tb-primary) 30%, #fff);
+    box-shadow: none;
+}
+/* reset / cancel buttons (some legacy ones are type="submit"): neutral */
+html[data-style] body :is(.page-content, .dialogModal) .form-actions:not(:has(> .portlet-title)) .btn:has(> :is(.icon-refresh, .fa-refresh, .icon-remove, .fa-remove, .fa-times, .icon-undo, .fa-undo, .icon-ban-circle)){
+    --bb: #fff; --bh: var(--tb-subtle); --bt: var(--tb-text-2); --bd: var(--tb-border-2);
+    order: 1;
+}
+
+/* ==========================================================================
+   Top bar items (MIS Reports / Settings / Contact / Webmail / user menu)
+   Same button system as the page: ghost pills on the bar, vertically
+   centred with even gaps; the user menu as a pill with an avatar-like icon.
+   ========================================================================== */
+.header .navbar-inner .container-fluid{
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+}
+.header .navbar-inner .container-fluid::before,
+.header .navbar-inner .container-fluid::after{
+    content: none;
+    display: none;
+}
+.header .navbar-inner .brand{
+    float: none !important;
+    margin-right: auto !important;
+    padding: 0 12px !important;
+    line-height: 42px;
+}
+.header .navbar-inner .nav.pull-right{
+    float: none !important;
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    margin: 0 8px 0 auto !important;
+}
+.header .navbar-inner .nav.pull-right > li{
+    float: none !important;
+    display: flex;
+    align-items: center;
+    margin: 0 !important;
+}
+.header .navbar-inner .nav.pull-right > li > a.btn,
+.header .navbar-inner .nav.pull-right > li > a:not(.dropdown-toggle){
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    background: rgba(255, 255, 255, .14) !important;
+    background-image: none !important;
+    border: 1px solid rgba(255, 255, 255, .35) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    color: var(--top-text, #fff) !important;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1 !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
+}
+.header .navbar-inner .nav.pull-right > li > a.btn:hover,
+.header .navbar-inner .nav.pull-right > li > a:not(.dropdown-toggle):hover{
+    background: rgba(255, 255, 255, .26) !important;
+}
+.header .navbar-inner .nav.pull-right > li > a > i{
+    color: inherit !important;
+    font-size: 13px;
+}
+/* MIS Reports keeps a highlight: solid white pill with accent text */
+.header .navbar-inner .nav.pull-right > li > a.btn.red{
+    background: #fff !important;
+    border-color: #fff !important;
+    color: var(--tb-primary) !important;
+}
+.header .navbar-inner .nav.pull-right > li > a.btn.red:hover{
+    background: var(--tb-primary-s) !important;
+}
+/* user menu */
+.header .navbar-inner .nav.pull-right > li.dropdown.user > a.dropdown-toggle{
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    margin: 0 0 0 4px !important;
+    padding: 0 10px !important;
+    background: rgba(0, 0, 0, .14) !important;
+    border-radius: 15px;
+    color: var(--top-text, #fff) !important;
+    line-height: 1 !important;
+}
+.header .navbar-inner .nav.pull-right > li.dropdown.user > a.dropdown-toggle::before{
+    content: "\f007";
+    font: normal 13px/1 FontAwesome;
+    opacity: .85;
+}
+.header .navbar-inner .nav.pull-right > li.dropdown.user .username{
+    font-size: 12.5px;
+    font-weight: 600;
+}
+/* light top bar: the same pills in dark ink */
+html[data-topbar="light"] .header .navbar-inner .nav.pull-right > li > a.btn:not(.red),
+html[data-topbar="light"] .header .navbar-inner .nav.pull-right > li > a:not(.dropdown-toggle):not(.btn){
+    background: var(--tb-subtle) !important;
+    border-color: var(--tb-border) !important;
+}
+html[data-topbar="light"] .header .navbar-inner .nav.pull-right > li > a.btn.red{
+    background: var(--tb-primary) !important;
+    border-color: var(--tb-primary) !important;
+    color: #fff !important;
+}
+html[data-topbar="light"] .header .navbar-inner .nav.pull-right > li.dropdown.user > a.dropdown-toggle{
+    background: var(--tb-subtle) !important;
+}
+
+/* Field followed by a .btn-group holding its button (customer + Add New ...):
+   one line, button the same height as the field and joined to it */
+html[data-style] body :is(.page-content, .dialogModal) :is(div, span):has(> :is(.select2-container, select, input:not([type="hidden"])) ~ .btn-group > .btn):not(.row-fluid):not(.input-append){
+    display: flex !important;
+    align-items: stretch;
+}
+html[data-style] body :is(.page-content, .dialogModal) :is(div, span):has(> :is(.select2-container, select, input:not([type="hidden"])) ~ .btn-group > .btn):not(.row-fluid):not(.input-append) > :is(.select2-container, select, input:not([type="hidden"])){
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) :is(div, span):has(> :is(.select2-container, select, input:not([type="hidden"])) ~ .btn-group > .btn):not(.row-fluid):not(.input-append) > :is(.select2-container .select2-choice, select, input:not([type="hidden"])),
+html[data-style] body :is(.page-content, .dialogModal) :is(div, span):has(> .select2-container ~ .btn-group > .btn):not(.row-fluid):not(.input-append) > .select2-container .select2-choice{
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) :is(div, span):has(> :is(.select2-container, select, input:not([type="hidden"])) ~ .btn-group > .btn):not(.row-fluid):not(.input-append) > .btn-group{
+    display: flex;
+    flex: 0 0 auto;
+    margin: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) :is(div, span):has(> :is(.select2-container, select, input:not([type="hidden"])) ~ .btn-group > .btn):not(.row-fluid):not(.input-append) > .btn-group > .btn{
+    float: none !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 30px !important;
+    margin: 0 0 0 -1px !important;
+    padding: 0 12px !important;
+    border-radius: 0 6px 6px 0 !important;
+    font-size: 13px;
+    line-height: 1 !important;
+    white-space: nowrap;
+}
