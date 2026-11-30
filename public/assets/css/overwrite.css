@@ -731,3 +731,46 @@ ul.ui-autocomplete li:hover , ul.ui-autocomplete li a:hover{
 .custom-checkbox .custom-control-input:focus ~ .custom-control-indicator {
     box-shadow: none !important;
 }
+
+/* Page header: put the page title and the breadcrumb on one compact line.
+   Every page uses <h3 class="page-title"> followed by <ul class="breadcrumb">
+   inside the same .span12, so this is styled here instead of in 760 templates. */
+.span12:has(> h3.page-title + ul.breadcrumb){
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+.span12 > h3.page-title:has(+ ul.breadcrumb){
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 20px;
+    line-height: 32px;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+.span12 > h3.page-title + ul.breadcrumb{
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    margin: 0;
+    padding: 4px 10px;
+}
+.span12 > h3.page-title + ul.breadcrumb > li{
+    white-space: nowrap;
+}
+.span12 > h3.page-title + ul.breadcrumb > li.pull-right{
+    float: none;
+    margin-left: auto;
+}
+@media (max-width: 767px){
+    .span12:has(> h3.page-title + ul.breadcrumb){
+        flex-wrap: wrap;
+    }
+    .span12 > h3.page-title + ul.breadcrumb{
+        flex-basis: 100%;
+    }
+}
