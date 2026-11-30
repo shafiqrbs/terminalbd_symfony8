@@ -52,7 +52,7 @@ class ParticularType extends AbstractType
             ->add('service', EntityType::class, [
                 'required'    => true,
                 'class' => Service::class,
-                'choice_label' => 'userFullName',
+                'choice_label' => 'name',
                 'attr'=>['class'=>'span12 select2'],
                 'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('e')
                     ->where("e.status = 1")
@@ -63,7 +63,7 @@ class ParticularType extends AbstractType
                 'required'    => true,
                 'placeholder' => '---Select category---',
                 'attr'=>['class'=>'ExpenseCategory m-wrap span12 select2'],
-                'class' => 'App\Hospital\Entity\Category',
+                'class' => 'App\Hospital\Entity\HmsCategory',
                 'choice_label' => 'nestedLabel',
                 'choices'=> $this->DepartmentChoiceList()
             ])
@@ -72,7 +72,7 @@ class ParticularType extends AbstractType
                 'required'    => true,
                 'placeholder' => '---Select category---',
                 'attr'=>['class'=>'ExpenseCategory m-wrap span12 select2'],
-                'class' => 'App\Hospital\Entity\Category',
+                'class' => 'App\Hospital\Entity\HmsCategory',
                 'choice_label' => 'nestedLabel',
                 'choices'=> $this->PathologyChoiceList()
             ])

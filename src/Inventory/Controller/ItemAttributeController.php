@@ -78,7 +78,7 @@ class ItemAttributeController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'option' => $em));
+            ), 'em' => $em));
         return $form;
     }
 
@@ -151,7 +151,7 @@ class ItemAttributeController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'option' => $em));
+            ), 'em' => $em));
          return $form;
     }
     /**

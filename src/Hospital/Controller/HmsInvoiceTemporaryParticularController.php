@@ -61,7 +61,7 @@ class HmsInvoiceTemporaryParticularController extends AbstractController
                 'class' => 'horizontal',
                 'id' => 'invoicePatientForm',
                 'novalidate' => 'novalidate',
-            ), 'globalOption' => $globalOption, 'location' => $category, 'diagnostic' => $location));
+            ), 'globalOption' => $globalOption, 'emCategory' => $category, 'location' => $location));
 
         return $form;
     }

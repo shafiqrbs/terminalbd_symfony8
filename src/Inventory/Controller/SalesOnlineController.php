@@ -165,7 +165,7 @@ class SalesOnlineController extends AbstractController
                 'id' => 'stockItem',
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'option' => $entity->getInventoryConfig()));
+            ), 'inventoryConfig' => $entity->getInventoryConfig()));
         return $form;
     }
 

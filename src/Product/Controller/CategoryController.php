@@ -99,7 +99,7 @@ class CategoryController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'emCategory' => $em));
+            ), 'em' => $em));
         return $form;
     }
 
@@ -173,7 +173,7 @@ class CategoryController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'emCategory' => $em));
+            ), 'em' => $em));
 
 
         return $form;

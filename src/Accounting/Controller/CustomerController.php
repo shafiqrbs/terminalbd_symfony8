@@ -138,7 +138,7 @@ class CustomerController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'user' => $location));
+            )));
         return $form;
     }
     #[IsGranted(new Expression("is_granted('ROLE_CRM') or is_granted('ROLE_DOMAIN')"))]
@@ -204,7 +204,7 @@ class CustomerController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'user' => $location));
+            )));
         return $form;
     }
     /**

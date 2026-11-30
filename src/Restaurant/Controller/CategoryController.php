@@ -105,7 +105,7 @@ class CategoryController extends AbstractController
             'attr' => array(
                 'class' => 'form-horizontal',
                 'novalidate' => 'novalidate',
-            ), 'emCategory' => $option));
+            ), 'globalOption' => $option));
         return $form;
     }
 

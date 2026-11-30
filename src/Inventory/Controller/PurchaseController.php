@@ -155,7 +155,7 @@ class PurchaseController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form purchase',
                 'novalidate' => 'novalidate',
-            ), 'option' => $inventoryConfig));
+            ), 'inventoryConfig' => $inventoryConfig));
        return $form;
     }
 
@@ -229,7 +229,7 @@ class PurchaseController extends AbstractController
                 'class' => 'horizontal-form purchase',
                 'novalidate' => 'novalidate',
                 'id' => 'purchaseForm',
-            ), 'option' => $inventoryConfig));
+            ), 'inventoryConfig' => $inventoryConfig));
         return $form;
     }
     /**

@@ -142,7 +142,7 @@ class PurchaseSimpleController extends AbstractController
                 'id' => 'purchaseForm',
                 'class' => 'horizontal-form purchase',
                 'novalidate' => 'novalidate',
-            ), 'option' => $inventoryConfig));
+            ), 'inventoryConfig' => $inventoryConfig));
         return $form;
     }
 

@@ -92,13 +92,13 @@ class ParticularController extends AbstractController
     private function createCreateForm(Particular $entity, $globalOption)
     {
 
-        $em = $this->em->getRepository(\App\Hospital\Entity\Particular::class);
+        $em = $this->em->getRepository(\App\Hospital\Entity\HmsCategory::class);
         $form = $this->createForm(ParticularType::class, $entity, array('action' => $this->generateUrl('hms_particular_create', array('id' => $entity->getId())),
             'method' => 'POST',
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'dpsConfig' => $em));
+            ), 'emCategory' => $em, 'globalOption' => $globalOption));
         return $form;
     }
 
@@ -158,13 +158,13 @@ class ParticularController extends AbstractController
      */
     private function createEditForm(Particular $entity,$globalOption)
     {
-        $em = $this->em->getRepository(\App\Hospital\Entity\Particular::class);
+        $em = $this->em->getRepository(\App\Hospital\Entity\HmsCategory::class);
         $form = $this->createForm(ParticularType::class, $entity, array('action' => $this->generateUrl('hms_particular_update', array('id' => $entity->getId())),
             'method' => 'PUT',
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'dpsConfig' => $em));
+            ), 'emCategory' => $em, 'globalOption' => $globalOption));
 
 
         return $form;

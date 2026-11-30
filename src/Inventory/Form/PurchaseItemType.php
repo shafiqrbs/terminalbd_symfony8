@@ -33,6 +33,7 @@ class PurchaseItemType extends AbstractType
 
                 ],
                 'format' => 'dd-MM-yyyy',
+                'html5' => false,
                 'attr' => ['class'=>'m-wrap span12 dateCalendar'],
                 'view_timezone' => 'Asia/Dhaka'])
 

@@ -164,7 +164,7 @@ class PurchaseItemController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form'
 
-            ), 'option' => $inventory));
+            ), 'inventoryConfig' => $inventory));
         return $form;
     }
 
@@ -245,7 +245,7 @@ class PurchaseItemController extends AbstractController
     {
         $inventory =  $this->getUser()->getGlobalOption()->getInventoryConfig();
         $form = $this->createForm(PurchaseItemType::class, $entity, array('action' => $this->generateUrl('inventory_purchaseitem_update', array('id' => $entity->getId())),
-            'method' => 'PUT', 'option' => $inventory));
+            'method' => 'PUT', 'inventoryConfig' => $inventory));
         return $form;
     }
     /**

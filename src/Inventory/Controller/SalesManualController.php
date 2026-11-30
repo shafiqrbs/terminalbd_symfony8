@@ -171,7 +171,7 @@ class SalesManualController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'option' => $entity->getInventoryConfig()));
+            ), 'inventoryConfig' => $entity->getInventoryConfig()));
         return $form;
     }
 

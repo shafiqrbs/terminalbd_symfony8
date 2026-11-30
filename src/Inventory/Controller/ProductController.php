@@ -131,7 +131,7 @@ class ProductController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'globalOption' => $em));
+            ), 'em' => $em, 'inventoryConfig' => $inventory));
       return $form;
     }
 
@@ -224,7 +224,7 @@ class ProductController extends AbstractController
             'attr' => array(
                 'class' => 'horizontal-form',
                 'novalidate' => 'novalidate',
-            ), 'globalOption' => $em));
+            ), 'em' => $em, 'inventoryConfig' => $inventory));
         return $form;
     }
 
