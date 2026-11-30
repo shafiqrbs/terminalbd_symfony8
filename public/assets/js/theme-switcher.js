@@ -37,6 +37,13 @@
     var theme = load();
     apply(theme);
 
+    // module of the current page (first URL segment), e.g. tb-mod-accounting,
+    // so module-wide layouts can be scoped in CSS
+    (function () {
+        var seg = (location.pathname.split('/')[1] || '').replace(/[^a-z0-9-]/gi, '').toLowerCase();
+        if (seg) { document.documentElement.classList.add('tb-mod-' + seg); }
+    })();
+
     function build() {
         if (document.getElementById('tb-theme-panel')) { return; }
 
@@ -193,10 +200,53 @@
         }
     }
 
+    /*
+     * A form's action bar (.form-actions, not a heading) that ends its panel
+     * becomes the panel footer: edge to edge along the bottom, however deep
+     * the template nests it. Its edges are stretched to the panel body's
+     * edges by measuring both.
+     */
+    function lastVisibleIn(container, el) {
+        // true when nothing visible follows el inside container
+        var walker = el;
+        while (walker && walker !== container) {
+            var sib = walker.nextElementSibling;
+            while (sib) {
+                if (sib.offsetHeight > 0 && !/^(SCRIPT|STYLE|INPUT)$/.test(sib.tagName)) { return false; }
+                sib = sib.nextElementSibling;
+            }
+            walker = walker.parentElement;
+        }
+        return walker === container;
+    }
+
+    function actionBarFooters(root) {
+        var bars = (root || document).querySelectorAll('.page-content .form-actions, .dialogModal .form-actions');
+        for (var i = 0; i < bars.length; i++) {
+            var bar = bars[i];
+            if (bar.querySelector(':scope > .portlet-title') || !bar.offsetHeight) { continue; }
+            var body = bar.closest('.portlet.box > .portlet-body');
+            if (!body || !lastVisibleIn(body, bar)) { continue; }
+            bar.classList.add('tb-panel-footer');
+            var b = body.getBoundingClientRect(), r = bar.getBoundingClientRect();
+            var cs = getComputedStyle(body), bs = getComputedStyle(bar);
+            // how far the bar still is from the body's inner edges
+            var left = r.left - (b.left + parseFloat(cs.borderLeftWidth));
+            var right = (b.right - parseFloat(cs.borderRightWidth)) - r.right;
+            var bottom = (b.bottom - parseFloat(cs.borderBottomWidth)) - r.bottom;
+            // move it by that much from where its margins put it now
+            bar.style.setProperty('margin-left', (parseFloat(bs.marginLeft) - left) + 'px', 'important');
+            bar.style.setProperty('margin-right', (parseFloat(bs.marginRight) - right) + 'px', 'important');
+            bar.style.setProperty('margin-bottom', (parseFloat(bs.marginBottom) - bottom) + 'px', 'important');
+        }
+    }
+
     function ready() {
         build();
         tabsIntoHeader();
         methodTabs();
+        actionBarFooters();
+        window.addEventListener('resize', function () { actionBarFooters(); });
         // forms loaded later into the pop-up (.dialogModal) get tabs too
         if (window.MutationObserver) {
             new MutationObserver(function (list) {
@@ -205,6 +255,9 @@
                         var node = list[m].addedNodes[n];
                         if (node.nodeType === 1 && (node.matches(METHOD_SELECT) || node.querySelector(METHOD_SELECT))) {
                             methodTabs(node.parentNode || document);
+                        }
+                        if (node.nodeType === 1 && node.querySelector && node.querySelector('.form-actions')) {
+                            setTimeout(actionBarFooters, 50);
                         }
                     }
                 }

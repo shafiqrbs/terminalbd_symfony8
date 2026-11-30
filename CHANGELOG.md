@@ -38,6 +38,13 @@ Each entry is written in English first, then in Bangla.
 - Report section headers (Sales Summary and others) sit flush on their tables. The filter group has even padding, with a gap between its rows.
 - Payment-method tabs start on Cash when nothing is chosen yet. Existing values, for example when editing a saved record, are kept.
 - A form's bottom action bar (Save …), when it is the last thing in its panel, is the panel's footer: it runs edge to edge with no side gaps.
+  - This now works on every page, however deeply the template nests the form.
+- Customer Payment Receive is rearranged into a balanced two-column layout (Created Date | Invoice Mode, Customer | Current Outstanding, Method | Amount, Remark | SMS Alert).
+- Accounting module entry forms use the same grid:
+  - side-by-side forms have two columns;
+  - forms with labels on top have three columns, with remark and address boxes across the full width.
+
+  Forms with item tables, repeatable rows (Double Entry Journal) and filter forms keep their own layout.
 
 #### Fixed
 - Petty Cash → New (and Employee Transaction → New) no longer hide the top bar and sidebar. Their `print.css` now applies only when printing.
@@ -79,6 +86,13 @@ Each entry is written in English first, then in Bangla.
 - রিপোর্টের সেকশন হেডার (Sales Summary ইত্যাদি) টেবিলের সাথে লাগানো। ফিল্টার গ্রুপে উপরে-নিচে সমান প্যাডিং ও সারির মাঝে ফাঁক।
 - পেমেন্ট মেথড ট্যাবে কিছু বাছাই না থাকলে ডিফল্ট Cash নির্বাচিত হয়। আগে থেকে থাকা মান (যেমন সেভ করা রেকর্ড এডিটের সময়) অপরিবর্তিত থাকে।
 - ফর্মের নিচের অ্যাকশন বার (Save …) প্যানেলের শেষ অংশ হলে প্যানেলের ফুটার হিসেবে বাম থেকে ডান প্রান্ত পর্যন্ত বিস্তৃত, পাশে কোনো ফাঁক নেই।
+  - টেমপ্লেটে ফর্ম যত গভীরেই থাকুক, এটি এখন সব পেজে কাজ করে।
+- Customer Payment Receive ফর্ম এখন সুষম দুই কলামে সাজানো (Created Date | Invoice Mode, Customer | Current Outstanding, Method | Amount, Remark | SMS Alert)।
+- অ্যাকাউন্টিং মডিউলের এন্ট্রি ফর্মগুলো একই গ্রিডে:
+  - পাশাপাশি লেবেলের ফর্ম দুই কলামে;
+  - উপরে লেবেলের ফর্ম তিন কলামে, রিমার্ক ও ঠিকানার বক্স পুরো প্রস্থে।
+
+  আইটেম টেবিল, পুনরাবৃত্ত সারি (Double Entry Journal) ও ফিল্টার ফর্ম নিজস্ব লেআউটে থাকে।
 
 #### সংশোধন
 - Petty Cash → New (এবং Employee Transaction → New) পেজে আর টপ বার ও সাইডবার লুকিয়ে যায় না; এদের `print.css` এখন শুধু প্রিন্টের সময় প্রয়োগ হয়।

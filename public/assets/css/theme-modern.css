@@ -3905,3 +3905,260 @@ html[data-style] body .page-content .portlet.box > .portlet-body > form:has(+ :i
     max-width: none;
     width: auto;
 }
+/* same footer when the form sits in an inner, unpadded .portlet-body */
+html[data-style] body .page-content .portlet.box > .portlet-body > .portlet-body:last-child > form:last-child > .form-actions:last-child:not(:has(> .portlet-title)),
+html[data-style] body .page-content .portlet.box > .portlet-body > .portlet-body:last-child > .form-actions:last-child:not(:has(> .portlet-title)),
+html[data-style] body .page-content .portlet.box > .portlet-body > form:last-child > .portlet-body:last-child > .form-actions:last-child:not(:has(> .portlet-title)),
+html[data-style] body .page-content .portlet.box > .portlet-body > div:last-child > form:last-child > .form-actions:last-child:not(:has(> .portlet-title)){
+    margin: 10px -10px -10px !important;
+    padding: 10px 14px !important;
+    border: 0 !important;
+    border-top: 1px solid var(--tb-border) !important;
+    border-radius: 0 0 var(--tb-radius) var(--tb-radius) !important;
+    max-width: none;
+    width: auto;
+}
+
+/* footer look for action bars the script marks as ending their panel
+   (side/bottom margins are set by theme-switcher.js) */
+html[data-style] body :is(.page-content, .dialogModal) .form-actions.tb-panel-footer{
+    margin-top: 10px !important;
+    padding: 10px 14px !important;
+    border: 0 !important;
+    border-top: 1px solid var(--tb-border) !important;
+    border-radius: 0 0 var(--tb-radius) var(--tb-radius) !important;
+    max-width: none;
+    width: auto;
+}
+/* select2 adds its own box before the select: hide it too once tabs replace the select */
+html[data-style] body :is(.page-content, .dialogModal) .select2-container:has(+ select.tb-seg-source){
+    display: none !important;
+}
+
+/* ==========================================================================
+   Two-column form grid (.tb-form-grid) — e.g. Customer Payment Receive
+   Each .control-group is one cell: label 150px right-aligned + field.
+   .tb-wide spans both columns (and shows its groups in two columns).
+   ========================================================================== */
+html[data-style] body .page-content .tb-form-grid{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    row-gap: 10px;
+    max-width: 1200px;
+}
+html[data-style] body .page-content .tb-form-grid > .tb-wide{
+    grid-column: 1 / -1;          /* display is left to the page (hidden until needed) */
+}
+html[data-style] body .page-content .tb-form-grid > .tb-wide > .control-group{
+    max-width: calc(50% - 14px);   /* same width as the left column */
+    margin-bottom: 10px !important;
+}
+html[data-style] body .page-content .tb-form-grid > .tb-wide > .control-group:last-child{
+    margin-bottom: 0 !important;
+}
+html[data-style] body .page-content .tb-form-grid .control-group{
+    display: flex;
+    align-items: flex-start;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .tb-form-grid .control-group > .control-label{
+    flex: 0 0 150px;
+    width: 150px !important;
+    padding: 5px 12px 0 0 !important;
+    color: var(--tb-text-2);
+    font-weight: 500;
+    text-align: right;
+}
+html[data-style] body .page-content .tb-form-grid .control-group > .controls{
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .tb-form-grid .controls :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, .select2-container){
+    width: 100% !important;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .tb-form-grid .controls > .span12{
+    float: none;
+    width: 100%;
+    margin: 0;
+}
+html[data-style] body .page-content .tb-form-grid .controls.tb-value-box{
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 10px;
+    background: var(--tb-subtle);
+    border: 1px solid var(--tb-border);
+    border-radius: 2px;
+    color: var(--tb-text);
+    font-weight: 600;
+}
+html[data-style] body .page-content .tb-form-grid .controls.tb-check{
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+}
+@media (max-width: 979px){
+    html[data-style] body .page-content .tb-form-grid{
+        grid-template-columns: minmax(0, 1fr);
+    }
+    html[data-style] body .page-content .tb-form-grid > .tb-wide > .control-group{
+        max-width: none;
+    }
+}
+
+/* ==========================================================================
+   Accounting entry forms: two-column grid (all of html.tb-mod-accounting)
+   Simple entry forms (no item tables, not filters, not already a
+   .tb-form-grid) lay their fields out in two equal columns. Row / column
+   wrappers are flattened so every .control-group becomes a grid cell.
+   Kept as one cell: a row that holds a field plus its "Add New" button.
+   Hidden-until-needed blocks (.customer, .bankHide, .mobileHide,
+   .cashPayment) keep their show/hide and span the full width.
+   ========================================================================== */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)){
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    row-gap: 10px;
+    max-width: 1200px;
+}
+/* flatten wrappers so their .control-groups become grid cells */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) :is(.row-fluid, [class*="span"], .portlet-body, div.form, .controls-row):has(.control-group):not(.control-group):not(.control-group *):not(.customer):not(.bankHide):not(.mobileHide):not(.cashPayment):not(:has(> .btn-group)):not(.customer *):not(.bankHide *):not(.mobileHide *):not(.cashPayment *){
+    display: contents !important;
+}
+/* field + "Add New" row: one cell, button beside the field */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .row-fluid:has(> .btn-group):has(.control-group){
+    display: flex !important;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: none !important;
+    margin: 0 !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .row-fluid:has(> .btn-group) > [class*="span"]:has(.control-group){
+    flex: 1 1 auto;
+    width: auto;
+    margin: 0 !important;
+}
+/* hidden-until-needed blocks: full width, fields as wide as one column */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) :is(.customer, .bankHide, .mobileHide, .cashPayment){
+    grid-column: 1 / -1;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) :is(.customer, .bankHide, .mobileHide, .cashPayment) .control-group{
+    max-width: calc(50% - 14px);
+    margin: 0 0 10px !important;
+}
+/* each cell: label 150px right-aligned + field filling the rest */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .control-group{
+    display: flex !important;
+    align-items: flex-start;
+    min-width: 0;
+    margin: 0 !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .control-group > .control-label{
+    flex: 0 0 150px;
+    width: 150px !important;
+    padding: 5px 12px 0 0 !important;
+    color: var(--tb-text-2);
+    font-weight: 500;
+    text-align: right;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .control-group > .controls{
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .control-group > .controls :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, .select2-container){
+    width: 100% !important;
+    margin: 0 !important;
+}
+/* action bar spans the bottom */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) > .form-actions{
+    grid-column: 1 / -1;
+}
+@media (max-width: 979px){
+    html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)){
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)){
+    max-width: none;
+}
+/* in a field + "Add New" row, the field takes all the room the button leaves */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .row-fluid:has(> .btn-group) .control-group{
+    flex: 1 1 auto;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .row-fluid:has(> .btn-group) > .btn-group{
+    flex: 0 0 auto;
+    margin: 0 !important;
+}
+/* in the grid, clearfix pseudo-elements and spacer divs would take cells */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block))::before,
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block))::after{
+    content: none !important;
+    display: none !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) .clearfix:not(.control-group *){
+    display: none !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) :is(.row-fluid, [class*="span"], .portlet-body, div.form, .controls-row):not(.control-group *)::before,
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form.form-horizontal:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)) :is(.row-fluid, [class*="span"], .portlet-body, div.form, .controls-row):not(.control-group *)::after{
+    content: none !important;
+    display: none !important;
+}
+
+/* ---- Accounting forms with labels on top: three-column grid ------------ */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group){
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 10px;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) :is(.row-fluid, [class*="span"], .portlet-body, div.form, .controls-row):has(.control-group):not(.control-group):not(.control-group *):not(.customer):not(.bankHide):not(.mobileHide):not(.cashPayment):not(:has(> .btn-group)):not(.customer *):not(.bankHide *):not(.mobileHide *):not(.cashPayment *){
+    display: contents !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group)::before,
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group)::after,
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) :is(.row-fluid, [class*="span"], .portlet-body, div.form, .controls-row):not(.control-group *)::before,
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) :is(.row-fluid, [class*="span"], .portlet-body, div.form, .controls-row):not(.control-group *)::after{
+    content: none !important;
+    display: none !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) .clearfix:not(.control-group *){
+    display: none !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) .control-group{
+    min-width: 0;
+    margin: 0 !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) .control-group > .control-label{
+    display: block;
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+    color: var(--tb-text-2);
+    font-weight: 500;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) .control-group .controls{
+    margin: 0 !important;
+}
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) .control-group :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, .select2-container){
+    width: 100% !important;
+    margin: 0 !important;
+}
+/* remark / address / description boxes run the full width */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) .control-group:has(textarea),
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) :is(.customer, .bankHide, .mobileHide, .cashPayment),
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) > .form-actions{
+    grid-column: 1 / -1;
+}
+@media (max-width: 979px){
+    html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.form-horizontal):not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group){
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+/* <br> between field groups would take grid cells */
+html.tb-mod-accounting[data-style] body .page-content .portlet-body form:not(.search-form):not(:has(table, .tb-form-grid, .clone, .clone-block)):has(.control-group) br:not(.control-group *){
+    display: none !important;
+}
