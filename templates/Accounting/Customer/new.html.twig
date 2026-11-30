@@ -88,6 +88,8 @@
                                             </div>
                                         </div>
                                     </div>
+                                    {# UserType has no email field (same in the old app): show it only if the form defines one #}
+                                    {% if form.email is defined %}
                                     <div class="row-fluid">
                                         <div class="span12">
                                             <div class="control-group">
@@ -102,8 +104,11 @@
                                             </div>
                                         </div>
                                     </div>
+                                    {% endif %}
                                 </div>
                                 <div class="span4">
+                                    {# UserType has no location field (same in the old app): show it only if the form defines one #}
+                                    {% if form.location is defined %}
                                     <div class="row-fluid">
                                         <div class="span12">
                                             <div class="control-group">
@@ -116,6 +121,7 @@
                                         </div>
                                     </div>
                                     <br/>
+                                    {% endif %}
                                     <div class="row-fluid">
                                         <div class="span12">
                                             <div class="control-group">

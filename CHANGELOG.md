@@ -70,6 +70,7 @@ Each entry is written in English first, then in Bangla.
   - the old Metronic script set the page's minimum height to the full window, ignoring the top bar.
 - The Business invoice page no longer scrolls sideways: the item-entry bar's padding was added on top of its full width.
 - The customer search box is the same 30px height as other fields: its extra outer border was removed.
+- Accounting → Account Customer → New no longer returns a 500 error. The template showed Email and Location fields that the form type doesn't define (the old app's form is the same), and strict Twig stopped on them. They now show only if the form defines them.
 
 ### বাংলা
 
@@ -136,6 +137,7 @@ Each entry is written in English first, then in Bangla.
   - পুরনো Metronic স্ক্রিপ্ট টপ বার বাদ না দিয়ে পেজের ন্যূনতম উচ্চতা পুরো উইন্ডোর সমান করছিল।
 - বিজনেস ইনভয়েস পেজ আর পাশে স্ক্রল হয় না; আইটেম-এন্ট্রি বারের প্যাডিং তার পুরো প্রস্থের উপর যোগ হচ্ছিল।
 - কাস্টমার সার্চ বক্স অন্য ফিল্ডের মতো ৩০px উচ্চতায়; এর অতিরিক্ত বাইরের বর্ডার সরানো হয়েছে।
+- Accounting → Account Customer → New পেজে আর 500 ত্রুটি আসে না। টেমপ্লেটে এমন Email ও Location ফিল্ড ছিল যা ফর্ম টাইপে নেই (পুরনো অ্যাপের ফর্মও একই), আর কঠোর Twig সেখানে থেমে যাচ্ছিল। এখন ফর্মে থাকলেই কেবল দেখায়।
 
 ## 2026-11-30
 
