@@ -307,3 +307,30 @@ li.active > a {
     line-height: 15px;
     padding-top: 10px;
 }
+/* Purchase item entry row: header labels and inputs share one table so they line up. */
+.particular-info table.purchase-entry{
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 8px 0;
+}
+.particular-info table.purchase-entry th{
+    color: #ffffff;
+    font-weight: bold;
+    text-align: left;
+    padding: 4px 2px 8px;
+}
+.particular-info table.purchase-entry td{
+    padding: 0;
+    vertical-align: middle;
+}
+.particular-info table.purchase-entry input.m-wrap,
+.particular-info table.purchase-entry .select2-container{
+    margin: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    height: 34px;
+}
+.particular-info table.purchase-entry .purchase-entry-actions{
+    white-space: nowrap;
+}
