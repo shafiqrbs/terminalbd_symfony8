@@ -4285,3 +4285,19 @@ html[data-style] body .page-content .portlet-body .table{
 html[data-style] body .page-content .portlet-body > :is(.clearfix, input[type="hidden"]):first-child + :is(.row-fluid, form, .portlet, .portlet-body){
     margin-top: 0 !important;
 }
+
+/* file-upload picker fills its column: field stretches, buttons stay sized */
+html[data-style] body :is(.page-content, .dialogModal) .fileupload,
+html[data-style] body :is(.page-content, .dialogModal) .fileupload .input-append{
+    display: flex !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .fileupload .input-append > .uneditable-input{
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+}
+html[data-style] body :is(.page-content, .dialogModal) .fileupload .input-append > :is(.btn, .btn-file){
+    flex: 0 0 auto;
+}
