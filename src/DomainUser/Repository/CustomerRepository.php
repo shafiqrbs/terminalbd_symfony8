@@ -686,10 +686,10 @@ class CustomerRepository extends EntityRepository
 
         $query->select('e.mobile as id');
         $query->addSelect('e.id as customer');
-        $query->addSelect('CASE WHEN (e.discountPercent IS NOT NULL) THEN CONCAT(e.mobile, \' - \', e.name, \' (\', e.customerId, \')\', \'- \',e.discountPercent, \'%\') ELSE  CONCAT(e.mobile, \' - \', e.name, \' (\', e.customerId, \')\') AS text');
-        $query->where($query->expr()->like("e.mobile", "'$q%'"  ));
-        $query->orWhere($query->expr()->like("e.name", "'%$q%'"  ));
-        $query->orWhere($query->expr()->like("e.customerId", "'%$q%'"  ));
+        $query->addSelect('CASE WHEN (e.discountPercent IS NOT NULL) THEN CONCAT(e.mobile, \' - \', e.name, \' (\', e.customerId, \')\', \'- \',e.discountPercent, \'%\') ELSE  CONCAT(e.mobile, \' - \', e.name, \' (\', e.customerId, \')\') END AS text');
+        $query->where('e.mobile LIKE :qStart OR e.name LIKE :qAny OR e.customerId LIKE :qAny');
+        $query->setParameter('qStart', $q.'%');
+        $query->setParameter('qAny', '%'.$q.'%');
         $query->andWhere("e.globalOption = :globalOption");
         $query->setParameter('globalOption', $globalOption->getId());
         $query->andWhere('e.status=1');
