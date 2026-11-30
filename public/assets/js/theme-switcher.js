@@ -144,6 +144,17 @@
             if (opts.length < 2 || opts.length > 6) { continue; }
             sel.dataset.tbTabs = '1';
 
+            // nothing chosen yet: default to Cash (or the first real option)
+            if (sel.value === '') {
+                var def = opts[0];
+                for (var d = 0; d < opts.length; d++) {
+                    if (/^\s*cash\s*$/i.test(opts[d].text)) { def = opts[d]; break; }
+                }
+                sel.value = def.value;
+                if (window.jQuery) { window.jQuery(sel).trigger('change'); }
+                else { sel.dispatchEvent(new Event('change', { bubbles: true })); }
+            }
+
             var bar = document.createElement('div');
             bar.className = 'tb-seg-tabs';
             bar.setAttribute('role', 'tablist');

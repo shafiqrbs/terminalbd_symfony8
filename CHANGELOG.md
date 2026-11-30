@@ -36,6 +36,8 @@ Each entry is written in English first, then in Bangla.
   - the empty band under it is gone;
   - POS PRINT / SAVE sit at the right edge of the action bar.
 - Report section headers (Sales Summary and others) sit flush on their tables. The filter group has even padding, with a gap between its rows.
+- Payment-method tabs start on Cash when nothing is chosen yet. Existing values, for example when editing a saved record, are kept.
+- A form's bottom action bar (Save …), when it is the last thing in its panel, is the panel's footer: it runs edge to edge with no side gaps.
 
 #### Fixed
 - Petty Cash → New (and Employee Transaction → New) no longer hide the top bar and sidebar. Their `print.css` now applies only when printing.
@@ -75,6 +77,8 @@ Each entry is written in English first, then in Bangla.
   - নিচের ফাঁকা অংশ সরানো হয়েছে;
   - POS PRINT / SAVE অ্যাকশন বারের ডান প্রান্তে।
 - রিপোর্টের সেকশন হেডার (Sales Summary ইত্যাদি) টেবিলের সাথে লাগানো। ফিল্টার গ্রুপে উপরে-নিচে সমান প্যাডিং ও সারির মাঝে ফাঁক।
+- পেমেন্ট মেথড ট্যাবে কিছু বাছাই না থাকলে ডিফল্ট Cash নির্বাচিত হয়। আগে থেকে থাকা মান (যেমন সেভ করা রেকর্ড এডিটের সময়) অপরিবর্তিত থাকে।
+- ফর্মের নিচের অ্যাকশন বার (Save …) প্যানেলের শেষ অংশ হলে প্যানেলের ফুটার হিসেবে বাম থেকে ডান প্রান্ত পর্যন্ত বিস্তৃত, পাশে কোনো ফাঁক নেই।
 
 #### সংশোধন
 - Petty Cash → New (এবং Employee Transaction → New) পেজে আর টপ বার ও সাইডবার লুকিয়ে যায় না; এদের `print.css` এখন শুধু প্রিন্টের সময় প্রয়োগ হয়।

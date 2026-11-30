@@ -3891,3 +3891,17 @@ html[data-style] body :is(.page-content, .dialogModal) .tb-seg-tabs > button.is-
     border-color: var(--tb-primary);
     color: #fff;
 }
+
+/* Action bar as the panel footer: when it is the last thing in the panel
+   body, it runs edge to edge along the bottom (no side gaps, no inner frame) */
+html[data-style] body .page-content .portlet.box > .portlet-body > .form-actions:last-child:not(:has(> .portlet-title)),
+html[data-style] body .page-content .portlet.box > .portlet-body > form:last-child > .form-actions:last-child:not(:has(> .portlet-title)),
+html[data-style] body .page-content .portlet.box > .portlet-body > form:has(+ :is(script, style):last-child) > .form-actions:last-child:not(:has(> .portlet-title)){
+    margin: 10px -10px -10px !important;
+    padding: 10px 14px !important;
+    border: 0 !important;
+    border-top: 1px solid var(--tb-border) !important;
+    border-radius: 0 0 var(--tb-radius) var(--tb-radius) !important;
+    max-width: none;
+    width: auto;
+}
