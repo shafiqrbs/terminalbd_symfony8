@@ -2,6 +2,13 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # The legacy edit forms are built with 'method' => 'PUT' (and some DELETE).
+    # Browsers can only POST, so Symfony sends the real method in a hidden
+    # _method field. Since Symfony 7 this override is off by default, and
+    # without it handleRequest() never submits those forms.
+    http_method_override: true
+    allowed_http_method_override: ['PUT', 'PATCH', 'DELETE']
+
     # Note that the session will be started ONLY if you read or write from it.
     #
     # Both applications serve traffic during the migration, so the session has
