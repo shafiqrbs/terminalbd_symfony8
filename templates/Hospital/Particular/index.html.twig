@@ -69,7 +69,7 @@
                                     <tr>
                                         <td class="numeric" ><a href="{{ path('hms_particular_edit',{'id': entity.id })}}">{{ entity.name }}</a></td>
                                         <td class="numeric">{% if entity.category is not empty %}{{ entity.category.name|default('---') }}{% endif %}</td>
-                                        <td class="numeric">{% if entity.serviceType is not empty %}{{ entity.serviceType|default('---') }}{% endif %}</td>
+                                        <td class="numeric">{{ entity.accountHead ? entity.accountHead.name : '---' }}</td>
                                         <td class="numeric" >
                                             {% if( entity.status == 1) %}
                                                 <a class="btn mini green-stripe btn-action" href="{{ path('hms_particular_status', { 'id': entity.id}) }}"><span class="badge badge-success">x</span></a>

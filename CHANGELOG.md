@@ -54,6 +54,7 @@ Each entry is written in English first, then in Bangla.
 - Labels and inputs on the business purchase entry row line up.
 - 18 forms were passed options their form type did not define and crashed; each now passes the right ones. The hospital Particular form uses `HmsCategory`.
 - Hospital print template names were fixed (`:` → `/`).
+- The hospital Manage Particular list (`/hms/particular/`) no longer returns a 500 error. Its "Account Head" column read a `serviceType` property that the entity does not have; it now shows the account head's name, or "---" when none is set.
 
 ### বাংলা
 
@@ -104,6 +105,7 @@ Each entry is written in English first, then in Bangla.
 - বিজনেস পারচেজ এন্ট্রির সারিতে লেবেল ও ইনপুট এক লাইনে।
 - ১৮টি ফর্মে এমন অপশন পাঠানো হচ্ছিল যা ফর্ম টাইপে নেই, ফলে ক্র্যাশ করত; এখন প্রতিটি ফর্ম সঠিক অপশন পায়। হাসপাতালের Particular ফর্ম `HmsCategory` ব্যবহার করে।
 - হাসপাতালের প্রিন্ট টেমপ্লেটের নাম ঠিক করা হয়েছে (`:` → `/`)।
+- হাসপাতালের Manage Particular তালিকা (`/hms/particular/`) এখন আর 500 ত্রুটি দেখায় না। এর "Account Head" কলাম এমন একটি `serviceType` প্রপার্টি পড়ছিল যা এনটিটিতে নেই; এখন অ্যাকাউন্ট হেডের নাম দেখায়, আর না থাকলে "---"।
 
 ## 2026-11-25
 
