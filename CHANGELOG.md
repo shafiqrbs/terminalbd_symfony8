@@ -3,6 +3,108 @@
 Each entry is written in English first, then in Bangla.
 প্রতিটি পরিবর্তন প্রথমে ইংরেজিতে, তারপর বাংলায় লেখা হয়েছে।
 
+## 2026-11-30
+
+### English
+
+#### Added
+- A modern, colour-switchable admin theme over the old Metronic look, applied to every admin page: top bar, sidebar, panels, tables, tabs, buttons and form fields (`public/assets/css/theme-modern.css`).
+- A paint-brush panel (`public/assets/js/theme-switcher.js`) lets each user choose:
+  - a style (Colourful / Minimal);
+  - an accent colour (8 choices);
+  - a light, dark or coloured top bar and sidebar.
+
+  The choice is saved in the browser and applied before the page draws.
+- The barcode library is bundled in `lib/barcode` (its old package source is gone), so invoice barcodes work again.
+
+#### Changed
+- The page title and breadcrumb share one compact line on all pages, including about 380 templates whose title class was renamed.
+- Spacing is compact everywhere: 28px fields and 4px gaps between filter rows.
+  - Dropdowns: every one (native and select2) shows the same thin chevron in the same place.
+  - Search: global search and patient search form one panel, and the filter form is its own amber group.
+  - Status tabs: they sit in the panel header bar, each tab's count has its own colour, and the panel title and buttons are centred on one line.
+  - Collapsed sidebar: a 64px column with centred icons and a solid fly-out menu.
+- Hospital dashboard restyled: OPD / Visit / IPD overview cards, quick-action buttons, Today Overview cells, stat cards and shortcut tiles.
+- "Add Diagnostic" (Patient Information) dialog (`templates/Hospital/Invoice/diagnostic.html.twig`):
+  - plain white and full window height, with no outer frame;
+  - the add-item row sits over the table, and the payment box starts at the top on the right;
+  - Save is inside the payment box and remarks sit under the table;
+  - each field and its button are joined into one box;
+  - every row shares one left/right edge.
+- "Doctor Visit" dialog (`templates/Hospital/Prescription/appointment.html.twig`) uses the same layout:
+  - the patient search fills the header bar;
+  - remarks sit under the fields;
+  - Save and Print sit side by side inside the right box;
+  - the old blue and red blocks are gone.
+- Hospital dashboard quick-action buttons form one even row inside a card: same width, centred icons and labels.
+- The shared invoice / purchase layout used by Business, Medicine, Accounting, Inventory, Restaurant, Hospital, Pos, DoctorPrescription and Customer now follows the theme:
+  - a light item-entry bar;
+  - a white payment box with label-left / field-right rows, and soft green Outstanding and soft red Due rows;
+  - thin-bordered inline inputs;
+  - a joined customer field and button;
+  - the Save / Reset bar inside the panel.
+- Medicine purchase vendor bar, Restaurant payment labels and product search, grey form section headings, sortable-list headers and `<thead>` colour classes follow the theme.
+
+#### Fixed
+- Edit (PUT) and delete forms submit again: HTTP method override is enabled.
+- Uploads (logo and others) are saved under `public/uploads` instead of a folder outside the project.
+- The select2 customer search on invoices works again: the missing `END` was added to the query, and the search text is now passed as a parameter.
+- Stock history pages no longer crash on an unbalanced bracket in `COALESCE` queries.
+- The stock create/edit forms pass the `option` that StockType expects.
+- Labels and inputs on the business purchase entry row line up.
+- 18 forms were passed options their form type did not define and crashed; each now passes the right ones. The hospital Particular form uses `HmsCategory`.
+- Hospital print template names were fixed (`:` → `/`).
+
+### বাংলা
+
+#### সংযোজন
+- সব অ্যাডমিন পেজে পুরনো Metronic লুকের উপর আধুনিক, রঙ পরিবর্তনযোগ্য থিম: টপ বার, সাইডবার, প্যানেল, টেবিল, ট্যাব, বাটন ও ফর্ম ফিল্ড (`public/assets/css/theme-modern.css`)।
+- পেইন্ট-ব্রাশ প্যানেল (`public/assets/js/theme-switcher.js`) থেকে প্রত্যেক ব্যবহারকারী বেছে নিতে পারেন:
+  - স্টাইল (Colourful / Minimal);
+  - অ্যাকসেন্ট রঙ (৮টি);
+  - টপ বার ও সাইডবার লাইট, ডার্ক বা রঙিন।
+
+  পছন্দ ব্রাউজারে সেভ থাকে এবং পেজ দেখানোর আগেই প্রয়োগ হয়।
+- বারকোড লাইব্রেরি `lib/barcode`-এ যোগ করা হয়েছে (পুরনো প্যাকেজ সোর্স আর নেই), তাই ইনভয়েসের বারকোড আবার কাজ করে।
+
+#### পরিবর্তন
+- সব পেজে পেজের শিরোনাম ও ব্রেডক্রাম্ব এক লাইনে; প্রায় ৩৮০টি টেমপ্লেট যাদের টাইটেল ক্লাসের নাম ভিন্ন, সেগুলোও অন্তর্ভুক্ত।
+- সব জায়গায় কমপ্যাক্ট স্পেসিং: ২৮px ফিল্ড, ফিল্টার সারির মাঝে ৪px ফাঁক।
+  - ড্রপডাউন: সব ড্রপডাউনে (সাধারণ ও select2) একই পাতলা তীর চিহ্ন, একই জায়গায়।
+  - সার্চ: গ্লোবাল সার্চ ও পেশেন্ট সার্চ এক প্যানেলে, ফিল্টার ফর্ম আলাদা অ্যাম্বার গ্রুপে।
+  - স্ট্যাটাস ট্যাব: প্যানেলের হেডারে, প্রতিটি ট্যাবের সংখ্যা আলাদা রঙে, প্যানেলের শিরোনাম ও বাটন এক লাইনে মাঝ বরাবর।
+  - ছোট সাইডবার: ৬৪px কলাম, মাঝ বরাবর আইকন ও সলিড ফ্লাই-আউট মেনু।
+- হাসপাতাল ড্যাশবোর্ড নতুন ডিজাইনে: OPD / Visit / IPD ওভারভিউ কার্ড, অ্যাকশন বাটন, Today Overview ঘর, স্ট্যাট কার্ড ও শর্টকাট টাইল।
+- "Add Diagnostic" (Patient Information) ডায়ালগ (`templates/Hospital/Invoice/diagnostic.html.twig`):
+  - পুরো সাদা ও পূর্ণ উচ্চতার, বাইরের ফ্রেম নেই;
+  - আইটেম যোগের সারি টেবিলের উপরে, পেমেন্ট বক্স ডানে একদম উপর থেকে;
+  - Save বাটন পেমেন্ট বক্সের ভিতরে, Remarks টেবিলের নিচে;
+  - প্রতিটি ফিল্ড ও তার বাটন একসাথে এক বক্সে;
+  - সব সারি একই বাম/ডান লাইনে।
+- "Doctor Visit" ডায়ালগ (`templates/Hospital/Prescription/appointment.html.twig`) একই লেআউটে:
+  - পেশেন্ট সার্চ হেডার বার জুড়ে;
+  - Remarks ফিল্ডগুলোর নিচে;
+  - Save ও Print ডান বক্সের ভিতরে পাশাপাশি;
+  - পুরনো নীল ও লাল ব্লক সরানো হয়েছে।
+- হাসপাতাল ড্যাশবোর্ডের অ্যাকশন বাটনগুলো একটি কার্ডের ভিতরে সমান এক সারিতে: একই প্রস্থ, আইকন ও লেখা মাঝ বরাবর।
+- Business, Medicine, Accounting, Inventory, Restaurant, Hospital, Pos, DoctorPrescription ও Customer মডিউলের সাধারণ ইনভয়েস / পারচেজ লেআউট এখন থিম অনুযায়ী:
+  - হালকা আইটেম-এন্ট্রি বার;
+  - সাদা পেমেন্ট বক্স, প্রতিটি সারিতে বামে লেবেল ও ডানে ফিল্ড, Outstanding হালকা সবুজ ও Due হালকা লাল সারিতে;
+  - পাতলা বর্ডারের ইনলাইন ইনপুট;
+  - কাস্টমার ফিল্ড ও বাটন একসাথে এক বক্সে;
+  - Save / Reset বার প্যানেলের ভিতরে।
+- Medicine পারচেজের ভেন্ডর বার, Restaurant-এর পেমেন্ট লেবেল ও প্রোডাক্ট সার্চ, ফর্মের ধূসর সেকশন হেডিং, সর্টেবল লিস্টের হেডার ও `<thead>` রঙের ক্লাস থিম অনুযায়ী।
+
+#### সংশোধন
+- এডিট (PUT) ও ডিলিট ফর্ম আবার সাবমিট হয়: HTTP মেথড ওভাররাইড চালু করা হয়েছে।
+- লোগো ও অন্যান্য আপলোড এখন প্রজেক্টের বাইরের ফোল্ডারে নয়, `public/uploads`-এ সেভ হয়।
+- ইনভয়েসে select2 কাস্টমার সার্চ আবার কাজ করে: কোয়েরিতে বাদ পড়া `END` যোগ করা হয়েছে, আর সার্চের লেখা এখন প্যারামিটার হিসেবে পাঠানো হয়।
+- `COALESCE` কোয়েরিতে অতিরিক্ত ব্র্যাকেটের কারণে স্টক হিস্ট্রি পেজ আর ক্র্যাশ করে না।
+- স্টক তৈরি/এডিট ফর্ম এখন StockType-এর প্রত্যাশিত `option` পাঠায়।
+- বিজনেস পারচেজ এন্ট্রির সারিতে লেবেল ও ইনপুট এক লাইনে।
+- ১৮টি ফর্মে এমন অপশন পাঠানো হচ্ছিল যা ফর্ম টাইপে নেই, ফলে ক্র্যাশ করত; এখন প্রতিটি ফর্ম সঠিক অপশন পায়। হাসপাতালের Particular ফর্ম `HmsCategory` ব্যবহার করে।
+- হাসপাতালের প্রিন্ট টেমপ্লেটের নাম ঠিক করা হয়েছে (`:` → `/`)।
+
 ## 2026-11-25
 
 ### English

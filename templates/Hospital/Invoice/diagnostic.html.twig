@@ -94,46 +94,46 @@
             </div>
         </div>
     </div>
-    <div class="row-fluid investigation-box" style="padding-left: 15px" >
-        {% if hospital.advanceSearchParticular == 1 %}
-        <div class="row-fluid">
-            <div class="span12">{{ form_widget(form.particulars) }} </div>
-        </div>
-        {% else %}
-        <div class="row-fluid">
-            <div class="span7">
-                <select id="particular" name="particular" class="span12 m-wrap select2">
-                    <option value="">Test Name, Accessories, Surgery etc. </option>
-                    {{ particularService|raw }}
-                </select>
-            </div>
-            <div class="span2">
-            <div class="input-append span12" style="margin-bottom:0!important">
-                <div class="input-group">
-                    <span class="input-group-btn">
-                       <button type="button" class="btn blue btn-number" data-type="minus" data-field="quantity"><span class="fa fa-minus"></span></button>
-                    </span>
-                    <input type="number" class="m-wrap span5 form-control input-number" id="quantity" name="quantity" value="1" min="1" max="100">
-                    <span class="input-group-btn">
-                      <button type="button" class="btn blue btn-number"  data-type="plus" data-field="quantity"><span class="fa fa-plus"></span></button>
-                    </span>
-                </div>
-            </div>
-            </div>
-            <div class="span3">
-            <div class="input-append span11" style="margin-bottom:0!important">
-                <input type="hidden" id="particularId" name="particularId" value="">
-                <input type="text" class="m-wrap span8" readonly="readonly" id="price" name="price" value="" maxlength="8">
-                <div class="btn-group">
-                    <button type="button" class="btn red" id="temporaryParticular" data-url="{{ path('hms_invoice_temporary_particular_add') }}" ><i class="icon-plus"></i> Add</button>
-                </div>
-            </div>
-        </div>
-        </div>
-        {% endif %}
-    </div>
     <div class="row-fluid" style="background:#ffffff!important;">
         <div class="span8" id="particular-table" >
+            <div class="row-fluid investigation-box">
+                {% if hospital.advanceSearchParticular == 1 %}
+                <div class="row-fluid">
+                    <div class="span12">{{ form_widget(form.particulars) }} </div>
+                </div>
+                {% else %}
+                <div class="row-fluid">
+                    <div class="span7">
+                        <select id="particular" name="particular" class="span12 m-wrap select2">
+                            <option value="">Test Name, Accessories, Surgery etc. </option>
+                            {{ particularService|raw }}
+                        </select>
+                    </div>
+                    <div class="span2">
+                    <div class="input-append span12" style="margin-bottom:0!important">
+                        <div class="input-group">
+                            <span class="input-group-btn">
+                               <button type="button" class="btn blue btn-number" data-type="minus" data-field="quantity"><span class="fa fa-minus"></span></button>
+                            </span>
+                            <input type="number" class="m-wrap span5 form-control input-number" id="quantity" name="quantity" value="1" min="1" max="100">
+                            <span class="input-group-btn">
+                              <button type="button" class="btn blue btn-number"  data-type="plus" data-field="quantity"><span class="fa fa-plus"></span></button>
+                            </span>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="span3">
+                    <div class="input-append span11" style="margin-bottom:0!important">
+                        <input type="hidden" id="particularId" name="particularId" value="">
+                        <input type="text" class="m-wrap span8" readonly="readonly" id="price" name="price" value="" maxlength="8">
+                        <div class="btn-group">
+                            <button type="button" class="btn red" id="temporaryParticular" data-url="{{ path('hms_invoice_temporary_particular_add') }}" ><i class="icon-plus"></i> Add</button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                {% endif %}
+            </div>
             <table class="table table-bordered table-striped table-condensed table-fixed">
                 <thead class="head-blue">
                 <tr>
@@ -181,7 +181,10 @@
                 </tr>
                 </tfoot>
             </table>
-            <div class="clearfix">&nbsp;</div>
+            <div class="remarks-box">
+                {{ form_widget(form.comment) }}
+                {{ form_errors(form.comment) }}
+            </div>
         </div>
         <div class="span4 payment-info" style="background:#eaecef; padding: 5px;">
             {% if hospital.isMarketingExecutive == 1 %}
@@ -369,18 +372,8 @@
                 </div>
                 <!--/span-->
             </div>
-        </div>
-    </div>
-    <div class="row-fluid" style="padding-top: 13px">
-        <div class="span8" style="padding-left: 15px">
-            {{ form_widget(form.comment) }}
-            {{ form_errors(form.comment) }}
-        </div>
-        <div class="span4">
-            <div class="input-append span11">
-                {#{{ form_widget(form.printFor) }}
-                {{ form_errors(form.printFor) }}#}
-                <div class="btn-group span12">
+            <div class="row-fluid save-box">
+                <div class="span12">
                     <input type="hidden" class="initialGrandTotal" name="initialDue" id="initialDue" value="{{ temporarySubTotal }}">
                     <input type="hidden" name="initialDiscount" id="initialDiscount" value="">
                     <button type="submit" class="btn red big span12" {% if temporarySubTotal is empty %} disabled="disabled" {% endif %}  id="saveDiagnosticButton"><i class="icon-save"></i> Save</button>

@@ -476,13 +476,13 @@ tr[class^="head-"] a{
     background: transparent !important;
 }
 .page-content .tabs .tab-label .badge,
-.page-content .tabs .tab-label .label{
+.page-content .tabs .tab-label > span.btn{
     margin-left: 6px;
     background: #eef2f7 !important;
     color: var(--tb-text-2) !important;
 }
 .page-content .tabs .tab-label.checked .badge,
-.page-content .tabs .tab-label.checked .label{
+.page-content .tabs .tab-label.checked > span.btn{
     background: var(--tb-primary) !important;
     color: #fff !important;
 }
@@ -727,12 +727,12 @@ html[data-style="colorful"] .page-content .tabs .tab-switch:checked + .tab-label
     box-shadow: 0 3px 8px color-mix(in srgb, var(--tb-primary) 30%, transparent);
 }
 html[data-style="colorful"] .page-content .tabs .tab-label .badge,
-html[data-style="colorful"] .page-content .tabs .tab-label .label{
-    background: #ef4444 !important;
+html[data-style="colorful"] .page-content .tabs .tab-label > span.btn{
+    background: var(--bc) !important;
     color: #fff !important;
 }
 html[data-style="colorful"] .page-content .tabs .tab-label.checked .badge,
-html[data-style="colorful"] .page-content .tabs .tab-label.checked .label{
+html[data-style="colorful"] .page-content .tabs .tab-label.checked > span.btn{
     background: #fff !important;
     color: var(--tb-ink) !important;
 }
@@ -1116,7 +1116,7 @@ html[data-style="colorful"] .page-content .tabs{
     font-size: 12.5px;
 }
 .page-content .tabs .tab-label .badge,
-.page-content .tabs .tab-label .label{
+.page-content .tabs .tab-label > span.btn{
     padding: 1px 5px;
     font-size: 11px;
 }
@@ -1248,14 +1248,14 @@ html[data-style] body .page-content .tabs .tab-switch:checked + .tab-label{
     color: #fff !important;
 }
 html[data-style] body .page-content .tabs .tab-label .badge,
-html[data-style] body .page-content .tabs .tab-label .label{
+html[data-style] body .page-content .tabs .tab-label > span.btn{
     margin: 0 !important;
     border-radius: 9px;
     background: #e2e8f0 !important;
     color: var(--tb-text-2) !important;
 }
 html[data-style] body .page-content .tabs .tab-label.checked .badge,
-html[data-style] body .page-content .tabs .tab-label.checked .label{
+html[data-style] body .page-content .tabs .tab-label.checked > span.btn{
     background: rgba(255, 255, 255, .25) !important;
     color: #fff !important;
 }
@@ -1304,8 +1304,8 @@ html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-switch:
     font-weight: 600;
 }
 html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label .badge,
-html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label .label{
-    background: #ef4444 !important;
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label > span.btn{
+    background: var(--bc) !important;
     color: #fff !important;
 }
 /* minimal style: header is white, so the tabs use the normal colours */
@@ -1352,4 +1352,1352 @@ html body .page-content .select2-dropdown-open .select2-choice > div b{
 }
 html body .page-content .select2-container .select2-choice .select2-chosen{
     margin-right: 26px !important;
+}
+
+/* ---- Status tab badges: a different colour per tab --------------------- */
+html[data-style] body .page-content .tabs .tab-label .badge,
+html[data-style] body .page-content .tabs .tab-label > span.btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    font-size: 11px !important;
+    font-weight: 600;
+    line-height: 18px !important;
+    text-shadow: none !important;
+    color: #fff !important;
+    --bc: #64748b;
+    background: var(--bc) !important;
+}
+html[data-style] body .page-content .tabs .tab:nth-child(6n+1) .badge,
+html[data-style] body .page-content .tabs .tab:nth-child(6n+1) .tab-label > span.btn{ --bc: #64748b; }  /* slate  */
+html[data-style] body .page-content .tabs .tab:nth-child(6n+2) .badge,
+html[data-style] body .page-content .tabs .tab:nth-child(6n+2) .tab-label > span.btn{ --bc: #0ea5e9; }  /* sky    */
+html[data-style] body .page-content .tabs .tab:nth-child(6n+3) .badge,
+html[data-style] body .page-content .tabs .tab:nth-child(6n+3) .tab-label > span.btn{ --bc: #10b981; }  /* green  */
+html[data-style] body .page-content .tabs .tab:nth-child(6n+4) .badge,
+html[data-style] body .page-content .tabs .tab:nth-child(6n+4) .tab-label > span.btn{ --bc: #f59e0b; }  /* amber  */
+html[data-style] body .page-content .tabs .tab:nth-child(6n+5) .badge,
+html[data-style] body .page-content .tabs .tab:nth-child(6n+5) .tab-label > span.btn{ --bc: #8b5cf6; }  /* violet */
+html[data-style] body .page-content .tabs .tab:nth-child(6n+6) .badge,
+html[data-style] body .page-content .tabs .tab:nth-child(6n+6) .tab-label > span.btn{ --bc: #f43f5e; }  /* rose   */
+
+/* the selected tab keeps its badge colour; inactive tabs in the header bar
+   get a thin white ring so the badge stands out on the blue */
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label .badge,
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label > span.btn{
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .55);
+}
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label.checked .badge,
+html[data-style] body .page-content .portlet-title.has-tabs > .tabs .tab-label.checked > span.btn,
+html[data-style] body .page-content .tabs .tab-label.checked .badge,
+html[data-style] body .page-content .tabs .tab-label.checked > span.btn{
+    background: var(--bc) !important;
+    color: #fff !important;
+    box-shadow: none;
+}
+html[data-style] body .page-content .tabs .tab-label > span.btn{
+    margin: 0 !important;
+    vertical-align: middle;
+}
+
+/* ---- Native <select>: same chevron, same position as the select2 ones --- */
+html body .page-content select:not([multiple]):not([size]){
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    padding-right: 28px !important;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 9px center !important;
+    background-size: 10px 6px !important;
+}
+html body .page-content select:not([multiple]):not([size])::-ms-expand{
+    display: none;
+}
+/* select2 chevron drawn at the same spot: 9px from the right, centred */
+html body .page-content .select2-container .select2-choice .select2-arrow,
+html body .page-content .select2-container .select2-choice > div{
+    width: 28px !important;
+}
+html body .page-content .select2-container .select2-choice .select2-arrow b,
+html body .page-content .select2-container .select2-choice > div b{
+    width: 6px !important;
+    height: 6px !important;
+    margin: -3px 0 0 0 !important;
+}
+
+/* ==========================================================================
+   Dashboards (Hospital dashboard and the others built the same way)
+   ========================================================================== */
+/* section titles: OPD / Visit / IPD Overview */
+.page-content .row-fluid > [class*="span"] > h5{
+    margin: 6px 0 6px;
+    color: var(--tb-text);
+    font-size: 13px;
+    letter-spacing: .2px;
+}
+
+/* status overview strips: one card, tiles inside */
+html[data-style] body .page-content #diagonestic,
+html[data-style] body .page-content #visit,
+html[data-style] body .page-content #admission{
+    --gc: #2563eb;
+    height: auto !important;
+    gap: 6px !important;
+    padding: 6px !important;
+    background: #fff !important;
+    border: 1px solid var(--tb-border);
+    border-top: 3px solid var(--gc);
+    border-radius: 8px;
+    box-shadow: var(--tb-shadow);
+}
+html[data-style] body .page-content #visit{ --gc: #0d9488; }
+html[data-style] body .page-content #admission{ --gc: #e11d48; }
+html[data-style] body .page-content :is(#diagonestic, #visit, #admission) > div{
+    background: color-mix(in srgb, var(--gc) 7%, #fff) !important;
+    border: 1px solid color-mix(in srgb, var(--gc) 16%, #fff);
+    border-radius: 6px;
+    text-align: center;
+    transition: background .15s, transform .15s;
+}
+html[data-style] body .page-content :is(#diagonestic, #visit, #admission) > div:hover{
+    background: color-mix(in srgb, var(--gc) 14%, #fff) !important;
+    transform: translateY(-1px);
+}
+html[data-style] body .page-content .process-box{
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 6px 4px;
+    color: var(--tb-text-2) !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    text-decoration: none !important;
+}
+html[data-style] body .page-content .process-box br{ display: none; }
+html[data-style] body .page-content .process-box > span.btn{
+    padding: 0 !important;
+    margin: 0 0 1px !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: var(--gc) !important;
+    font-size: 18px !important;
+    font-weight: 700;
+    line-height: 22px !important;
+    height: auto !important;
+}
+
+/* big quick-action buttons */
+html[data-style] body .page-content .btn.big{
+    height: 40px;
+    margin-bottom: 6px;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 40px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .12);
+}
+html[data-style] body .page-content .btn-group > .btn.big + .btn.big{
+    margin-left: 4px !important;
+}
+html[data-style] body .page-content .btn.big > i{ margin-right: 6px; opacity: .9; }
+html[data-style] body .page-content .btn.yellow{ background-color: #f59e0b !important; }
+html[data-style] body .page-content .btn.yellow:hover{ background-color: #d97706 !important; }
+
+/* small stat boxes (Today Overview) */
+html[data-style] body .page-content .icon-btn.icon-btn-mini{
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    height: 34px !important;
+    margin: 0 0 4px !important;
+    padding: 0 8px !important;
+    background: var(--tb-subtle) !important;
+    border: 1px solid var(--tb-border) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    color: var(--tb-text-2) !important;
+    font-size: 12.5px;
+    text-shadow: none !important;
+}
+html[data-style] body .page-content .icon-btn.icon-btn-mini > div{
+    color: inherit !important;
+    font-weight: 600;
+}
+html[data-style] body .page-content .icon-btn.icon-btn-mini:hover{
+    background: var(--tb-primary-s) !important;
+}
+
+/* stat cards (Balance / Expense / Diagnostic / Admission) */
+html[data-style] body .page-content .dashboard-stat2{
+    margin-bottom: 10px;
+    padding: 12px 14px 10px !important;
+    background: #fff !important;
+    border: 1px solid var(--tb-border);
+    border-radius: 8px;
+    box-shadow: var(--tb-shadow);
+}
+html[data-style] body .page-content .dashboard-stat2 .display .number h3{
+    margin: 0 0 2px;
+    font-size: 24px;
+    font-weight: 600;
+}
+html[data-style] body .page-content .dashboard-stat2 .display .number small{
+    color: var(--tb-muted) !important;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .4px;
+}
+html[data-style] body .page-content .dashboard-stat2 .progress{
+    height: 5px;
+    margin: 8px 0 6px;
+    border-radius: 3px;
+    background: #eef2f7;
+    box-shadow: none;
+}
+html[data-style] body .page-content .dashboard-stat2 .progress .progress-bar{
+    border-radius: 3px;
+}
+html[data-style] body .page-content .dashboard-stat2 .btn.mini{
+    border-radius: 12px !important;
+    padding: 1px 10px !important;
+    font-size: 11px;
+}
+
+/* shortcut tiles (Commission, Diagnostic Test, Doctor ...) */
+html[data-style] body .page-content .icon-btn:not(.icon-btn-mini){
+    height: auto !important;
+    min-height: 64px;
+    margin: 0 6px 6px 0 !important;
+    padding: 10px 6px !important;
+    background: #fff !important;
+    border: 1px solid var(--tb-border) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--tb-shadow) !important;
+    color: var(--tb-text) !important;
+    text-shadow: none !important;
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+html[data-style] body .page-content .icon-btn:not(.icon-btn-mini) > i{
+    color: var(--tb-primary) !important;
+    font-size: 20px;
+}
+html[data-style] body .page-content .icon-btn:not(.icon-btn-mini) > div{
+    margin-top: 4px;
+    color: var(--tb-text) !important;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+html[data-style] body .page-content .icon-btn:not(.icon-btn-mini):hover{
+    border-color: color-mix(in srgb, var(--tb-primary) 35%, #fff) !important;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--tb-primary) 15%, transparent) !important;
+    transform: translateY(-1px);
+}
+html[data-style] body .page-content .icon-btn{
+    box-sizing: border-box !important;
+    width: 100% !important;
+}
+html[data-style] body .page-content .icon-btn:not(.icon-btn-mini){
+    margin-right: 0 !important;
+}
+html[data-style] body .page-content .portlet-body [class*="span"][style*="margin-top:-10px"]{
+    margin-top: 0 !important;
+}
+html[data-style] body .page-content .portlet-body .portlet-body{
+    padding: 0 !important;
+}
+html[data-style] body .page-content .icon-btn.icon-btn-mini > div{
+    margin: 0 !important;
+    line-height: 1.2;
+}
+
+/* ==========================================================================
+   Dialog forms (e.g. Hospital "Add Diagnostic" / Patient Information)
+   They load into .dialogModal, outside .page-content, and carry their own
+   inline styles (2px blue borders, grey/brown/dark blocks).
+   ========================================================================== */
+.dialogModal .dialogModal_header{
+    padding: 10px 16px !important;
+    border-bottom: 1px solid var(--tb-border);
+    color: var(--tb-text);
+    font-weight: 600;
+}
+.dialogModal input.m-wrap,
+.dialogModal select.m-wrap,
+.dialogModal textarea.m-wrap,
+.dialogModal .discount-type{
+    box-sizing: border-box !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 4px;
+    background-color: #fff !important;
+    box-shadow: none;
+    font-size: 13px;
+}
+.dialogModal input.m-wrap:not([type="checkbox"]):not([type="radio"]),
+.dialogModal select.m-wrap{
+    height: 30px !important;
+    padding: 4px 8px !important;
+    margin-bottom: 0 !important;
+}
+.dialogModal input.m-wrap:focus,
+.dialogModal select.m-wrap:focus,
+.dialogModal textarea.m-wrap:focus{
+    border-color: var(--tb-primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tb-primary) 15%, transparent) !important;
+}
+.dialogModal .select2-container{
+    border: 0 !important;
+    margin-bottom: 0 !important;
+}
+.dialogModal .select2-container .select2-choice{
+    box-sizing: border-box !important;
+    height: 30px !important;
+    line-height: 28px !important;
+    padding-top: 0 !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 4px;
+    background: #fff !important;
+}
+.dialogModal .select2-container .select2-choice .select2-arrow{
+    border: 0 !important;
+    background: transparent !important;
+}
+.dialogModal .btn{
+    border-radius: 4px !important;
+}
+.dialogModal .input-append .btn,
+.dialogModal .btn-number,
+.dialogModal #temporaryParticular{
+    box-sizing: border-box;
+    height: 30px !important;
+    padding: 4px 10px !important;
+    line-height: 20px;
+}
+.dialogModal label,
+.dialogModal .control-label{
+    margin-bottom: 3px !important;
+    color: var(--tb-text-2);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+/* patient details block (was grey #ddd) */
+.dialogModal .particular-info{
+    padding: 8px 12px 4px !important;
+    background: var(--tb-subtle) !important;
+    border-bottom: 1px solid var(--tb-border);
+}
+.dialogModal .particular-info .row-fluid.patient-info{
+    margin-bottom: 4px;
+}
+.dialogModal .investigation-box{
+    padding: 8px 12px !important;
+    background: #fff;
+}
+.dialogModal textarea.address{
+    height: 96px !important;
+}
+
+/* particulars table: header was brown */
+.dialogModal table thead th,
+.dialogModal table thead.head-blue th{
+    background: var(--tb-tint, var(--tb-primary-s)) !important;
+    color: var(--tb-ink, var(--tb-text)) !important;
+    border-color: var(--tb-border) !important;
+    font-weight: 600;
+}
+.dialogModal table td{
+    padding: 5px 8px !important;
+    border-color: var(--tb-border) !important;
+}
+.dialogModal table td[style*="double"]{
+    border: 0 !important;
+    border-top: 1px solid var(--tb-border-2) !important;
+}
+
+/* payment column (was #eaecef with dark #4b4851 blocks) */
+.dialogModal .payment-info{
+    padding: 8px !important;
+    background: #fff !important;
+    border: 1px solid var(--tb-border);
+    border-radius: 8px;
+}
+.dialogModal #consultant-box,
+.dialogModal #referred-box{
+    margin: 0 0 6px !important;
+    padding: 6px 8px !important;
+    background: var(--tb-subtle) !important;
+    border: 1px solid var(--tb-border);
+    border-radius: 6px;
+}
+.dialogModal #consultant-box .btn,
+.dialogModal #referred-box .btn{
+    height: 30px;
+    padding: 4px 10px !important;
+}
+.dialogModal .payment-info .row-fluid[style*="#d9b133"]{
+    margin-bottom: 6px !important;
+    padding: 4px 0;
+    background: #fef3c7 !important;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    color: #92400e;
+}
+.dialogModal .payment-info .row-fluid[style*="#d9b133"] label{
+    color: #92400e;
+    font-weight: 600;
+}
+.dialogModal .payment-info .row-fluid.margin-bottom-10{
+    margin-bottom: 6px !important;
+}
+.dialogModal #receive-label{
+    display: flex !important;
+    align-items: center;
+    height: 50px !important;
+    margin: 6px 0 0 !important;
+    padding: 0 10px;
+    background: var(--tb-grad, var(--tb-primary)) !important;
+    background-color: var(--tb-primary) !important;
+    border-radius: 8px;
+}
+.dialogModal #receive-label .label-custom{
+    padding-left: 4px;
+    color: #fff !important;
+    font-size: 17px;
+    line-height: 50px;
+}
+.dialogModal .sales-right input[class*="span"].payment{
+    height: 36px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 600;
+}
+/* remarks and save */
+.dialogModal input[class*="span"]#appstore_bundle_hospitalbundle_invoice_comment{
+    height: 44px !important;
+}
+.dialogModal .row-fluid[style*="padding-top: 13px"]{
+    padding-top: 8px !important;
+}
+
+/* Panel header that holds a row of fields (e.g. the dialog's patient search):
+   centre the row vertically and drop the fields' bottom margins */
+.portlet.box > .portlet-title > .row-fluid{
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: 0 !important;
+}
+.portlet.box > .portlet-title > .row-fluid > [class*="span"]{
+    float: none;
+    margin-bottom: 0 !important;
+}
+.portlet.box > .portlet-title > .row-fluid :is(input, .select2-container, .input-append, .btn-group){
+    margin-bottom: 0 !important;
+    vertical-align: middle;
+}
+.portlet.box > .portlet-title > .row-fluid .actions{
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+.portlet.box > .portlet-title > .row-fluid .input-append{
+    display: inline-flex;
+    gap: 4px;
+}
+.portlet.box > .portlet-title > .row-fluid .input-append .btn{
+    height: 30px !important;
+    margin: 0 !important;
+    border-radius: 4px !important;
+    border: 1px solid rgba(255, 255, 255, .35) !important;
+}
+
+/* select2 chevron inside dialogs too */
+.dialogModal .select2-container .select2-choice .select2-arrow,
+.dialogModal .select2-container .select2-choice > div{
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 28px !important;
+    height: auto !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+.dialogModal .select2-container .select2-choice .select2-arrow b,
+.dialogModal .select2-container .select2-choice > div b{
+    width: 6px !important;
+    height: 6px !important;
+    margin: -3px 0 0 0 !important;
+    background: none !important;
+    border-right: 1.5px solid #64748b;
+    border-bottom: 1.5px solid #64748b;
+    transform: rotate(45deg);
+}
+.dialogModal select:not([multiple]):not([size]){
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    padding-right: 28px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 9px center !important;
+    background-size: 10px 6px !important;
+}
+.dialogModal select.m-wrap,
+html body .page-content .portlet-body select.m-wrap{
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    line-height: 26px !important;
+}
+
+/* ---- Dialog: field + button joined into one control -------------------- */
+/* test row: [ test select ][ − qty + ][ price | + Add ] on one line */
+.dialogModal .investigation-box > .row-fluid{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.dialogModal .investigation-box > .row-fluid > [class*="span"]{
+    float: none;
+    margin: 0 !important;
+}
+.dialogModal .investigation-box > .row-fluid > .span7{ flex: 1 1 auto; width: auto; }
+.dialogModal .investigation-box > .row-fluid > .span2{ flex: 0 0 140px; width: auto; }
+.dialogModal .investigation-box > .row-fluid > .span3{ flex: 0 0 240px; width: auto; }
+
+/* quantity: − [1] + */
+.dialogModal .investigation-box .input-append{
+    display: flex !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+.dialogModal .investigation-box .input-group{
+    display: flex;
+    width: 100%;
+}
+.dialogModal .investigation-box .input-group-btn{
+    display: block;
+    width: auto;
+}
+.dialogModal .investigation-box .btn-number{
+    width: 32px;
+    padding: 0 !important;
+    border-radius: 4px 0 0 4px !important;
+}
+.dialogModal .investigation-box .input-group-btn:last-child .btn-number{
+    border-radius: 0 4px 4px 0 !important;
+}
+.dialogModal .investigation-box input#quantity{
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    text-align: center;
+}
+/* price | + Add */
+.dialogModal .investigation-box input#price{
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    border-radius: 4px 0 0 4px !important;
+    border-right: 0 !important;
+    background: var(--tb-subtle) !important;
+}
+.dialogModal .investigation-box .input-append > .btn-group{
+    display: flex;
+    margin: 0 !important;
+}
+.dialogModal .investigation-box #temporaryParticular{
+    border-radius: 0 4px 4px 0 !important;
+    white-space: nowrap;
+}
+
+/* payment column: every row the same width, button joined to its field */
+.dialogModal .payment-info > .row-fluid,
+.dialogModal .payment-info > #consultant-box,
+.dialogModal .payment-info > #referred-box{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dialogModal .payment-info > .row-fluid > [class*="span"],
+.dialogModal .payment-info > .row-fluid > label{
+    float: none;
+    margin: 0 !important;
+}
+.dialogModal .payment-info > .row-fluid > .span6{ flex: 1 1 50%; width: auto; }
+.dialogModal .payment-info > .row-fluid > .span12{ flex: 1 1 100%; width: auto; }
+.dialogModal .payment-info select.span11,
+.dialogModal .payment-info .span6 > input.m-wrap,
+.dialogModal .payment-info .span6 > select.m-wrap{
+    width: 100% !important;
+}
+/* consultant / referred: [ select2 ][icon] as one box */
+.dialogModal :is(#consultant-box, #referred-box){
+    gap: 0 !important;
+}
+.dialogModal :is(#consultant-box, #referred-box) > .span10{
+    flex: 1 1 auto;
+    width: auto;
+}
+.dialogModal :is(#consultant-box, #referred-box) > .span10 .select2-container .select2-choice{
+    border-radius: 4px 0 0 4px !important;
+}
+.dialogModal :is(#consultant-box, #referred-box) > .span2{
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0 !important;
+}
+.dialogModal :is(#consultant-box, #referred-box) > .span2 > .btn{
+    float: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 30px;
+    padding: 0 !important;
+    border-radius: 0 4px 4px 0 !important;
+}
+/* delivery date: [📅| Report delivery date] filling its column */
+.dialogModal .payment-info .input-prepend{
+    display: flex !important;
+    width: 100%;
+    margin: 0 !important;
+}
+.dialogModal .payment-info .input-prepend > .btn{
+    flex: 0 0 34px;
+    height: 30px !important;
+    padding: 0 !important;
+    border-radius: 4px 0 0 4px !important;
+}
+.dialogModal .payment-info .input-prepend > input{
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    border-radius: 0 4px 4px 0 !important;
+    border-left: 0 !important;
+}
+/* label rows: label and field on one line, same heights */
+.dialogModal .payment-info .label-custom{
+    padding-left: 4px;
+    color: var(--tb-text-2) !important;
+    font-weight: 500;
+    line-height: 30px;
+}
+/* Receivable bar: label | input | due amount */
+.dialogModal #receive-label > span{
+    float: none !important;
+    margin: 0 !important;
+}
+.dialogModal #receive-label > .label-custom.span5{ flex: 1 1 auto; width: auto; }
+.dialogModal #receive-label > .sales-right{ flex: 0 0 130px; width: auto; }
+.dialogModal #receive-label > .label-custom.pull-right{ flex: 0 0 auto; width: auto; padding: 0 4px 0 10px; text-align: right; }
+.dialogModal .sales-right input[class*="span"].payment{
+    width: 100% !important;
+    text-align: right;
+}
+
+/* Dialog: add-item row now sits in the left (table) column; right block
+   starts at the top beside it */
+.dialogModal #particular-table > .investigation-box{
+    padding: 8px 0 !important;
+}
+.dialogModal #particular-table > .investigation-box > .row-fluid > .span3{ flex: 0 0 200px; }
+.dialogModal #particular-table > .investigation-box > .row-fluid > .span2{ flex: 0 0 120px; }
+.dialogModal #particular-table + .payment-info,
+.dialogModal .row-fluid > .payment-info{
+    margin-top: 8px !important;
+}
+
+/* Dialog: remarks under the table, Save inside the payment box */
+.dialogModal .remarks-box{
+    margin-top: 8px;
+}
+.dialogModal .remarks-box input,
+.dialogModal .remarks-box textarea{
+    width: 100% !important;
+}
+.dialogModal .payment-info .save-box{
+    margin-top: 8px !important;
+}
+.dialogModal .payment-info .save-box .btn{
+    width: 100% !important;
+    height: 40px;
+    margin: 0 !important;
+    font-size: 15px;
+    font-weight: 600;
+}
+.dialogModal .payment-info .save-box .btn{
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 !important;
+    line-height: 1 !important;
+}
+.dialogModal .payment-info{
+    margin-bottom: 8px !important;
+}
+
+/* Dialog: the form's outer wrapper panel shows no frame of its own */
+html[data-style] .dialogModal .portlet.box:not(.green):not(.blue):not(.red):not(.yellow):not(.purple):not(.grey){
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+html[data-style] .dialogModal .portlet.box:not(.green):not(.blue):not(.red):not(.yellow):not(.purple):not(.grey) > .portlet-body{
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+.dialogModal .dialogModal_content > .clearfix,
+.dialogModal form > .clearfix{
+    display: none;
+}
+
+/* ---- Dialog payment box: one grid — same left/right edge, same gaps ---- */
+html[data-style] .dialogModal .payment-info{
+    box-sizing: border-box;
+    padding: 10px !important;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid,
+html[data-style] .dialogModal .payment-info > #consultant-box,
+html[data-style] .dialogModal .payment-info > #referred-box{
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 0 0 8px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0;
+    align-items: center;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid:last-child{
+    margin-bottom: 0 !important;
+}
+/* every field fills its column */
+html[data-style] .dialogModal .payment-info > .row-fluid > [class*="span"] > :is(input, select, .select2-container),
+html[data-style] .dialogModal .payment-info > .row-fluid > [class*="span"] .select2-container{
+    width: 100% !important;
+    margin: 0 !important;
+}
+/* label + field rows: label centred on the field */
+html[data-style] .dialogModal .payment-info > .row-fluid > .span6 > label.label-custom{
+    display: block;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 30px !important;
+}
+/* discount / hold strip: same edges, padding inside */
+html[data-style] .dialogModal .payment-info > .row-fluid[style*="#d9b133"]{
+    padding: 6px 12px !important;
+    background: #fef3c7 !important;
+    border: 1px solid #fde68a !important;
+    border-radius: 6px;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid[style*="#d9b133"] > [class*="span"]{
+    flex: 1 1 50%;
+    width: auto;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid[style*="#d9b133"] label{
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    margin: 0 !important;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid[style*="#d9b133"] > [class*="span"]:last-child label{
+    justify-content: flex-end;
+}
+/* Receivable bar + Save: same edges as the fields */
+html[data-style] .dialogModal .payment-info #receive-label,
+html[data-style] .dialogModal .payment-info .control-group{
+    margin: 0 !important;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid > .span12{
+    flex: 1 1 100%;
+}
+
+/* Rows turned into flex containers: Bootstrap's clearfix ::before/::after
+   would become empty flex items and add a gap at each end */
+.dialogModal .payment-info > .row-fluid::before,
+.dialogModal .payment-info > .row-fluid::after,
+.dialogModal .payment-info > #consultant-box::before,
+.dialogModal .payment-info > #consultant-box::after,
+.dialogModal .payment-info > #referred-box::before,
+.dialogModal .payment-info > #referred-box::after,
+.dialogModal .investigation-box > .row-fluid::before,
+.dialogModal .investigation-box > .row-fluid::after,
+.portlet.box > .portlet-title > .row-fluid::before,
+.portlet.box > .portlet-title > .row-fluid::after{
+    content: none !important;
+    display: none !important;
+}
+
+/* Dialog: table column and payment box use the same 12px side inset as the
+   patient details above, so every block shares one left/right edge */
+.dialogModal .row-fluid:has(> #particular-table){
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 12px 12px !important;
+}
+.dialogModal .row-fluid:has(> #particular-table)::before,
+.dialogModal .row-fluid:has(> #particular-table)::after{
+    content: none !important;
+    display: none !important;
+}
+.dialogModal .row-fluid:has(> #particular-table) > #particular-table{
+    flex: 1 1 auto;
+    width: auto;
+    margin: 0 !important;
+}
+.dialogModal .row-fluid:has(> #particular-table) > .payment-info{
+    flex: 0 0 33%;
+    width: auto;
+    margin: 0 !important;
+}
+.dialogModal #particular-table > .investigation-box{
+    padding: 0 0 8px !important;
+}
+.dialogModal #particular-table > table{
+    margin-bottom: 0;
+}
+.dialogModal .particular-info{
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+}
+
+/* Dialog: plain white throughout */
+html[data-style] .dialogModal .dialogModal_body,
+html[data-style] .dialogModal .dialogModal_content,
+html[data-style] .dialogModal .portlet.box,
+html[data-style] .dialogModal .portlet.box > .portlet-body,
+html[data-style] .dialogModal .particular-info,
+html[data-style] .dialogModal .row-fluid:has(> #particular-table),
+html[data-style] .dialogModal .investigation-box,
+html[data-style] .dialogModal .payment-info{
+    background: #fff !important;
+}
+html[data-style] .dialogModal .particular-info{
+    border-bottom: 1px solid var(--tb-border);
+}
+
+/* Dialog: the white body reaches the bottom of the window (it still grows
+   and scrolls when the content is taller) */
+.dialogModal.open .dialogModal_body{
+    box-sizing: border-box;
+    min-height: calc(100vh - 60px);
+    bottom: auto !important;
+}
+
+/* ---- Dashboard quick actions: one even row inside a card -------------- */
+/* the row of .btn.big buttons (Report Delivery, Add Diagnostic, ...) is
+   spread over spans with inline widths; flatten it into an equal grid */
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big){
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 8px 0 12px;
+    padding: 10px;
+    background: linear-gradient(135deg, #fff 0%, var(--tb-tint-2, var(--tb-subtle)) 100%);
+    border: 1px solid var(--tb-border);
+    border-radius: 10px;
+    box-shadow: var(--tb-shadow);
+}
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big)::before,
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big)::after{
+    content: none;
+    display: none;
+}
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big) > [class*="span"],
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big) > [class*="span"] > .btn-group{
+    display: contents;
+}
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big) .btn.big{
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto !important;
+    height: 44px;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1 !important;
+    white-space: nowrap;
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 60%) !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, .14);
+    transition: transform .15s, box-shadow .15s;
+}
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big) .btn.big:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, .18);
+}
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big) .btn.big > i{
+    margin: 0 !important;
+    font-size: 15px;
+}
+html[data-style] body .page-content .row-fluid:has(> [class*="span"] > .btn-group > .btn.big){
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* ---- Dialog: Doctor Visit (Prescription/appointment) --------------------
+   Same layout as Add Diagnostic. Here the payment-box rows hold the field
+   directly (no span wrapper). */
+html[data-style] .dialogModal .payment-info > .row-fluid > :is(input, select, textarea, .select2-container){
+    flex: 1 1 100%;
+    width: 100% !important;
+    margin: 0 !important;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid > textarea{
+    height: 60px !important;
+    padding: 6px 8px !important;
+    resize: vertical;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid > .help-block,
+html[data-style] .dialogModal .payment-info > .row-fluid > ul{
+    display: none;
+}
+/* Is Confirm / SMS Alert: two halves on one line */
+html[data-style] .dialogModal .payment-info > .row-fluid > label.custom-control{
+    flex: 1 1 50%;
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    margin: 0 !important;
+    color: var(--tb-text-2);
+}
+/* Receivable bar: label left, input right, no legacy blue/red blocks */
+html[data-style] .dialogModal .payment-info #receive-label{
+    flex: 1 1 100%;
+    padding: 0 8px 0 14px !important;
+}
+html[data-style] .dialogModal #receive-label .label-custom{
+    flex: 1 1 auto;
+    width: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    text-align: left !important;
+}
+html[data-style] .dialogModal #receive-label .sales-right{
+    float: none !important;
+    flex: 0 0 140px;
+}
+html[data-style] .dialogModal #receive-label .sales-right input{
+    width: 100% !important;
+    height: 36px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 6px;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 600;
+}
+/* Save + Print side by side, full width */
+html[data-style] .dialogModal .payment-info > .row-fluid.save-box{
+    gap: 8px;
+}
+html[data-style] .dialogModal .payment-info > .row-fluid.save-box > .btn{
+    flex: 1 1 50%;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto !important;
+    height: 40px;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1 !important;
+}
+/* left column: inner rows flush, remarks under the fields */
+html[data-style] .dialogModal #particular-table > .row-fluid{
+    padding: 0 !important;
+}
+html[data-style] .dialogModal #particular-table .control-group{
+    margin-bottom: 6px !important;
+}
+html[data-style] .dialogModal .remarks-box textarea{
+    height: 60px !important;
+    padding: 6px 8px !important;
+}
+html[data-style] .dialogModal #receive-label .label-custom{
+    font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   Shared invoice / purchase layout (all modules)
+   Business, Medicine, Accounting, Inventory, Restaurant, Hospital, Pos,
+   DoctorPrescription and Customer use the same legacy markup: an item-entry
+   bar (.particular-info), a payment box (.payment-info .control-group with
+   .label + .sales-right), inline table inputs (.td-inline-input) and a
+   .form-actions bar. Each module's invoice.css paints it dark/black with
+   2px blue or red borders; this section gives it the theme look.
+   ========================================================================== */
+
+/* item-entry bar: light panel instead of #333 / #ddd */
+html[data-style] body .page-content .particular-info{
+    padding: 8px 10px !important;
+    background: var(--tb-subtle) !important;
+    border: 1px solid var(--tb-border) !important;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+html[data-style] body .page-content .particular-info :is(th, label, .control-label){
+    color: var(--tb-text-2) !important;
+    font-weight: 600;
+    font-size: 12.5px;
+}
+html[data-style] body .page-content .particular-info table.purchase-entry th{
+    padding: 0 2px 4px !important;
+}
+
+/* inline inputs inside item tables */
+html[data-style] body :is(.page-content, .dialogModal) :is(.td-inline-input, .td-inline-input-qnt),
+html[data-style] body :is(.page-content, .dialogModal) .td-inline-input input{
+    box-sizing: border-box;
+    height: 26px !important;
+    min-height: 0 !important;
+    padding: 2px 6px !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 12.5px !important;
+    line-height: 20px !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) :is(.td-inline-input, .td-inline-input-qnt):focus{
+    border-color: var(--tb-primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tb-primary) 15%, transparent) !important;
+}
+
+/* payment box: white card, one row per line, label left / field right */
+html[data-style] body .page-content .payment-info{
+    box-sizing: border-box;
+    padding: 10px !important;
+    background: #fff !important;
+    border: 1px solid var(--tb-border) !important;
+    border-radius: 8px;
+    box-shadow: var(--tb-shadow);
+}
+html[data-style] body .page-content .payment-info > .clearfix{
+    display: none;
+}
+html[data-style] body .page-content .payment-info > .row-fluid{
+    margin: 0 0 6px !important;
+}
+html[data-style] body .page-content .payment-info > .row-fluid:last-child{
+    margin-bottom: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-group{
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .form-horizontal .payment-info .control-label,
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-group > label.control-label{
+    box-sizing: border-box;
+    float: none !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 32px;
+    margin: 0 !important;
+    padding: 0 0 0 10px !important;
+    background: var(--tb-subtle) !important;
+    border: 1px solid var(--tb-border) !important;
+    border-radius: 6px;
+    color: var(--tb-text-2) !important;
+    line-height: 1.2 !important;
+    text-align: left;
+}
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-label .label{
+    padding: 0 !important;
+    background: none !important;
+    color: var(--tb-text-2) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-shadow: none !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .sales-right{
+    float: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    min-width: 110px;
+    width: auto !important;
+    padding: 0 !important;
+    color: var(--tb-text) !important;
+    font-weight: 600;
+    text-align: right !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .sales-right :is(input, select){
+    box-sizing: border-box;
+    width: 150px !important;
+    height: 30px !important;
+    margin: 0 !important;
+    padding: 3px 8px !important;
+    border: 0 !important;
+    border-left: 1px solid var(--tb-border) !important;
+    border-radius: 0 6px 6px 0;
+    background-color: #fff;
+    text-align: right;
+    font-weight: 600;
+}
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .sales-right select{
+    text-align: left;
+}
+/* coloured info rows (Outstanding / Due) set by inline style: soft tints */
+html[data-style] body .page-content .payment-info .control-label[style*="#26a69a"]{
+    background: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+}
+html[data-style] body .page-content .payment-info .control-label[style*="#26a69a"] :is(.label, .sales-right){
+    color: #047857 !important;
+}
+html[data-style] body .page-content .payment-info .control-label[style*="#222"]{
+    background: #fef2f2 !important;
+    border-color: #fecaca !important;
+}
+html[data-style] body .page-content .payment-info .control-label[style*="#222"] :is(.label, .sales-right){
+    color: #b91c1c !important;
+}
+html[data-style] body .page-content .payment-info .sales-right.due,
+html[data-style] body .page-content .payment-info #due{
+    padding-right: 10px !important;
+    color: #b91c1c !important;
+}
+/* plain fields stacked in the payment box */
+html[data-style] body .page-content .payment-info :is(select, input[type="text"], input[type="date"], input[type="number"], textarea):not(.sales-right *){
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 0 !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 4px;
+}
+html[data-style] body .page-content .payment-info select:not(.sales-right *){
+    height: 30px !important;
+}
+html[data-style] body .page-content .payment-info textarea{
+    min-height: 60px;
+    padding: 6px 8px !important;
+}
+html[data-style] body .page-content .payment-info .control-group > [class*="span"]{
+    box-sizing: border-box;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .payment-info .control-group:has(> [class*="span"] + [class*="span"]){
+    display: flex;
+    gap: 6px;
+}
+html[data-style] body .page-content .payment-info .control-group:has(> [class*="span"] + [class*="span"]) > [class*="span"]{
+    flex: 1 1 0;
+    width: auto;
+}
+html[data-style] body .page-content .payment-info .select2-container{
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+/* bottom action bar (.form-actions, often also .portlet.box.grey) */
+html[data-style] body .page-content .form-actions{
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 0 !important;
+    padding: 10px !important;
+    background: var(--tb-subtle) !important;
+    border: 1px solid var(--tb-border) !important;
+    border-top: 1px solid var(--tb-border) !important;
+    border-radius: 8px;
+    box-shadow: none !important;
+}
+html[data-style] body .page-content .form-actions::before,
+html[data-style] body .page-content .form-actions::after{
+    content: none;
+    display: none;
+}
+html[data-style] body .page-content .form-actions .pull-right,
+html[data-style] body .page-content .form-actions .btn-group{
+    float: none !important;
+    display: flex;
+    gap: 8px;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .form-actions .btn{
+    float: none !important;
+    width: auto !important;
+    min-width: 110px;
+    height: 36px;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    border-radius: 6px !important;
+    font-weight: 600;
+}
+/* .form-actions used as a section heading (holds a .portlet-title) keeps the
+   panel look instead of the button-bar look */
+html[data-style] body .page-content .form-actions:has(> .portlet-title){
+    display: block;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 6px;
+}
+html[data-style] body .page-content .form-actions:has(> .portlet-title) > .portlet-title{
+    border-radius: 6px !important;
+}
+/* a select2 (or field) followed by its button: one joined control */
+html[data-style] body :is(.page-content, .dialogModal) :is(.control-group, .controls, .input-append, [class*="span"]):has(> .select2-container + .btn, > .select2-container + input[type="hidden"] + .btn, > input + .btn.pull-right){
+    display: flex !important;
+    align-items: stretch;
+}
+html[data-style] body :is(.page-content, .dialogModal) :is(.control-group, .controls, .input-append, [class*="span"]):has(> .select2-container + .btn, > .select2-container + input[type="hidden"] + .btn, > input + .btn.pull-right) > :is(.select2-container, input:not([type="hidden"])){
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) :is(.control-group, .controls, .input-append, [class*="span"]):has(> .select2-container + .btn, > .select2-container + input[type="hidden"] + .btn, > input + .btn.pull-right) > .select2-container .select2-choice,
+html[data-style] body :is(.page-content, .dialogModal) :is(.control-group, .controls, .input-append, [class*="span"]):has(> input + .btn.pull-right) > input{
+    border-radius: 4px 0 0 4px !important;
+}
+html[data-style] body :is(.page-content, .dialogModal) :is(.control-group, .controls, .input-append, [class*="span"]):has(> .select2-container + .btn, > .select2-container + input[type="hidden"] + .btn, > input + .btn.pull-right) > .btn{
+    float: none !important;
+    flex: 0 0 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: auto;
+    min-height: 28px;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 4px 4px 0 !important;
+}
+/* dropdown text vertically centred */
+html[data-style] body :is(.page-content, .dialogModal) .payment-info select{
+    padding: 0 28px 0 8px !important;
+    line-height: 28px !important;
+}
+
+/* Medicine purchase: vendor / brand bar (was grey-green #b6bfba) */
+html[data-style] body .page-content #brand-box{
+    margin-bottom: 8px;
+    padding: 6px 10px !important;
+    background: var(--tb-tint, var(--tb-subtle)) !important;
+    border: 1px solid color-mix(in srgb, var(--tb-primary) 18%, #fff);
+    border-left: 4px solid var(--tb-primary);
+    border-radius: 6px;
+}
+html[data-style] body .page-content #brand-box label{
+    color: var(--tb-text-2) !important;
+    font-weight: 600;
+}
+
+/* Payment-box labels written as .label-custom (Restaurant, Hospital ...):
+   left aligned, natural width */
+html[data-style] body :is(.page-content, .dialogModal) .payment-info .control-label .label-custom{
+    width: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--tb-text-2) !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left !important;
+}
+/* POS product search (Restaurant / Pos): large, but in theme proportions */
+html[data-style] body .page-content input.m-wrap-bg{
+    height: 40px !important;
+    padding: 6px 12px !important;
+    font-size: 16px !important;
+    border-radius: 6px;
+}
+
+/* head-* colour class placed on <thead> itself (not on the row) */
+html[data-style] body :is(.page-content, .dialogModal) thead[class*="head-"],
+html[data-style] body :is(.page-content, .dialogModal) thead[class*="head-"] > tr,
+html[data-style] body :is(.page-content, .dialogModal) thead[class*="head-"] > tr > th{
+    background: var(--tb-tint, var(--tb-subtle)) !important;
+    color: var(--tb-ink, var(--tb-text-2)) !important;
+    font-weight: 600;
+}
+
+/* grey / silver panels are used as section headings inside long forms:
+   a light heading instead of a dark slate bar */
+html[data-style="colorful"] body .page-content .portlet.box:is(.grey, .silver){
+    border-color: var(--tb-border) !important;
+    box-shadow: none;
+}
+html[data-style="colorful"] body .page-content .portlet.box:is(.grey, .silver) > .portlet-title{
+    min-height: 34px;
+    background: linear-gradient(90deg, #eef2f7 0%, #f8fafc 100%) !important;
+    border-bottom: 1px solid var(--tb-border) !important;
+    border-left: 3px solid #64748b !important;
+}
+html[data-style="colorful"] body .page-content .portlet.box:is(.grey, .silver) > .portlet-title > .caption,
+html[data-style="colorful"] body .page-content .portlet.box:is(.grey, .silver) > .portlet-title > .caption > i{
+    color: var(--tb-text) !important;
+}
+
+/* jQuery Nestable lists (sortable trees used as tables) */
+html[data-style] body .page-content .dd3-content{
+    background: #fff !important;
+    border: 1px solid var(--tb-border) !important;
+    border-radius: 4px;
+    color: var(--tb-text) !important;
+    font-weight: 500;
+}
+html[data-style] body .page-content .dd3-content[style*="background"]{
+    background: var(--tb-tint, var(--tb-subtle)) !important;
+    border-color: color-mix(in srgb, var(--tb-primary) 20%, #fff) !important;
+    color: var(--tb-ink, var(--tb-text-2)) !important;
+    font-weight: 600;
+}
+html[data-style] body .page-content .dd3-content:hover{
+    background: var(--tb-primary-s) !important;
+}
+html[data-style] body .page-content .dd3-handle{
+    background: var(--tb-subtle) !important;
+    border: 1px solid var(--tb-border) !important;
+    border-radius: 4px 0 0 4px;
+}
+html[data-style] body .page-content .dd3-handle::before{
+    color: var(--tb-muted) !important;
+}
+
+/* Horizontal forms: label vertically centred on its 28px field */
+html[data-style] body .page-content .form-horizontal .control-group > .control-label{
+    padding-top: 4px !important;
+    line-height: 20px;
 }
