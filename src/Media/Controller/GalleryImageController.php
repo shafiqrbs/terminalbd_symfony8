@@ -31,13 +31,10 @@ class GalleryImageController extends AbstractController
      */
     public function indexAction()
     {
-        $em = $this->em;
-
-        $entities = $em->getRepository(\App\Media\Entity\GalleryImage::class)->findAll();
-
-        return $this->render('Media/GalleryImage/index.html.twig', [
-            'entities' => $entities,
-        ]);
+        // GalleryImage/index.html.twig never existed (not in the legacy app either) and the
+        // findAll() it fed spanned every domain; images are managed per gallery, so send the
+        // user to their own photo-gallery list instead.
+        return $this->redirectToRoute('galleries');
     }
 
     public function uploadAction($id)

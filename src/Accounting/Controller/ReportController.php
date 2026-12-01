@@ -40,10 +40,14 @@ class ReportController extends AbstractController
         $em = $this->em;
         $data = $_REQUEST;
         $globalOption = $this->getUser()->getGlobalOption();
-        $overview = $this->em->getRepository(\App\Accounting\Entity\AccountSales::class)->reportIncome($globalOption,$data);
+        // AccountSalesRepository never had reportIncome() (not in the legacy app either);
+        // reportSalesIncome() is the method that feeds incomePdf.html.twig (see pdfIncomeAction).
+        $overview = $this->em->getRepository(\App\Accounting\Entity\AccountSales::class)->reportSalesIncome($this->getUser(),$data);
         return $this->render('Accounting/Report/incomePdf.html.twig', [
             'overview' => $overview,
             'searchForm' => $data,
+            'globalOption' => $globalOption,
+            'print' => '',
         ]);
     }
 
@@ -342,6 +346,9 @@ class ReportController extends AbstractController
         $transactionMethods = $this->em->getRepository(\App\Tool\Entity\TransactionMethod::class)->findBy(['status'=>1],['name'=>'asc']);
         $categories = $this->em->getRepository(\App\Accounting\Entity\ExpenseCategory::class)->findBy(['globalOption'=> $option, 'status'=>1],['name'=>'asc']);
         $heads = $this->em->getRepository(\App\Accounting\Entity\AccountHead::class)->getExpenseAccountHead();
+        // The shared expenditure template also needs employees/global (as expenditureAction passes);
+        // strict Twig throws on the missing variables.
+        $employees = $em->getRepository(\App\User\Entity\User::class)->getEmployees($option);
         if(empty($data['pdf'])) {
 
             return $this->render('Accounting/Report/Expenditure/expenditure.html.twig', [
@@ -350,6 +357,8 @@ class ReportController extends AbstractController
                 'transactionMethods' => $transactionMethods,
                 'heads' => $heads,
                 'categories' => $categories,
+                'employees' => $employees,
+                'global' => $option->getId(),
                 'searchForm' => $data,
             ]);
         }else {

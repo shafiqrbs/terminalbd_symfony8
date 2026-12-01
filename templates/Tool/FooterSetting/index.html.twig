@@ -21,19 +21,20 @@
             </tr>
         </thead>
         <tbody>
+        {# legacy scaffold columns no longer on FooterSetting: old Twig printed them blank #}
         {% for entity in entities %}
             <tr>
                 <td><a href="{{ path('footersetting_show', { 'id': entity.id }) }}">{{ entity.id }}</a></td>
                 <td>{{ entity.copyRight }}</td>
-                <td>{{ entity.displayHomePage }}</td>
-                <td>{{ entity.displaySubPage }}</td>
-                <td>{{ entity.displayIcon }}</td>
-                <td>{{ entity.phoneDisplayHomePage }}</td>
-                <td>{{ entity.phoneDisplaySubPage }}</td>
-                <td>{{ entity.phoneDisplayIcon }}</td>
-                <td>{{ entity.webDisplayHomePage }}</td>
-                <td>{{ entity.webDisplaySubPage }}</td>
-                <td>{{ entity.turnOff }}</td>
+                <td>{{ entity.displayHomePage ?? '' }}</td>
+                <td>{{ entity.displaySubPage ?? '' }}</td>
+                <td>{{ entity.displayIcon ?? '' }}</td>
+                <td>{{ entity.phoneDisplayHomePage ?? '' }}</td>
+                <td>{{ entity.phoneDisplaySubPage ?? '' }}</td>
+                <td>{{ entity.phoneDisplayIcon ?? '' }}</td>
+                <td>{{ entity.webDisplayHomePage ?? '' }}</td>
+                <td>{{ entity.webDisplaySubPage ?? '' }}</td>
+                <td>{{ entity.turnOff ?? '' }}</td>
                 <td>
                 <ul>
                     <li>

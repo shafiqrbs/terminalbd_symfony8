@@ -45,25 +45,10 @@ class TransactionController extends AbstractController
 
     public function indexAction()
     {
-        $em = $this->em;
-        $data = $_REQUEST;
-        $globalOption = $this->getUser()->getGlobalOption();
-        $entities = $em->getRepository(\App\Accounting\Entity\Transaction::class)->getGroupByAccountHead($globalOption);
-
-	    $invoiceDetails = [];
-	   // $invoiceDetails = ['Pathology' => ['items' => [], 'total'=> 0, 'hasQuantity' => false ]];
-
-	    foreach ($entities as $key => $item) {
-		    $serviceName = $item['parentName'];
-		    $invoiceDetails[$serviceName][$key] = $item;
-		}
-        $overview = $this->em->getRepository(\App\Accounting\Entity\Transaction::class)->transactionOverview($globalOption);
-        $accountHead = $em->getRepository(\App\Accounting\Entity\AccountHead::class)->findBy(['status'=>1],['name'=>'asc']);
-        return $this->render('Accounting/Transaction/balancesheet.html.twig', [
-            'entities' => $invoiceDetails,
-            'accountHead' => $accountHead,
-            'overview' => $overview,
-        ]);
+        // Legacy called getGroupByAccountHead($globalOption) with 1 of its 3 required args and
+        // rendered balancesheet.html.twig without the variables it uses (debitStatement, ...),
+        // so it only ever "worked" as a blank page on PHP 5. Render the real balance sheet instead.
+        return $this->balanceSheetAction();
     }
 
 	/**

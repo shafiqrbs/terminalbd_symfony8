@@ -289,8 +289,12 @@ class SalarySettingController extends AbstractController
     public function salaryAmountAction(Request $request)
     {
         $data = $request->request->all();
-        $id = $data['id'];
-        $entity = $this->em->getRepository(\App\Accounting\Entity\SalarySetting::class)->find($id);
+        // AJAX-only endpoint: a request without a (valid) POSTed id used to fatal; answer empty instead.
+        $id = $data['id'] ?? null;
+        $entity = $id ? $this->em->getRepository(\App\Accounting\Entity\SalarySetting::class)->find($id) : null;
+        if (!$entity) {
+            return new \Symfony\Component\HttpFoundation\Response('');
+        }
         $totalAmount = $entity->getTotalAmount();
         return new \Symfony\Component\HttpFoundation\Response($totalAmount);
         exit;

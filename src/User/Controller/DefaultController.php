@@ -214,9 +214,18 @@ class DefaultController extends AbstractController
     {
 
         $user = $this->getUser();
-        $em = $this->em;
+        // domain.html.twig needs `apps` (strict Twig); build it like the sibling dashboard actions
+        $globalOption = $user->getGlobalOption();
+        $apps = [];
+        foreach (($globalOption?->getSiteSetting()?->getAppModules() ?? []) as $mod) {
+            if (!empty($mod->getModuleClass())) {
+                $apps[] = $mod->getSlug();
+            }
+        }
         return $this->render('User/Default/domain.html.twig', [
-            'user' => $user
+            'user' => $user,
+            'globalOption' => $globalOption,
+            'apps' => $apps,
         ]);
     }
     #[IsGranted('IS_AUTHENTICATED')] // signed-out visitors go to the login page (the layout needs a user)

@@ -460,6 +460,9 @@ class ReportController extends AbstractController
             'option' => $user->getGlobalOption(),
             'purchasePrice' => $purchasePrice,
             'salesPrice' => $salesPrice,
+            // The template loops over "vendors" (never passed in the legacy app either, so the table was empty);
+            // pass the tenant's vendors, the same set the two price queries above are keyed by.
+            'vendors' => $user->getGlobalOption()->getMedicineConfig()->getMedicineVendors(),
             'searchForm' => $data,
         ]);
     }

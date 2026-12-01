@@ -273,8 +273,9 @@ class VendorController extends AbstractController
     public function ledgerAction()
     {
         $globalOption = $this->getUser()->getGlobalOption();
-        $type = $_REQUEST['type'];
-        $vendor = $_REQUEST['vendor'];
+        // AJAX endpoint: tolerate a request without type/vendor (returns "0 Taka").
+        $type = $_REQUEST['type'] ?? '';
+        $vendor = $_REQUEST['vendor'] ?? '';
         $balance = 0;
         if(!empty($vendor)){
             $result = $this->em->getRepository(\App\Accounting\Entity\AccountPurchase::class)->vendorSingleOutstanding($globalOption,$type,$vendor);

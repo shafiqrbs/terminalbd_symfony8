@@ -226,8 +226,9 @@ class MedicineBrandController extends AbstractController
 
     public function medicineDetailsAction(){
 
-        $data = $_REQUEST['medicine'];
-        $entity = $this->em->getRepository(\App\Medicine\Entity\MedicineBrand::class)->find($data);
+        // Called by AJAX with ?medicine=<id>; a bare request has no key (PHP 8 warning) -> empty JSON like the legacy app.
+        $data = $_REQUEST['medicine'] ?? null;
+        $entity = $data ? $this->em->getRepository(\App\Medicine\Entity\MedicineBrand::class)->find($data) : null;
         $items = [];
         if($entity) {
             $items =[

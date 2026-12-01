@@ -2,6 +2,8 @@
 
 namespace App\Inventory\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 use Twig\Environment;
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -635,6 +637,7 @@ class PurchaseSimpleController extends AbstractController
         return $this->redirect($this->generateUrl('inventory_purchasesimple_edit',array('id' => $purchase->getId())));
     }
 
+    #[IsGranted('ROLE_SUPER_ADMIN')] // bulk re-insert of every purchase item's serials (no duplicate check): never for ordinary users
     public function processSerialNoAction()
     {
         $config = $this->getUser()->getGlobalOption()->getHospitalConfig();

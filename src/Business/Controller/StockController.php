@@ -206,10 +206,15 @@ class StockController extends AbstractController
             $pagination = $this->paginate($entities);
         }
 
+        // The template's item picker needs "particulars" and "name"; the legacy
+        // controller never passed them (old Twig rendered an empty select).
+        $particulars = $em->getRepository(\App\Business\Entity\BusinessParticular::class)->findBy(array('businessConfig' => $config), array('name' => 'ASC'));
         return $this->render('Business/Stock/itemDetails.html.twig', array(
             'entity' => $entity,
             'pagination' => $pagination,
             'searchForm' => $data,
+            'particulars' => $particulars,
+            'name' => $data['name'] ?? '',
         ));
     }
 

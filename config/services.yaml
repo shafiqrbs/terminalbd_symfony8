@@ -16,6 +16,8 @@ imports:
     - { resource: services_menus.yaml }
 
 parameters:
+    # Fallback for framework.trusted_proxies when SYMFONY_TRUSTED_PROXIES is unset.
+    default_trusted_proxies: 'REMOTE_ADDR'
     # Was fos_user.resetting.token_ttl; ResettingController still reads it.
     fos_user.resetting.token_ttl: '%env(int:RESETTING_TOKEN_TTL)%'
 

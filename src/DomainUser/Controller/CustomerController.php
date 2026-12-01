@@ -72,8 +72,12 @@ class CustomerController extends AbstractController
         $data['type'] = "member";
         $entities = $em->getRepository(\App\DomainUser\Entity\Customer::class)->findWithSearch($globalOption,$data);
         $pagination = $this->paginate($entities);
-        return $this->render('DomainUser/Member/member.html.twig', array(
+        // DomainUser/Member/member.html.twig never existed (not in the legacy app either);
+        // this is the same member query as AssociationController::indexAction, so reuse its view.
+        return $this->render('DomainUser/Association/index.html.twig', array(
             'entities' => $pagination,
+            'batches' => $em->getRepository(\App\DomainUser\Entity\Customer::class)->studentBatchChoiceList(),
+            'bloods' => $em->getRepository(\App\DomainUser\Entity\Customer::class)->bloodsChoiceList(),
             'searchForm' => $data,
         ));
     }

@@ -280,8 +280,9 @@
                     <div class="clearfix">&nbsp;</div>
                     <table class="table table-bordered table-striped table-condensed flip-content ">
                         <tbody>
+                        {# initialised outside the if: the tfoot reads it even when there are no transactions (strict Twig) #}
+                        {% set totalCommission = 0 %}
                         {% if transactionOverview is defined and transactionOverview is not empty %}
-                            {% set totalCommission = 0 %}
                             {% for commission in commissionOverview %}
                                 {% set totalCommission = totalCommission + commission.paymentTotal %}
                                 <tr>

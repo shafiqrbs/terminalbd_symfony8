@@ -35,7 +35,8 @@
                         <div class="actions">
                             <div class="btn-group">
                                 <a class="btn red" href="{{ path('account_purchase_business_new') }}"><i class="icon-plus-sign"></i>&nbsp; Add Payment</a>
-                                <a class="btn yellow" href="{{ path('account_purchase_business_outstanding') }}"><i class="icon-plus-sign"></i>&nbsp; Vendor Outstanding</a>
+                                {# legacy linked the never-defined account_purchase_business_outstanding route; hotel equivalent used #}
+                                <a class="btn yellow" href="{{ path('account_purchase_hotel_outstanding') }}"><i class="icon-plus-sign"></i>&nbsp; Vendor Outstanding</a>
                             </div>
                         </div>
                     </div>

@@ -64,11 +64,13 @@ class DailyAttendanceController extends AbstractController
     {
         $em = $this->em;
         $globalOption = $this->getUser()->getGlobalOption();
-        $blackoutdate ='';
+        // array, not '': setupMonthlyAttendance() runs array_intersect() on it (TypeError on PHP 8)
+        $blackoutdate = [];
 
         $employees = $em->getRepository(\App\User\Entity\User::class)->getEmployees($globalOption);
         $calendarBlackout = $em->getRepository(\App\HumanResource\Entity\Weekend::class)->findOneBy(['globalOption' => $globalOption]);
-        $blackOutDate =  $calendarBlackout ->getWeekendDate();
+        // a domain with no Weekend row yet simply has no blackout dates
+        $blackOutDate = $calendarBlackout ? $calendarBlackout->getWeekendDate() : null;
         if($blackOutDate){
             $blackoutdate = (array_map(trim(...),array_filter(explode(',',$blackOutDate))));
         }

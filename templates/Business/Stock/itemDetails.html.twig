@@ -36,7 +36,8 @@
                                 <div class="span6">
                                     <select class="span12 m-wrap select2" name="name" id='name'>
                                         {% for particular in particulars %}
-                                            <option value='{{ particular.id }}' {% if (name == particular.id) %} selected="selected" {% endif %} >{{ particular.name }}</option>
+                                            {# value is the name: stockItemHistoryAction looks the item up by name #}
+                                            <option value='{{ particular.name }}' {% if (name == particular.name) %} selected="selected" {% endif %} >{{ particular.name }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>

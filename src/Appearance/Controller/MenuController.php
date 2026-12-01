@@ -126,8 +126,10 @@ class MenuController extends AbstractController
     {
         $em = $this->em;
         $globalOption = $this->getUser()->getGlobalOption();
-        $entities = $em->getRepository(\App\Appearance\Entity\Menu::class)->findBy(['globalOption'=>$globalOption],['sorting'=>'asc']);
-        $form = $this->createEditForm($globalOption->getMenu());
+        // Menu has no `sorting` field and GlobalOption has no getMenu() (both broken in
+        // the legacy app too): order by id and give the form the option id — updateAction ignores {id}.
+        $entities = $em->getRepository(\App\Appearance\Entity\Menu::class)->findBy(['globalOption'=>$globalOption],['id'=>'asc']);
+        $form = $this->createEditForm($globalOption->getId());
         return $this->render('Appearance/Menu/edit.html.twig', [
             'entities' => $entities,
             'form'   => $form->createView(),

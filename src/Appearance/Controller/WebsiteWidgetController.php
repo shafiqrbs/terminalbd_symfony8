@@ -323,6 +323,10 @@ class WebsiteWidgetController extends AbstractController
     public function resizeAction(Request $request)
     {
         $data = $request ->request->all();
+        // AJAX endpoint: a bare GET (no width/height/id posted) has nothing to resize
+        if (!isset($data['width'], $data['height'], $data['id'])) {
+            return new \Symfony\Component\HttpFoundation\Response('');
+        }
         $this->em->getRepository(\App\Appearance\Entity\FeatureWidget::class)->setDivResize($data);
         exit;
     }

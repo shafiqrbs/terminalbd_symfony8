@@ -58,10 +58,11 @@
                 {% for entity in entities %}
                     <tr>
 
-                        <td class="numeric" ><a href="{{ path('itemtypegrouping_edit',{'id': entity.globalOption.id })}}">{{ entity.globalOption.name }}</a></td>
-                        <td class="numeric" >{{ entity.globalOption.syndicate.name }}</td>
+                        {# ItemTypeGrouping has no globalOption; it hangs off inventoryConfig, and editAction($id) loads an InventoryConfig #}
+                        <td class="numeric" ><a href="{{ path('itemtypegrouping_edit',{'id': entity.inventoryConfig.id ?? 0 })}}">{{ entity.inventoryConfig.globalOption.name ?? '' }}</a></td>
+                        <td class="numeric" >{{ entity.inventoryConfig.globalOption.syndicate.name ?? '' }}</td>
                         <td class="numeric" >
-                           <a href="{{ path('itemtypegrouping_edit', { 'id': entity.globalOption.id }) }}" class="badge badge-inverse" ><i class="icon-edit"></i></a>
+                           <a href="{{ path('itemtypegrouping_edit', { 'id': entity.inventoryConfig.id ?? 0 }) }}" class="badge badge-inverse" ><i class="icon-edit"></i></a>
                         </td>
                     </tr>
                 {% endfor %}

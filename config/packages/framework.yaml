@@ -9,6 +9,19 @@ framework:
     http_method_override: true
     allowed_http_method_override: ['PUT', 'PATCH', 'DELETE']
 
+    # Production sits behind Cloudflare, which ends HTTPS and talks to the
+    # origin over plain HTTP. Unless Symfony trusts the proxy's
+    # X-Forwarded-Proto header, it thinks every request is http:// and builds
+    # absolute redirects (login success, logout, access denied) as http://,
+    # which Chrome's HTTPS-First mode flags as "This site doesn't support a
+    # secure connection". REMOTE_ADDR trusts whichever host connects directly
+    # (Cloudflare or the local reverse proxy). Override with
+    # SYMFONY_TRUSTED_PROXIES (e.g. Cloudflare's IP ranges) when the origin is
+    # reachable without going through the proxy. X-Forwarded-Host is not
+    # trusted, so the Host header cannot be spoofed through it.
+    trusted_proxies: '%env(default:default_trusted_proxies:SYMFONY_TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port']
+
     # Note that the session will be started ONLY if you read or write from it.
     #
     # Both applications serve traffic during the migration, so the session has

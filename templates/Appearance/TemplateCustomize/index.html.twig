@@ -62,9 +62,9 @@
 
                                             <tr>
 
-                                                <td class="numeric" ><a href="{{ path('course_edit',{'id': entity.id })}}">{{ entity.name }}</a></td>
+                                                <td class="numeric" ><a href="{{ path('course_edit',{'id': entity.id })}}">{# TemplateCustomize has no name/status (scaffold copied from Course); show the owning domain name instead #}{{ entity.globalOption ? entity.globalOption.name : '' }}</a></td>
                                                 <td class="numeric" >
-                                                    {% if( entity.status == 1) %}
+                                                    {% if( (entity.status ?? 0) == 1) %}
                                                         <a class="btn mini green-stripe btn-action" href="{{ path('course_status', { 'id': entity.id}) }}"><span class="badge badge-success">x</span></a>
                                                     {% else %}
                                                         <a class="btn mini green-stripe btn-action" href="{{ path('course_status', { 'id': entity.id}) }}"><span class="badge badge-important">a</span>    </a>

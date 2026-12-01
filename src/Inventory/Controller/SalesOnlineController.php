@@ -85,7 +85,10 @@ class SalesOnlineController extends AbstractController
         $entities = $em->getRepository(\App\DomainUser\Entity\Customer::class)->findWithSearch($globalOption,$data);
         $pagination = $this->paginate($entities);
         $config = $globalOption->getInventoryConfig();
-        return $this->render('Inventory/SalesOnline/index.html.twig', array(
+        // Entities here are Customers: index.html.twig is the Sales list (needs
+        // transactionMethods and Sales fields such as invoice). customer.html.twig
+        // in the same folder is the Customer-with-sales view meant for this action.
+        return $this->render('Inventory/SalesOnline/customer.html.twig', array(
             'config' => $config,
             'entities' => $pagination,
             'inventory' => $globalOption->getInventoryConfig(),

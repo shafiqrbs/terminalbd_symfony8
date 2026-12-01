@@ -89,6 +89,13 @@ Each entry is written in English first, then in Bangla.
 - Security:
   - The Customer Ledger search finds customers in your own business only. It used to match the mobile number across all businesses.
   - The three one-off data migration pages (`/accounting/migration-vendor`, `-purchase`, `-sales`) now need a super-admin. Opening one used to run a migration over every business.
+- Login on the live site (behind Cloudflare) no longer triggers Chrome's "This site doesn't support a secure connection" warning. Symfony now trusts the proxy's X-Forwarded-Proto/For/Port headers, so redirects stay on `https://` (`config/packages/framework.yaml`; override the trusted proxies with `SYMFONY_TRUSTED_PROXIES`).
+- Second audit round, 24 more pages that returned a 500 now load:
+  - Accounting: Hotel purchase outstanding, both balance-sheet reports (now the income statement their template expects), expenditure purchase details, salary amount, Transactions (shows the balance sheet), vendor ledger.
+  - Business / Inventory / POS: POS stock items, invoice conditions (falls back to the general template), stock history item details, item type grouping, online-sales customers; `/inventory/results` (an unused page needing a missing plugin) now goes to the dashboard.
+  - Hospital / Medicine: sales summary, Drug Company list, medicine details, Medicine Particular list, purchase-vendor-sales report (now lists vendors); the brand stock sales-price report uses the right quantity column.
+  - Shared pages: menu modify, template customize, association members, footer settings, agents, `/vendor`, current-month attendance, widget resizing; `/website/galleryimage/` goes to your own gallery list.
+- Security: the purchase serial-number generation pages (`/inventory/purchase-simple/serial` and the purchase "update serial" action) now need a super-admin. Opening them inserted serial rows again without a duplicate check.
 
 ### বাংলা
 
@@ -174,6 +181,13 @@ Each entry is written in English first, then in Bangla.
 - নিরাপত্তা:
   - Customer Ledger সার্চ এখন শুধু নিজের ব্যবসার কাস্টমার খোঁজে। আগে সব ব্যবসা জুড়ে মোবাইল নম্বর মেলাত।
   - তিনটি এককালীন ডেটা মাইগ্রেশন পেজ (`/accounting/migration-vendor`, `-purchase`, `-sales`) এখন শুধু সুপার-অ্যাডমিন খুলতে পারেন। আগে যেকোনো পেজ খুললে সব ব্যবসার ওপর মাইগ্রেশন চলত।
+- লাইভ সাইটে (Cloudflare-এর পেছনে) লগইনের পর Chrome-এর "This site doesn't support a secure connection" সতর্কতা আর আসে না। Symfony এখন প্রক্সির X-Forwarded-Proto/For/Port হেডার বিশ্বাস করে, তাই রিডাইরেক্ট `https://`-এ থাকে (`config/packages/framework.yaml`; বিশ্বস্ত প্রক্সি বদলাতে `SYMFONY_TRUSTED_PROXIES`)।
+- অডিটের দ্বিতীয় ধাপ, 500 ত্রুটি দেওয়া আরও 24টি পেজ এখন খোলে:
+  - Accounting: Hotel purchase outstanding, দুটি balance-sheet রিপোর্ট (এখন টেমপ্লেটের প্রত্যাশিত income statement), expenditure purchase details, salary amount, Transactions (balance sheet দেখায়), vendor ledger।
+  - Business / Inventory / POS: POS stock items, invoice conditions (general টেমপ্লেটে ফিরে যায়), stock history item details, item type grouping, online-sales customers; `/inventory/results` (অব্যবহৃত পেজ, প্লাগইন নেই) এখন ড্যাশবোর্ডে যায়।
+  - Hospital / Medicine: sales summary, Drug Company তালিকা, medicine details, Medicine Particular তালিকা, purchase-vendor-sales রিপোর্ট (এখন ভেন্ডর তালিকা দেখায়); brand stock sales-price রিপোর্ট সঠিক quantity কলাম ব্যবহার করে।
+  - শেয়ার্ড পেজ: menu modify, template customize, association members, footer settings, agents, `/vendor`, current-month attendance, widget resizing; `/website/galleryimage/` নিজের গ্যালারি তালিকায় যায়।
+- নিরাপত্তা: পারচেজ সিরিয়াল নম্বর তৈরির পেজ (`/inventory/purchase-simple/serial` ও পারচেজের "update serial") এখন শুধু সুপার-অ্যাডমিন খুলতে পারেন। আগে খুললেই ডুপ্লিকেট যাচাই ছাড়া আবার সিরিয়াল রো যোগ হতো।
 
 ## 2026-11-30
 

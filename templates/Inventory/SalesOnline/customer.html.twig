@@ -83,7 +83,7 @@
                                         <td>{{ entity.customerId }}</td>
                                         <td>{{ entity.name }}</td>
                                         <td class="numeric"><a href="tel:+88 {{ entity.mobile }}"> {{ entity.mobile }}</a></td>
-                                        <td class="numeric">{% if entity.location is not empty %}{{ entity.location.name }},{{ entity.location.parent.name }}{% endif %}</td>
+                                        <td class="numeric">{% if entity.location is not empty %}{{ entity.location.name }},{{ entity.location.parent.name ?? "" }}{% endif %}</td>
                                         <td class="numeric">
                                             <a class="btn mini green" href="{{ path('inventory_customer_edit', { 'id': entity.id }) }}"><i class="icon-pencil"></i></a>
                                             <a class="btn mini blue"  href="{{ path('inventory_salesonline_new', { 'customer': entity.id }) }}"><i class="icon-shopping-cart"></i>&nbsp;Add Sales</a>

@@ -1,3 +1,4 @@
+{# Item rows come from each module's getApiStock(): Medicine uses camelCase keys (salesPrice, imagePath), Business/Restaurant use snake_case (sales_price, image_path), and BusinessConfig has no salesMode — hence the ?? fallbacks. #}
 {% if invoiceMode == 'grid' %}
 <div class="row-fluid">
     <div class="span12">
@@ -10,7 +11,7 @@
         <div data-match-height="tab-content" class="bs-calltoaction calltoaction-gray">
             {% if config.cartImage is defined and config.cartImage == 1 %}
             <div class="col-md-12 addProduct" data-action="{{ path('pos_item_add',{'product':product.item_id}) }}">
-                <img class="fileupload-preview fileupload-exists" alt="" src="{{ image(product.imagePath).resize(180,120) }}">
+                <img class="fileupload-preview fileupload-exists" alt="" src="{{ image(product.imagePath ?? product.image_path ?? "").resize(180,120) }}">
             </div>
             {% endif %}
             <div class="row addProduct" data-action="{{ path('pos_item_add',{'product':product.item_id}) }}">
@@ -18,10 +19,10 @@
                     <h1 class="cta-title">{{ product.unit_id }}-{{ product.name }}</h1>
                 </div>
                 <div class="col-md-3 cta-button">
-                    <a href="#" class="btn btn-lg btn-block btn-primary">{{ product.salesPrice }}</a>
+                    <a href="#" class="btn btn-lg btn-block btn-primary">{{ (product.salesPrice ?? product.sales_price ?? "") }}</a>
                 </div>
             </div>
-            {% if config.salesMode == "purchase-item"  %}
+            {% if config.salesMode is defined and config.salesMode == "purchase-item"  %}
             <div class="purchase-item-box">
                 <div>
                     <select class="m-wrap span12 purchaseBatch" data-id="{{ product.item_id }}" id="batch-{{ product.item_id }}" name="batch-{{ product.item_id }}" data-action="{{ path('pos_stock_item_serialno',{'id':product.item_id}) }}">
@@ -54,18 +55,18 @@
             <div class="" style="background: #ddd; padding-top: 15px">
                 <div class="input-append">
                   <span class="input-group-btn">
-                  <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ product.salesPrice }}'  data-id="{{ product.item_id }}"  id="price-{{ product.item_id }}" required="required" name="price-{{ product.item_id }}" value="{{ product.salesPrice }}" data-title="{{ product.salesPrice }}" placeholder="{{ product.salesPrice }}">
-                  <a href="javascript:"  class="btn blue btn-number-cart" data-type="minus" data-id="{{ product.item_id }}"  data-text="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-field="quantity"> <span class="fa fa-minus"></span> </a>
-                  <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ product.quantity }}'  data-id="{{ product.item_id }}"  id="quantity-{{ product.item_id }}" required="required" value="1" name="quantity-{{ product.item_id }}" data-title="{{ product.salesPrice }}" placeholder="{{ product.quantity }}" d min="1" max="{{ product.quantity }}">
-                  <a href="javascript:"  class="btn blue btn-number-cart"  data-type="plus" data-id="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-text="{{ product.item_id }}" data-field="quantity"> <span class="fa fa-plus"></span></a></span>
-                  <a href="javascript:" data-action="{{ path('pos_item_add',{'product':product.item_id}) }}" class="btn yellow addToCart"  data-id="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-text="{{ product.item_id }}" > <span class="fa fa-shopping-basket"></span></a></span>
+                  <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ (product.salesPrice ?? product.sales_price ?? "") }}'  data-id="{{ product.item_id }}"  id="price-{{ product.item_id }}" required="required" name="price-{{ product.item_id }}" value="{{ (product.salesPrice ?? product.sales_price ?? "") }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}" placeholder="{{ (product.salesPrice ?? product.sales_price ?? "") }}">
+                  <a href="javascript:"  class="btn blue btn-number-cart" data-type="minus" data-id="{{ product.item_id }}"  data-text="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-field="quantity"> <span class="fa fa-minus"></span> </a>
+                  <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ product.quantity }}'  data-id="{{ product.item_id }}"  id="quantity-{{ product.item_id }}" required="required" value="1" name="quantity-{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}" placeholder="{{ product.quantity }}" d min="1" max="{{ product.quantity }}">
+                  <a href="javascript:"  class="btn blue btn-number-cart"  data-type="plus" data-id="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-text="{{ product.item_id }}" data-field="quantity"> <span class="fa fa-plus"></span></a></span>
+                  <a href="javascript:" data-action="{{ path('pos_item_add',{'product':product.item_id}) }}" class="btn yellow addToCart"  data-id="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-text="{{ product.item_id }}" > <span class="fa fa-shopping-basket"></span></a></span>
                 </div>
             </div>
         </div>
     </div>
     {% endfor %}
 </div>
-{% elseif invoiceMode == 'list' and config.salesMode == "purchase-item" %}
+{% elseif invoiceMode == 'list' and config.salesMode is defined and config.salesMode == "purchase-item" %}
 <table class="table table-bordered table-striped table-condensed flip-content" id="dataTableSearch">
     <thead class="flip-content ">
     <tr class="head-red">
@@ -114,15 +115,15 @@
                 </td>
             {% endif %}
             <td>
-                <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ product.salesPrice }}'  data-id="{{ product.item_id }}"  id="price-{{ product.item_id }}" required="required" name="price-{{ product.item_id }}" value="{{ product.salesPrice }}" data-title="{{ product.salesPrice }}" placeholder="{{ product.salesPrice }}">
+                <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ (product.salesPrice ?? product.sales_price ?? "") }}'  data-id="{{ product.item_id }}"  id="price-{{ product.item_id }}" required="required" name="price-{{ product.item_id }}" value="{{ (product.salesPrice ?? product.sales_price ?? "") }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}" placeholder="{{ (product.salesPrice ?? product.sales_price ?? "") }}">
             </td>
             <td>
                 <div class="input-append" >
                   <span class="input-group-btn">
-                  <a href="javascript:"  class="btn blue btn-number-cart" data-type="minus" data-id="{{ product.item_id }}"  data-text="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-field="quantity"> <span class="fa fa-minus"></span> </a>
+                  <a href="javascript:"  class="btn blue btn-number-cart" data-type="minus" data-id="{{ product.item_id }}"  data-text="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-field="quantity"> <span class="fa fa-minus"></span> </a>
                   <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ product.quantity }}'  data-id="{{ product.item_id }}"  id="quantity-{{ product.item_id }}" required="required" name="quantity-{{ product.item_id }}" value="1" data-title="{{ product.quantity }}" placeholder="{{ product.quantity }}"  min="1" max="100">
-                  <a href="javascript:"  class="btn blue btn-number-cart"  data-type="plus" data-id="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-text="{{ product.item_id }}" data-field="quantity"> <span class="fa fa-plus"></span></a>
-                    <a href="javascript:" data-action="{{ path('pos_item_add',{'product':product.item_id}) }}" class="btn yellow addToCart"  data-id="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-text="{{ product.item_id }}" > <span class="fa fa-shopping-basket"></span></a>
+                  <a href="javascript:"  class="btn blue btn-number-cart"  data-type="plus" data-id="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-text="{{ product.item_id }}" data-field="quantity"> <span class="fa fa-plus"></span></a>
+                    <a href="javascript:" data-action="{{ path('pos_item_add',{'product':product.item_id}) }}" class="btn yellow addToCart"  data-id="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-text="{{ product.item_id }}" > <span class="fa fa-shopping-basket"></span></a>
                     </span>
                 </div>
             </td>
@@ -150,15 +151,15 @@
             <td>{{ product.name }}</td>
             <td>{{ product.unit }}</td>
             <td>
-                <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ product.salesPrice }}'  data-id="{{ product.item_id }}"  id="price-{{ product.item_id }}" required="required" name="price-{{ product.item_id }}" value="{{ product.salesPrice }}" data-title="{{ product.salesPrice }}" placeholder="{{ product.salesPrice }}">
+                <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ (product.salesPrice ?? product.sales_price ?? "") }}'  data-id="{{ product.item_id }}"  id="price-{{ product.item_id }}" required="required" name="price-{{ product.item_id }}" value="{{ (product.salesPrice ?? product.sales_price ?? "") }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}" placeholder="{{ (product.salesPrice ?? product.sales_price ?? "") }}">
             </td>
             <td>
                 <div class="input-append" >
                   <span class="input-group-btn">
-                  <a href="javascript:"  class="btn blue btn-number-cart" data-type="minus" data-id="{{ product.item_id }}"  data-text="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-field="quantity"> <span class="fa fa-minus"></span> </a>
-                  <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ product.quantity }}'  data-id="{{ product.item_id }}"  id="quantity-{{ product.item_id }}" required="required" name="quantity-{{ product.item_id }}" value="1" data-title="{{ product.salesPrice }}" placeholder="{{ product.quantity }}"  min="1" max="100">
-                  <a href="javascript:"  class="btn blue btn-number-cart"  data-type="plus" data-id="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-text="{{ product.item_id }}" data-field="quantity"> <span class="fa fa-plus"></span></a>
-                    <a href="javascript:" data-action="{{ path('pos_item_add',{'product':product.item_id}) }}" class="btn yellow addToCart"  data-id="{{ product.item_id }}" data-title="{{ product.salesPrice }}"  data-text="{{ product.item_id }}" > <span class="fa fa-shopping-basket"></span></a>
+                  <a href="javascript:"  class="btn blue btn-number-cart" data-type="minus" data-id="{{ product.item_id }}"  data-text="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-field="quantity"> <span class="fa fa-minus"></span> </a>
+                  <input type="text" class="form-control inline-medium-wrap btn-qnt-particular tooltips" data-trigger = 'hover' data-original-title='{{ product.quantity }}'  data-id="{{ product.item_id }}"  id="quantity-{{ product.item_id }}" required="required" name="quantity-{{ product.item_id }}" value="1" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}" placeholder="{{ product.quantity }}"  min="1" max="100">
+                  <a href="javascript:"  class="btn blue btn-number-cart"  data-type="plus" data-id="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-text="{{ product.item_id }}" data-field="quantity"> <span class="fa fa-plus"></span></a>
+                    <a href="javascript:" data-action="{{ path('pos_item_add',{'product':product.item_id}) }}" class="btn yellow addToCart"  data-id="{{ product.item_id }}" data-title="{{ (product.salesPrice ?? product.sales_price ?? "") }}"  data-text="{{ product.item_id }}" > <span class="fa fa-shopping-basket"></span></a>
                     </span>
                 </div>
             </td>

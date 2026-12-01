@@ -90,7 +90,7 @@
                                         {% for entity in entities %}
                                             <tr>
 
-                                                <td class="numeric" >{{ entity.particularType.name }}</td>
+                                                <td class="numeric" >{# particularType is nullable on some rows; legacy Twig printed blank #}{{ entity.particularType ? entity.particularType.name : '' }}</td>
                                                 <td class="numeric" ><a href="{{ path('medicine_particular_edit',{'id': entity.id })}}">{{ entity.name }}</a></td>
                                                 <td class="numeric" >
                                                     {% if( entity.status == 1) %}

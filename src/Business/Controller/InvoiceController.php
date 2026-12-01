@@ -92,6 +92,11 @@ class InvoiceController extends AbstractController
         $entities = $em->getRepository( \App\Business\Entity\BusinessInvoice::class )->invoiceConditionLists( $config->getId(),$data);
         $pagination = $this->paginate($entities);
         $view = !empty($config->getBusinessModel()) ? $config->getBusinessModel() : 'new';
+        // Only the "general" model ships a condition.html.twig (same in the legacy
+        // app); fall back to it instead of a 500 for other business models.
+        if (!$this->twig->getLoader()->exists("Business/Invoice/{$view}/condition.html.twig")) {
+            $view = 'general';
+        }
         return $this->render("Business/Invoice/{$view}/condition.html.twig", array(
             'entities' => $pagination,
             'couriers' => $couriers,

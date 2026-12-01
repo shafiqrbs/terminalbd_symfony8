@@ -2,6 +2,8 @@
 
 namespace App\Inventory\Controller;
 
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
 use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Doctrine\ORM\EntityManagerInterface;
@@ -562,6 +564,7 @@ class PurchaseController extends AbstractController
 
     }
 
+    #[IsGranted('ROLE_SUPER_ADMIN')] // bulk re-insert of every purchase item's serials (no duplicate check): never for ordinary users
     public function updateSerialNo()
     {
         $config = $this->getUser()->getGlobalOption()->getHospitalConfig();

@@ -86,14 +86,10 @@ class StockItemController extends AbstractController
 
     public function indexResultsAction()
     {
-        // TODO(migration): AbstractController::get() was removed; inject this service.
-        $datatable = $this->get('app.datatable.stockitem');
-        $datatable->buildDatatable();
-
-        // TODO(migration): AbstractController::get() was removed; inject this service.
-        $query = $this->get('sg_datatables.query')->getQueryFrom($datatable);
-
-        return $query->getResponse();
+        // Dead endpoint: it fed an SgDatatablesBundle grid, but neither that bundle
+        // nor an 'app.datatable.stockitem' service exists here or in the legacy app
+        // (it 500ed there too), and no template/JS calls this route. Answer 404.
+        throw $this->createNotFoundException('Stock item datatable is not available.');
     }
     /**
      * Creates a new StockItem entity.
