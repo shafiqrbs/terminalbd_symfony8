@@ -1,0 +1,68 @@
+{#
+    Users Base Sales Overview: one row per user, one column per amount.
+    Shared by Report/Hospital/index.html.twig and user-sales.html.twig.
+    Grand Total adds every user's Due Receive (the old footer added only the
+    last user's).
+#}
+<div class="row print-header">
+    <div class="col-md-12 text-center"><p><strong>Users Base Sales Overview</strong></p></div>
+</div>
+{% set totals = {subTotal: 0, discount: 0, total: 0, receive: 0, commission: 0, return: 0, dueReceive: 0} %}
+<table class="table table-bordered table-striped table-condensed">
+    <thead>
+    <tr class="head-blue">
+        <th>User Name</th>
+        <th class="text-right">SubTotal Tk.</th>
+        <th class="text-right">Discount Tk.</th>
+        <th class="text-right">Total Tk.</th>
+        <th class="text-right">Receive Tk.</th>
+        <th class="text-right">Commission Tk.</th>
+        <th class="text-right">Return Tk.</th>
+        <th class="text-right">Due Receive Tk.</th>
+        <th class="text-right">Grand Total Tk.</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for user in salesTodayUsers %}
+        {% set overview = salesTodayUserTransactionOverview[user.userId] ?? null %}
+        {% set subTotal = overview ? overview.subTotal : 0 %}
+        {% set discount = overview ? overview.discount : 0 %}
+        {% set total = overview ? overview.total : 0 %}
+        {% set receive = overview ? overview.receive : 0 %}
+        {% set dueReceive = previousSalesTodayUserTransactionOverview[user.userId].total ?? 0 %}
+        {% set commission = userSalesTodaySalesCommission[user.userId].total ?? 0 %}
+        {% set return = userInvoiceReturn[user.userId].total ?? 0 %}
+        {% set totals = {
+            subTotal: totals.subTotal + subTotal, discount: totals.discount + discount, total: totals.total + total,
+            receive: totals.receive + receive, commission: totals.commission + commission,
+            return: totals.return + return, dueReceive: totals.dueReceive + dueReceive
+        } %}
+        <tr>
+            <td>{{ user.name is not empty ? user.name : user.createdBy }}</td>
+            <td class="text-right">{{ subTotal|number_format(2) }}</td>
+            <td class="text-right">{{ discount|number_format(2) }}</td>
+            <td class="text-right">{{ total|number_format(2) }}</td>
+            <td class="text-right">{{ receive|number_format(2) }}</td>
+            <td class="text-right">{{ commission|number_format(2) }}</td>
+            <td class="text-right">{{ return|number_format(2) }}</td>
+            <td class="text-right">{{ dueReceive|number_format(2) }}</td>
+            <td class="text-right"><strong>{{ ((receive + dueReceive) - (commission + return))|number_format(2) }}</strong></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="9" class="text-center">No sales by any user in this period.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+    <tr class="footer-gray">
+        <th>Grand Total</th>
+        <th class="text-right">{{ totals.subTotal|number_format(2) }}</th>
+        <th class="text-right">{{ totals.discount|number_format(2) }}</th>
+        <th class="text-right">{{ totals.total|number_format(2) }}</th>
+        <th class="text-right">{{ totals.receive|number_format(2) }}</th>
+        <th class="text-right">{{ totals.commission|number_format(2) }}</th>
+        <th class="text-right">{{ totals.return|number_format(2) }}</th>
+        <th class="text-right">{{ totals.dueReceive|number_format(2) }}</th>
+        <th class="text-right">{{ ((totals.receive + totals.dueReceive) - (totals.commission + totals.return))|number_format(2) }}</th>
+    </tr>
+    </tfoot>
+</table>

@@ -1312,6 +1312,7 @@ class ReportController extends AbstractController
         $referredDoctors = $this->em->getRepository(\App\Hospital\Entity\Particular::class)->getFindWithParticular($user->getGlobalOption()->getHospitalConfig(), [5, 6]);
         return $this->render('Report/Hospital/Monthly/commission.html.twig', [
             'referredDoctors' => $referredDoctors,
+            'option' => $user->getGlobalOption(),
             'searchForm' => $data
         ]);
 

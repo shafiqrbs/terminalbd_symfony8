@@ -148,6 +148,7 @@
                             <div class="purchaseToggle" id="purchaseItemBox">
                             {{ form_start(purchaseItem) }}
                             {{ form_row(purchaseItem._token) }}
+                            <div class="tb-entry-grid tb-entry-grid--6">
                             <div class="row-fluid" >
                                 <div class="span4" style="padding-left:15px">
                                     <div class="control-group select-error-tooltip">
@@ -165,7 +166,7 @@
                                             <div class="input-append">
                                             {{ form_widget(purchaseItem.quantity) }}
                                             {{ form_errors(purchaseItem.quantity) }}
-                                            <button class="btn green" id="unit green">Unit</button>
+                                            <button class="btn green" id="unit" type="button">Unit</button>
                                             </div>
                                         </div>
                                     </div>
@@ -190,7 +191,7 @@
                                             <div class="input-group">
                                                 <div class="input-append">
                                                 {{ form_widget(purchaseItem.itemPercent) }}
-                                                    <button class="btn green" id="tradePrice">TP Price</button>
+                                                    <button class="btn green" id="tradePrice" type="button">TP Price</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -268,6 +269,7 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
                             </div>
                             {{ form_end(purchaseItem) }}
                             </div>

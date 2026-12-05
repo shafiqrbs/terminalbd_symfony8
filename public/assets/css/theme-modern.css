@@ -4617,3 +4617,243 @@ html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn[
     border-color: var(--tb-primary-h) !important;
     background: var(--tb-primary-h) !important;
 }
+
+/* ==========================================================================
+   Medicine Purchase: item-entry form (new.html.twig, manual.html.twig)
+   .tb-entry-grid flattens the two row-fluid rows into one grid; --8 = one
+   row of eight columns, --6 = two rows of six. Unit / TP Price are read-outs
+   joined to their field; Add is the accent submit.
+   ========================================================================== */
+html[data-style] body .page-content .tb-entry-grid{
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px 10px;
+    padding: 10px 12px;
+}
+html[data-style] body .page-content .tb-entry-grid--8{
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+@media (max-width: 1200px){
+    html[data-style] body .page-content .tb-entry-grid,
+    html[data-style] body .page-content .tb-entry-grid--8{
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+}
+html[data-style] body .page-content .tb-entry-grid > .row-fluid{
+    display: contents;
+}
+html[data-style] body .page-content .tb-entry-grid > .row-fluid::before,
+html[data-style] body .page-content .tb-entry-grid > .row-fluid::after{
+    content: none;
+    display: none;
+}
+html[data-style] body .page-content .tb-entry-grid > .row-fluid > [class*="span"]{
+    float: none;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+/* empty spacer columns take no cell */
+html[data-style] body .page-content .tb-entry-grid > .row-fluid > [class*="span"]:not(:has(.control-group)){
+    display: none;
+}
+/* the item search is twice as wide; the opening-quantity box gets a row */
+html[data-style] body .page-content .tb-entry-grid > .row-fluid > [class*="span"]:has(#purchaseItem_stockName, [id$="_stockName"]){
+    grid-column: span 2;
+}
+html[data-style] body .page-content .tb-entry-grid > .row-fluid > [class*="span"]:has(#opening-box){
+    grid-column: 1 / -1;
+}
+html[data-style] body .page-content .tb-entry-grid > .row-fluid > [class*="span"]:has(#addPurchaseItem):not(:has(input:not([type="hidden"]))){
+    grid-column: span 2;
+}
+html[data-style] body .page-content .tb-entry-grid .control-group{
+    margin: 0 !important;
+    padding: 0 !important;
+}
+html[data-style] body .page-content .tb-entry-grid label.control-label{
+    float: none;
+    width: auto;
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+    color: var(--tb-text-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html[data-style] body .page-content .tb-entry-grid #opening-box{
+    padding: 0 !important;
+}
+html[data-style] body .page-content .tb-entry-grid .controls{
+    margin: 0 !important;
+}
+html[data-style] body .page-content .tb-entry-grid .controls input:not([type="hidden"]),
+html[data-style] body .page-content .tb-entry-grid .controls select,
+html[data-style] body .page-content .tb-entry-grid .select2-container{
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 0 !important;
+}
+/* field + its button: one joined control */
+html[data-style] body .page-content .tb-entry-grid .input-append,
+html[data-style] body .page-content .tb-entry-grid .input-group{
+    display: flex !important;
+    align-items: stretch;
+    width: 100% !important;
+    margin: 0 !important;
+    font-size: 13px;
+    white-space: nowrap;
+}
+html[data-style] body .page-content .tb-entry-grid .input-append > input:not([type="hidden"]){
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+}
+html[data-style] body .page-content .tb-entry-grid .input-append > input:not([type="hidden"]):not(:last-child){
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+html[data-style] body .page-content .tb-entry-grid .input-append > .btn{
+    flex: 0 0 auto;
+    height: 30px;
+    margin: 0 0 0 -1px !important;
+    padding: 0 10px !important;
+    border-radius: 0 2px 2px 0 !important;
+    font-size: 12px;
+    line-height: 28px;
+}
+html[data-style] body .page-content .tb-entry-grid .input-append > .btn:not(:last-of-type){
+    border-radius: 0 !important;
+}
+/* Unit / TP Price show a value: neutral read-out, not a coloured button */
+html[data-style] body .page-content .tb-entry-grid :is(#unit, #tradePrice){
+    min-width: 46px;
+    border: 1px solid var(--tb-border-2) !important;
+    background: var(--tb-subtle) !important;
+    color: var(--tb-text-2) !important;
+    font-weight: 600;
+    cursor: default;
+    box-shadow: none !important;
+}
+/* Add: accent submit, full cell when it stands alone */
+html[data-style] body .page-content .tb-entry-grid #addPurchaseItem{
+    --bb: var(--tb-primary);
+    --bh: var(--tb-primary-h);
+    --bt: #fff;
+    --bd: var(--tb-primary);
+    border-color: var(--tb-primary) !important;
+    background: var(--tb-primary) !important;
+    color: #fff !important;
+}
+html[data-style] body .page-content .tb-entry-grid #addPurchaseItem:hover{
+    border-color: var(--tb-primary-h) !important;
+    background: var(--tb-primary-h) !important;
+}
+html[data-style] body .page-content .tb-entry-grid .input-append.span12:has(> #addPurchaseItem:only-of-type) > #addPurchaseItem{
+    flex: 1 1 auto;
+    width: 100% !important;
+    height: 30px;
+    border-radius: 2px !important;
+    margin: 0 !important;
+    line-height: 28px;
+}
+html[data-style] body .page-content .tb-entry-grid .help-inline,
+html[data-style] body .page-content .tb-entry-grid .help-block{
+    margin: 2px 0 0;
+    font-size: 11px;
+}
+
+/* ---- Medicine Purchase: vendor + brand row above the item entry ---------- */
+html[data-style] body .page-content .purchaseToggle > #brand-box{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 8px !important;
+    padding: 10px 12px !important;
+    border-radius: 6px;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box::before,
+html[data-style] body .page-content .purchaseToggle > #brand-box::after{
+    content: none;
+    display: none;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box > [class*="span"]{
+    float: none;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+/* New Vendor joins the vendor field (same edge, inner corners square) */
+html[data-style] body .page-content .purchaseToggle > #brand-box > [class*="span"]:has(.btn){
+    margin-left: -16px !important;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box > [class*="span"]:has(.btn) > label{
+    display: none;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box .btn-group{
+    display: flex;
+    margin: 0 !important;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box .btn-group > .btn{
+    height: 30px;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-left: 0 !important;
+    border-radius: 0 2px 2px 0 !important;
+    background: var(--tb-primary-s) !important;
+    color: var(--tb-primary) !important;
+    font-size: 12px;
+    line-height: 28px;
+    white-space: nowrap;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box .btn-group > .btn:hover{
+    background: var(--tb-primary) !important;
+    color: #fff !important;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box > [class*="span"]:first-child .select2-container .select2-choice,
+html[data-style] body .page-content .purchaseToggle > #brand-box > [class*="span"]:first-child select{
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box .control-group{
+    margin: 0 !important;
+    padding: 0 !important;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box label.control-label{
+    float: none;
+    width: auto;
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+    color: var(--tb-text-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: left;
+    white-space: nowrap;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box label.control-label sub{
+    vertical-align: baseline;
+    color: var(--tb-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box .controls{
+    margin: 0 !important;
+}
+html[data-style] body .page-content .purchaseToggle > #brand-box .select2-container,
+html[data-style] body .page-content .purchaseToggle > #brand-box select{
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 0 !important;
+}

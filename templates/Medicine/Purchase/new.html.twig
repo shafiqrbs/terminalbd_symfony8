@@ -217,6 +217,7 @@
                                 </div>
                                 {{ form_start(purchaseItem) }}
                                 {{ form_row(purchaseItem._token) }}
+                                <div class="tb-entry-grid tb-entry-grid--8">
                                 <div class="row-fluid" >
                                 <div class="span6" style="padding-left:15px">
                                     <div class="control-group select-error-tooltip">
@@ -243,7 +244,7 @@
                                         <div class="controls">
                                             <div class="input-append">
                                                 {{ form_widget(purchaseItem.bonusQuantity) }}
-                                                <button class="btn green" id="unit green">Unit</button>
+                                                <button class="btn green" id="unit" type="button">Unit</button>
                                             </div>
                                         </div>
                                     </div>
@@ -316,7 +317,8 @@
                                     </div>
                                 </div>
                             </div>
-                            {{ form_end(purchaseItem) }}
+                                </div>
+                                {{ form_end(purchaseItem) }}
                             </div>
                             <div class="clearfix">&nbsp;</div>
                             {{ form_start(form) }}

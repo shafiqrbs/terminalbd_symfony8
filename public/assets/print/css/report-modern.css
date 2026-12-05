@@ -364,13 +364,13 @@ html body.body #pdf-area table.table th.text-right{
     font-variant-numeric: tabular-nums;
 }
 /* zebra + hover on data rows only */
-html body.body #pdf-area table.table > tbody > tr:nth-of-type(odd) > td{
+html body.body #pdf-area table.table > tbody > tr:has(> td):nth-of-type(odd) > *{
     background: #fff;
 }
-html body.body #pdf-area table.table > tbody > tr:nth-of-type(even) > td{
+html body.body #pdf-area table.table > tbody > tr:has(> td):nth-of-type(even) > *{
     background: var(--tb-subtle);
 }
-html body.body #pdf-area table.table > tbody > tr:hover > td{
+html body.body #pdf-area table.table > tbody > tr:has(> td):not([class*="footer-"]):hover > *{
     background: var(--tb-primary-s);
 }
 /* first and last rows follow the card's rounded corners */
@@ -384,7 +384,7 @@ html body.body #pdf-area table.table > :last-child > tr:last-child > :last-child
 html body.body #pdf-area table.table > tr:last-child > :last-child{ border-bottom-right-radius: 5px !important; }
 
 /* Coloured header rows: the theme palette instead of the old bright fills */
-html body.body #pdf-area table tr:is(.head-blue, .head-green, .head-grey, .head-gray, .head-yellow, .head-purple, .head-red, .head-feroza) > th{
+html body.body #pdf-area table tr:is(.head-blue, .head-green, .head-grey, .head-gray, .head-yellow, .head-purple, .head-red, .head-feroza):not(:has(> td)) > th{
     height: auto;
     padding: 8px 10px !important;
     border: 0 !important;
@@ -394,13 +394,13 @@ html body.body #pdf-area table tr:is(.head-blue, .head-green, .head-grey, .head-
     letter-spacing: .2px;
     white-space: nowrap;
 }
-html body.body #pdf-area table tr.head-blue > th{ background: #2563eb !important; }
-html body.body #pdf-area table tr.head-green > th{ background: #16a34a !important; }
-html body.body #pdf-area table tr:is(.head-grey, .head-gray) > th{ background: #64748b !important; }
-html body.body #pdf-area table tr.head-yellow > th{ background: #f59e0b !important; }
-html body.body #pdf-area table tr.head-purple > th{ background: #7c3aed !important; }
-html body.body #pdf-area table tr.head-red > th{ background: #dc2626 !important; }
-html body.body #pdf-area table tr.head-feroza > th{ background: #0d9488 !important; }
+html body.body #pdf-area table tr.head-blue:not(:has(> td)) > th{ background: #2563eb !important; }
+html body.body #pdf-area table tr.head-green:not(:has(> td)) > th{ background: #16a34a !important; }
+html body.body #pdf-area table tr:is(.head-grey, .head-gray):not(:has(> td)) > th{ background: #64748b !important; }
+html body.body #pdf-area table tr.head-yellow:not(:has(> td)) > th{ background: #f59e0b !important; }
+html body.body #pdf-area table tr.head-purple:not(:has(> td)) > th{ background: #7c3aed !important; }
+html body.body #pdf-area table tr.head-red:not(:has(> td)) > th{ background: #dc2626 !important; }
+html body.body #pdf-area table tr.head-feroza:not(:has(> td)) > th{ background: #0d9488 !important; }
 
 /* Plain section rows inside a table body (e.g. "Receive From Customer") */
 html body.body #pdf-area table.table > tbody > tr > th[colspan]{
@@ -460,5 +460,154 @@ html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print.print{
 }
 html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print.print:hover{
     background: var(--tb-primary-s) !important;
+}
+}
+
+/* ---- Hospital and other reports: legacy markup patterns ---------------- */
+@media screen {
+/* data rows tagged head-* (a label th followed by td): plain rows, bold label */
+html body.body #pdf-area table tr[class*="head-"]:has(> td) > th{
+    color: var(--tb-text) !important;
+    font-weight: 700;
+}
+/* header rows without a colour class (no thead, or a plain thead row) */
+html body.body #pdf-area table.table > tbody:first-of-type > tr:first-child:not([class]):not(:has(> td)) > th,
+html body.body #pdf-area table.table > thead > tr:not([class*="head-"]):not([class*="footer-"]) > th{
+    padding: 8px 10px !important;
+    background: #2563eb !important;
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+/* filter bars built from .grid-container / .grid-item boxes: one flat row */
+html body.body .print-bar :is(.grid-container, .grid-container-4){
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    align-items: end;
+    gap: 8px 10px;
+    padding: 0 !important;
+}
+html body.body .print-bar .grid-item{
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-size: 13px !important;
+}
+html body.body .print-bar .grid-item > br{ display: none; }
+html body.body .print-bar .grid-item label + label,
+html body.body .print-bar .grid-item select + label,
+html body.body .print-bar .grid-item .select2-container + label{ margin-top: 6px !important; }
+/* the box that only holds buttons: no label, buttons side by side */
+/* a box holding two columns (Invoice Mode + Mode, Process + buttons): side by side */
+html body.body .print-bar .grid-item:has(> [class*="col-md-"]){
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+}
+html body.body .print-bar .grid-item > [class*="col-md-"]{
+    flex: 1 1 0;
+    float: none;
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+html body.body .print-bar .grid-item > [class*="col-md-"]:has(> button):not(:has(label)){
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+}
+html body.body .print-bar .grid-item:has(button):not(:has(label)) > div{
+    display: flex;
+    gap: 4px;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+html body.body .print-bar .grid-item button{
+    width: auto !important;
+    min-width: 36px;
+}
+html body.body .print-bar .btn.purple{
+    border-color: #7c3aed !important;
+    background: #7c3aed !important;
+}
+html body.body .print-bar .btn.purple:hover{
+    border-color: #6d28d9 !important;
+    background: #6d28d9 !important;
+}
+html body.body .print-bar .select2-container{
+    width: 100% !important;
+}
+/* report section titles inside the report (e.g. "Referred Sales Overview") */
+html body.body #pdf-area .print-header:has(> .col-md-12:only-child){
+    padding: 8px 16px !important;
+    text-align: center;
+}
+html body.body #pdf-area .print-header:has(> .col-md-12:only-child) p strong{
+    color: var(--tb-text);
+    font-size: 13px !important;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+}
+
+/* select2 (v3) boxes in filter bars: same 30px field as the native selects */
+@media screen {
+html body.body .print-bar .select2-container{
+    display: block;
+}
+html body.body .print-bar .select2-container .select2-choice{
+    box-sizing: border-box;
+    height: 30px !important;
+    padding: 0 26px 0 9px !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 4px !important;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a96a3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center !important;
+    box-shadow: none !important;
+    color: var(--tb-text);
+    font-size: 13px;
+    line-height: 28px !important;
+}
+html body.body .print-bar .select2-container .select2-choice > .select2-chosen{
+    margin: 0 !important;
+    color: var(--tb-text) !important;
+    font-size: 13px !important;
+    line-height: 28px;
+}
+html body.body .print-bar .select2-container .select2-choice .select2-arrow,
+html body.body .print-bar .select2-container .select2-choice abbr{
+    display: none !important;
+}
+html body.body .print-bar .select2-container-active .select2-choice{
+    border-color: var(--tb-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15) !important;
+}
+}
+
+@media screen {
+/* a filter bar inside a flex .row must still fill the row */
+html body.body .row > .print-bar{
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    width: 100%;
+}
+/* select2 copies the select's m-wrap class onto its wrapper: no second box */
+html body.body .print-bar .select2-container.m-wrap,
+html body.body .print-bar .select2-container.search-input{
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+}
+
+@media screen {
+/* a box with two columns gets two grid cells */
+html body.body .print-bar .grid-item:has(> [class*="col-md-"] + [class*="col-md-"]){
+    grid-column: span 2;
 }
 }

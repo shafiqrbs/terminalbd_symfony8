@@ -169,6 +169,13 @@
             .forEach(function (input) {
                 if (!input.value && !input.hasAttribute('data-no-default')) { input.value = today; }
             });
+        // date + time filters (Hospital reports): the whole of today
+        document.querySelectorAll('input[type="datetime-local"][name="startDate"], input[type="datetime-local"][name="endDate"]')
+            .forEach(function (input) {
+                if (!input.value && !input.hasAttribute('data-no-default')) {
+                    input.value = today + (input.name === 'startDate' ? 'T00:00' : 'T23:59');
+                }
+            });
     }
 
     document.addEventListener('click', function (event) {

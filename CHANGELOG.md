@@ -38,11 +38,24 @@ Each entry is written in English first, then in Bangla.
   - Tables are white cards with striped rows and right-aligned numbers. Header colours come from the theme palette, and total rows are dark slate.
   - Screen only: printed reports look the same as before.
 
+- Hospital MIS reports (`templates/Report/Hospital/`, `public/assets/print/css/report-modern.css`):
+  - Users Base Sales Overview (Hospital dashboard and User Sales) is one table: a row per user, a column per amount and a Grand Total row. It is shared as `_user-sales-overview.html.twig`.
+  - Data rows tagged with a header colour (Referred Sales) are plain striped rows with a bold label; header rows without a colour use the accent blue.
+  - Filter bars made of boxes are one even grid of 30px fields inside the amber bar; select2 boxes match the other fields, and the Excel button is purple.
+  - Date-and-time filters default to today, 00:00 to 23:59.
+- Medicine Purchase (new and manual, `templates/Medicine/Purchase/`, `theme-modern.css`):
+  - The vendor and company fields sit on one line inside the panel, with New Vendor joined to the vendor field.
+  - The item-entry fields are one aligned grid with labels on top. Unit and TP Price are grey read-outs joined to their field, and Add is the accent blue.
+
 #### Fixed
 
 - Medicine Report → Product brand stock sales price (`productPurchaseStockSalesPriceReport()`):
   - It joined every sales line of each medicine, which multiplied every total by the number of sales and filled the database server's disk with a temporary table. It now sums the purchase lines only, and also returns the quantity columns the page shows.
   - The page is paged over the grouped rows, not over purchases.
+
+- Hospital MIS → Users Base Sales Overview: the Grand Total added only the last user's Due Receive; it now adds every user's.
+- Hospital MIS → Monthly Commission Details crashed (500) because the page was not given the company; it loads now.
+- Medicine Purchase: the unit of the chosen medicine never showed because the Unit label had the id `unit green`; it is `unit` now. Unit and TP Price no longer submit the add-item form when clicked.
 
 ### বাংলা
 
@@ -77,11 +90,24 @@ Each entry is written in English first, then in Bangla.
   - টেবিলগুলো সাদা কার্ড, সারিগুলো একটার পর একটা হালকা রঙে, আর সংখ্যা ডানে সারিবদ্ধ। হেডারের রং থিমের প্যালেট থেকে নেওয়া, আর মোটের সারি গাঢ় স্লেট রঙে।
   - শুধু স্ক্রিনে: প্রিন্ট করা রিপোর্ট আগের মতোই থাকে।
 
+- হাসপাতাল MIS রিপোর্ট (`templates/Report/Hospital/`, `public/assets/print/css/report-modern.css`):
+  - Users Base Sales Overview (হাসপাতাল ড্যাশবোর্ড ও User Sales) এখন একটি টেবিল: প্রতি ইউজারে একটি সারি, প্রতি অঙ্কে একটি কলাম এবং একটি Grand Total সারি। এটি `_user-sales-overview.html.twig` হিসেবে দুই পেজে শেয়ার করা।
+  - হেডারের রঙ দেওয়া ডেটা সারি (Referred Sales) এখন সাধারণ স্ট্রাইপ সারি, লেবেল বোল্ড; রঙ ছাড়া হেডার সারি অ্যাকসেন্ট নীল।
+  - বক্স দিয়ে তৈরি ফিল্টার বার এখন অ্যাম্বার বারের ভেতরে ৩০px ফিল্ডের একটি সমান গ্রিড; select2 বক্স অন্য ফিল্ডের মতো, আর Excel বাটন বেগুনি।
+  - তারিখ-ও-সময় ফিল্টারে ডিফল্ট আজকের দিন, ০০:০০ থেকে ২৩:৫৯।
+- মেডিসিন পারচেজ (new ও manual, `templates/Medicine/Purchase/`, `theme-modern.css`):
+  - ভেন্ডর ও কোম্পানি ফিল্ড প্যানেলের ভেতরে এক লাইনে, New Vendor বাটন ভেন্ডর ফিল্ডের সাথে যুক্ত।
+  - আইটেম এন্ট্রির ফিল্ডগুলো উপরে লেবেলসহ একটি সাজানো গ্রিড। Unit ও TP Price ফিল্ডের সাথে যুক্ত ধূসর মান-প্রদর্শক, আর Add বাটন অ্যাকসেন্ট নীল।
+
 #### সংশোধন
 
 - মেডিসিন রিপোর্ট → Product brand stock sales price (`productPurchaseStockSalesPriceReport()`):
   - আগে এটি প্রতিটি ওষুধের সব বিক্রয় লাইন যুক্ত করত, ফলে প্রতিটি মোট অঙ্ক বিক্রয়ের সংখ্যা দিয়ে গুণ হয়ে যেত, আর অস্থায়ী টেবিলে ডাটাবেস সার্ভারের ডিস্ক ভরে যেত। এখন এটি শুধু ক্রয় লাইনের যোগফল নেয়, এবং পেজে দেখানো পরিমাণের কলামগুলোও ফেরত দেয়।
   - পেজিং এখন ক্রয় অনুযায়ী না হয়ে গ্রুপ করা সারি অনুযায়ী হয়।
+
+- হাসপাতাল MIS → Users Base Sales Overview: Grand Total-এ শুধু শেষ ইউজারের Due Receive যোগ হতো; এখন সব ইউজারের যোগ হয়।
+- হাসপাতাল MIS → Monthly Commission Details পেজে কোম্পানি পাঠানো হতো না বলে এটি ক্র্যাশ করত (500); এখন খোলে।
+- মেডিসিন পারচেজ: Unit লেবেলের id `unit green` থাকায় বাছাই করা ওষুধের ইউনিট কখনো দেখাত না; এখন id `unit`। Unit ও TP Price-এ ক্লিক করলে আর আইটেম যোগের ফর্ম সাবমিট হয় না।
 
 ## 2026-12-05
 
