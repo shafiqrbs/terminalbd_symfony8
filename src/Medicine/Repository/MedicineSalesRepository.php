@@ -1126,6 +1126,11 @@ class MedicineSalesRepository extends EntityRepository
             $qbPurchasePrice = $this->getEntityManager()->getConnection()->prepare($sqlPurchasePrice);
             $qbPurchasePrice = $qbPurchasePrice->executeQuery();
 
+            // AccountCash rows the delete below removes by cascade: reversed in the cash ledger after the insert
+            $cashFlowSql = "SELECT ac.id FROM AccountCash ac JOIN account_sales s ON s.id = ac.accountSales_id
+                WHERE s.globalOption_id = :option AND s.androidProcessId = :process";
+            $cashFlowOld = $this->getEntityManager()->getConnection()->fetchFirstColumn($cashFlowSql, ['option' => (int) $optionId, 'process' => (int) $androidProcess_id]);
+
             $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountSales e WHERE e.globalOption = '{$optionId}' AND e.androidProcessId = '{$androidProcess_id}' AND e.processHead = 'medicine' AND e.processType = 'sales' ");
             if(!empty($accountCash)){
                 $accountCash->execute();
@@ -1150,6 +1155,12 @@ class MedicineSalesRepository extends EntityRepository
   WHERE globalOption_id ={$optionId} AND androidProcessId={$androidProcess_id}";
             $qbCash = $this->getEntityManager()->getConnection()->prepare($elem1);
             $qbCash = $qbCash->executeQuery();
+
+            // cash ledger: reverse the replaced rows, add the new ones (raw SQL skips the Doctrine listener)
+            $cashFlowNew = $this->getEntityManager()->getConnection()->fetchFirstColumn($cashFlowSql, ['option' => (int) $optionId, 'process' => (int) $androidProcess_id]);
+            $this->getEntityManager()->getConnection()->transactional(
+                fn () => $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->syncSources([...$cashFlowOld, ...$cashFlowNew])
+            );
 
             $total = $em->createQueryBuilder()
                 ->from(\App\Medicine\Entity\MedicineSales::class,'si')

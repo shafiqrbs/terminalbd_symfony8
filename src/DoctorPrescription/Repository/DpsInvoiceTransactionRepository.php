@@ -284,7 +284,7 @@ class DpsInvoiceTransactionRepository extends EntityRepository
                 $accountRefNo = $sales->getAccountRefNo();
                 $transaction = $em->createQuery("DELETE App\\Accounting\\Entity\\Transaction e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Sales'");
                 $transaction->execute();
-                $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Sales'");
+                $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Sales'");
                 $accountCash->execute();
             }
         }
@@ -313,7 +313,7 @@ class DpsInvoiceTransactionRepository extends EntityRepository
                 $accountRefNo = $sales->getAccountRefNo();
                 $transaction = $em->createQuery("DELETE App\\Accounting\\Entity\\Transaction e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Sales'");
                 $transaction->execute();
-                $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Sales'");
+                $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Sales'");
                 $accountCash->execute();
             }
         }

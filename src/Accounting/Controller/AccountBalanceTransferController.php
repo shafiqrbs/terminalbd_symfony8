@@ -76,9 +76,6 @@ class AccountBalanceTransferController extends AbstractController
         ) {
             $em = $this->em;
             $entity->setGlobalOption($this->getUser()->getGlobalOption());
-            if(!empty($this->getUser()->getProfile()->getBranches())){
-                $entity->setBranches($this->getUser()->getProfile()->getBranches());
-            }
             $em->persist($entity);
             $em->flush();
             $this->requestStack->getSession()->getFlashBag()->add(

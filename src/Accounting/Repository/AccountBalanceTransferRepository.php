@@ -273,7 +273,7 @@ class AccountBalanceTransferRepository extends EntityRepository
 
                 $transaction = $em->createQuery("DELETE App\\Accounting\\Entity\\Transaction e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Journal'");
                 $transaction->execute();
-                $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Journal'");
+                $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Journal'");
                 $accountCash->execute();
                 $journalRemove = $em->createQuery('DELETE App\Accounting\Entity\AccountJournal e WHERE e.id = '.$journal->getId());
                 if(!empty($journalRemove)){
@@ -399,7 +399,7 @@ class AccountBalanceTransferRepository extends EntityRepository
 
 			$transaction = $em->createQuery("DELETE App\\Accounting\\Entity\\Transaction e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Journal'");
 			$transaction->execute();
-			$accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Journal'");
+			$accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = ".$globalOption ." AND e.accountRefNo =".$accountRefNo." AND e.processHead = 'Journal'");
 			$accountCash->execute();
 			$journalRemove = $em->createQuery('DELETE App\Accounting\Entity\AccountJournal e WHERE e.id = '.$journal->getId());
 			if(!empty($journalRemove)){

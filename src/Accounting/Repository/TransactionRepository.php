@@ -717,9 +717,6 @@ class TransactionRepository extends EntityRepository
         }
 		$transaction->setAmount($entity->getAmount());
 		$transaction->setDebit($entity->getAmount());
-		if(!empty($entity->getBranches())){
-			$transaction->setBranches($entity->getBranches());
-		}
 		$this->getEntityManager()->persist($transaction);
 		$this->getEntityManager()->flush();
 
@@ -756,9 +753,6 @@ class TransactionRepository extends EntityRepository
         }
 		$transaction->setAmount('-'.$entity->getAmount());
 		$transaction->setCredit($entity->getAmount());
-		if(!empty($entity->getBranches())){
-			$transaction->setBranches($entity->getBranches());
-		}
 		$this->getEntityManager()->persist($transaction);
 		$this->getEntityManager()->flush();
 		return $transaction;

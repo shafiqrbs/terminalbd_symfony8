@@ -40,7 +40,7 @@ class AccountBalanceTransferType extends AbstractType
                 'class' => TransactionMethod::class,
                 'placeholder' => '---Choose a Transaction Method---',
                 'choice_label' => 'name',
-                'attr'=>['class'=>'span12 m-wrap toTransactionMethod'],
+                'attr'=>['class'=>'span12 m-wrap toTransactionMethod tb-method-tabs', 'data-tb-default' => 'bank'],
                 'constraints' =>[
                     new NotBlank(message: 'Please input required')
                 ],
@@ -76,7 +76,7 @@ class AccountBalanceTransferType extends AbstractType
                 'class' => TransactionMethod::class,
                 'placeholder' => '---Choose a Transaction Method---',
                 'choice_label' => 'name',
-                'attr'=>['class'=>'span12 m-wrap fromTransactionMethod'],
+                'attr'=>['class'=>'span12 m-wrap fromTransactionMethod tb-method-tabs'],
                 'constraints' =>[
                     new NotBlank(message: 'Please input required')
                 ],

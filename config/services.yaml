@@ -76,6 +76,14 @@ services:
     App\Medicine\EventListener\MedicineStockHistoryListener:
         tags:
             - { name: doctrine.event_listener, event: onFlush }
+    # Account cash ledger: writes account_cash_flow rows in the same transaction as AccountCash
+    App\Accounting\EventListener\AccountCashFlowListener:
+        tags:
+            - { name: doctrine.event_listener, event: onFlush }
+            - { name: doctrine.event_listener, event: postPersist }
+            - { name: doctrine.event_listener, event: postUpdate }
+            - { name: doctrine.event_listener, event: postRemove }
+            - { name: doctrine.event_listener, event: postFlush }
 
     # The shared session store. PdoSessionHandler takes the same database URL
     # Doctrine uses; `sessions` is an additive table, created by

@@ -337,7 +337,7 @@ class ExpenditureRepository extends EntityRepository
         if($transaction){
             $transaction->execute();
         }
-        $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId() } AND e.expenditure ={$entity->getId()} AND e.processHead = 'Expenditure'");
+        $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId() } AND e.expenditure ={$entity->getId()} AND e.processHead = 'Expenditure'");
         if($accountCash){
             $accountCash->execute();
         }

@@ -535,9 +535,6 @@ class AccountCashRepository extends EntityRepository
 		$cash->setAccountMobileBank($entity->getFromAccountMobileBank());
 		$cash->setProcessHead($processHead);
 		$cash->setAccountRefNo($entity->getAccountRefNo());
-		if(!empty($entity->getBranches())){
-			$cash->setBranches($entity->getBranches());
-		}
 		if(!empty($entity->getFromTransactionMethod()) and $entity->getFromTransactionMethod()->getId() == 2 ){
 			$cash->setAccountHead($this->getEntityManager()->getRepository(\App\Accounting\Entity\AccountHead::class)->find(38));
 		}elseif(!empty($entity->getFromTransactionMethod()) and $entity->getFromTransactionMethod()->getId() == 3 ){
@@ -565,9 +562,6 @@ class AccountCashRepository extends EntityRepository
 		$cash->setAccountMobileBank($entity->getToAccountMobileBank());
 		$cash->setProcessHead($processHead);
 		$cash->setAccountRefNo($entity->getAccountRefNo());
-		if(!empty($entity->getBranches())){
-			$cash->setBranches($entity->getBranches());
-		}
 		if(!empty($entity->getToTransactionMethod()) and $entity->getToTransactionMethod()->getId() == 2 ){
 			$cash->setAccountHead($this->getEntityManager()->getRepository(\App\Accounting\Entity\AccountHead::class)->find(3));
 		}elseif(!empty($entity->getToTransactionMethod()) and $entity->getToTransactionMethod()->getId() == 3 ){
@@ -1092,7 +1086,7 @@ class AccountCashRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT DATE_FORMAT(invoice.updated,'%d-%m-%Y') as date ,COALESCE(SUM(invoice.debit),0) as debit,COALESCE(SUM(invoice.credit),0) as credit
                 FROM AccountCash as invoice
-                WHERE invoice.globalOption_id = :option AND MONTHNAME(invoice.updated) =:month AND YEAR(invoice.updated) =:year AND invoice.processHead =:process 
+                WHERE invoice.globalOption_id = :option AND MONTHNAME(invoice.updated) =:month AND YEAR(invoice.updated) =:year AND invoice.processHead =:process
                 GROUP BY date";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('option', $option);
@@ -1116,7 +1110,7 @@ class AccountCashRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT MONTH(invoice.updated) as month ,COALESCE(SUM(invoice.debit),0) as debit,COALESCE(SUM(invoice.credit),0) as credit
                 FROM AccountCash as invoice
-                WHERE invoice.globalOption_id = :option AND YEAR(invoice.updated) =:year AND invoice.processHead =:process 
+                WHERE invoice.globalOption_id = :option AND YEAR(invoice.updated) =:year AND invoice.processHead =:process
                 GROUP BY month";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('option', $option);
@@ -1195,22 +1189,22 @@ class AccountCashRepository extends EntityRepository
     {
         $em = $this->getEntityManager();
         if($process == "BalanceTransfer"){
-            $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.balanceTransfer ={$entity->getId()}");
+            $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.balanceTransfer ={$entity->getId()}");
             $accountCash->execute();
         }elseif($process == "Sales"){
-            $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountSales ={$entity->getId()}");
+            $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountSales ={$entity->getId()}");
             $accountCash->execute();
         }elseif($process == "Purchase"){
-            $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountPurchase ={$entity->getId()}");
+            $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountPurchase ={$entity->getId()}");
             $accountCash->execute();
         }elseif($process == "Expenditure"){
-            $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.expenditure ={$entity->getId()}");
+            $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.expenditure ={$entity->getId()}");
             $accountCash->execute();
         }elseif($process == "Loan"){
-            $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountLoan ={$entity->getId()}");
+            $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountLoan ={$entity->getId()}");
             $accountCash->execute();
          }elseif($process == "Journal"){
-            $accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountJournal ={$entity->getId()}");
+            $accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountJournal ={$entity->getId()}");
             $accountCash->execute();
         }
 

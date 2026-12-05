@@ -1,0 +1,71 @@
+{#
+    One account's cash flow ledger: figures, note and rows (entry order).
+    Used by cashFlowLedger.html.twig and, in the pop-up, cashFlowLedgerModal.html.twig.
+    Needs: ledger, pagination, summary, filters.
+#}
+{% set typeLabels = {
+    'Sales': 'Sales', 'Purchase': 'Purchase', 'SalesReturn': 'Sales return', 'Expense': 'Expense',
+    'PurchaseReturn': 'Purchase return', 'BalanceTransfer': 'Balance transfer', 'Journal': 'Journal',
+    'Loan': 'Loan', 'Purchase-Commission': 'Purchase commission'
+} %}
+{% set entryLabels = {'adjust': 'Edited', 'reversal': 'Deleted'} %}
+<div class="tb-ledger-stats">
+    <div class="tb-ledger-stat"><span>Opening balance</span><strong>{{ ledger.opening|number_format(2) }}</strong></div>
+    {% set typeName = filters.type is defined and filters.type ? (typeLabels[filters.type] ?? filters.type) : '' %}
+    <div class="tb-ledger-stat is-in"><span>Total {{ typeName ? typeName ~ ' ' : '' }}receive</span><strong>{{ ledger.debit|number_format(2) }}</strong></div>
+    <div class="tb-ledger-stat is-out"><span>Total {{ typeName ? typeName ~ ' ' : '' }}payment</span><strong>{{ ledger.credit|number_format(2) }}</strong></div>
+    <div class="tb-ledger-stat"><span>Closing balance</span><strong>{{ ledger.closing|number_format(2) }}</strong></div>
+</div>
+
+{% if typeName %}
+    <div class="alert tb-ledger-note">
+        Showing <strong>{{ typeName }}</strong> entries only. Opening and closing are the account's running balance, so they jump where other entries (sales, transfers&hellip;) sit between the rows shown.
+    </div>
+{% endif %}
+{% if ledger.outside > 0 %}
+    <div class="alert tb-ledger-note">
+        {{ ledger.outside }} entr{{ ledger.outside == 1 ? 'y' : 'ies' }} below {{ ledger.outside == 1 ? 'is' : 'are' }} dated outside this period but {{ ledger.outside == 1 ? 'was' : 'were' }} entered during it (marked <em>Backdated</em> / <em>Post-dated</em>).
+        The ledger runs in entry order, so {{ ledger.outside == 1 ? 'it is' : 'they are' }} counted here; the account summary above counts by date.
+    </div>
+{% endif %}
+{% if pagination.getTotalItemCount == 0 %}
+    <div class="alert">No movements on this account with these filters.</div>
+{% else %}
+    <table class="table table-striped table-bordered table-hover tb-ledger-table">
+        <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Ref. no</th>
+            <th>Contra account</th>
+            <th class="text-right">Opening</th>
+            <th class="text-right">Receive</th>
+            <th class="text-right">Payment</th>
+            <th class="text-right">Closing</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in pagination %}
+            <tr>
+                <td>{{ row.transactionDate ? row.transactionDate|date('d-m-Y H:i') : '' }}</td>
+                <td>
+                    <span class="tb-ledger-type tb-cashflow-type--{{ row.transactionType|default('other')|lower }}">{{ typeLabels[row.transactionType] ?? row.transactionType }}</span>
+                    {% if row.transactionDate is null or row.transactionDate|date('Y-m-d H:i:s') < summary.start %}<span class="tb-ledger-type tb-ledger-type--reconcile" title="Dated before this period, entered during it">Backdated</span>
+                    {% elseif row.transactionDate|date('Y-m-d H:i:s') > summary.end %}<span class="tb-ledger-type tb-ledger-type--reconcile" title="Dated after this period, entered during it">Post-dated</span>{% endif %}
+                    {% if entryLabels[row.entryType] is defined %}<span class="tb-ledger-type tb-ledger-type--reconcile" title="{{ row.entryType == 'reversal' ? 'The Cash entry was deleted' : 'The Cash entry was changed' }}">{{ entryLabels[row.entryType] }}</span>{% endif %}
+                </td>
+                <td>{{ row.accountRefNo }}</td>
+                <td>{{ row.contraName }}{% if row.contraType %} <span class="tb-ledger-muted">({{ row.contraType }})</span>{% endif %}</td>
+                <td class="text-right">{{ row.openingAmount|number_format(2) }}</td>
+                <td class="text-right is-in">{% if row.debit > 0 %}{{ row.debit|number_format(2) }}{% endif %}</td>
+                <td class="text-right is-out">{% if row.credit > 0 %}{{ row.credit|number_format(2) }}{% endif %}</td>
+                <td class="text-right"><strong>{{ row.closingAmount|number_format(2) }}</strong></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <div class="tb-ledger-footer">
+        <span>{{ pagination.getTotalItemCount|number_format }} movement{{ pagination.getTotalItemCount == 1 ? '' : 's' }}</span>
+        {{ knp_pagination_render(pagination) }}
+    </div>
+{% endif %}

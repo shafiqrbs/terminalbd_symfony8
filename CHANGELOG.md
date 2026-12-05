@@ -28,9 +28,26 @@ Each entry is written in English first, then in Bangla.
 - Login page: an eye button in the password field shows or hides the password.
 - SQL script `docs/plans/medicine-stock-history-opening.sql` adds one `opening` row per medicine to the stock ledger from its current stock (`remainingQuantity`). It's an alternative to the backfill command: those medicines' ledger starts today, without past transactions. Medicines that already have ledger rows or have zero stock are skipped. It includes a read-only preview, a check query and an undo query.
 
+- Cash flow ledger: every cash, bank and mobile movement (AccountCash row) now writes a row to `account_cash_flow` with its opening amount, debit (money in), credit (money out), closing amount and the counterpart account (customer, vendor, expense, bank, head). Requirements are in `docs/plans/account-cash-flow-spec.md`; the plan and decisions are in `docs/plans/account-cash-flow.md`.
+  - One ledger per account: Cash (under the store's default Cash account), each bank, each mobile account, and an "Unassigned" ledger for entries with no account.
+  - New entries write an `entry` row, edits an `adjust` row with the difference, deletes a `reversal` row; rows are never deleted. `account_cash_flow_balance` holds each ledger's current closing and is locked while writing, so two users can't break the chain.
+  - Written by `AccountCashFlowListener` (Doctrine), by every bulk delete of cash rows (26 places now go through `AccountCashFlowRepository::deleteQuery()`), and by the POS/Android sales SQL path.
+- Console command `app:accounting:cash-flow`: backfill (`--store` / `--all`, dry run unless `--execute`), `--reconcile` for rows changed outside Doctrine, and `--check`.
+- SQL script `docs/plans/account-cash-flow.sql` for the live database: creates the tables, then previews, backfills and checks one store, without the console.
+- New page Accounting → Cash → **Cash Flow Ledger** (`/accounting/transaction/cash-flow-ledger`): account and sub-account summary for a period, and each account's ledger in a pop-up with AJAX paging and type filter.
+- Symfony web debug toolbar for development (`symfony/web-profiler-bundle`, `symfony/debug-bundle`, dev only).
+
 #### Changed
 
 - Migration `migrations/Version20261205000000.php`: in `medicine_stock_history`, the links to source lines, warehouse and user change from `ON DELETE CASCADE` to `ON DELETE SET NULL`, so deleting a line keeps its ledger rows. Only this table changes.
+
+- Cash Overview, Cash Summary and MIS Reports read their cash, bank, mobile and account-head figures from the cash flow ledger (fast: about 0.03 s instead of about 6 s). Bank and mobile tables now include "Unassigned" rows, so each adds up to its method total; negative closings are shown. Stores whose ledger isn't built yet keep the old queries.
+- Balance Transfer entry: From and To are cards with Cash / Bank / Mobile tabs, showing only the chosen method's account field; Amount and Remark sit in a third card.
+- Accounting Configuration form rearranged into General and Print sections.
+
+#### Fixed
+
+- Approving a balance transfer no longer fails with "Undefined property `$branches`": the unused branch code was removed from `AccountBalanceTransfer` and its cash and transaction writers.
 
 #### Verified
 
@@ -44,6 +61,7 @@ Each entry is written in English first, then in Bangla.
   - a POS sale, adding and deleting a damage, and approving an adjustment each wrote the correct row;
   - the Stock Ledger page with filters, paging and the store check.
 - Backfill dry run for one store: 16,041 medicines, 2.4 million rows, and only 22 needing a reconcile row. Mapping check: 340 entities valid; `lint:container` OK.
+- Cash flow ledger: stores 154, 303, 86 and 119 backfilled with every ledger equal to AccountCash and nothing to reconcile; 14 write tests (add, edit, move, delete, cascade, reverse) passed inside a rolled-back transaction; a second writer waits for the ledger lock and reads the right opening. Store 154's Cash Overview gives the same totals as before (1,526,220).
 
 ### বাংলা
 
@@ -68,9 +86,26 @@ Each entry is written in English first, then in Bangla.
 - লগইন পেজ: পাসওয়ার্ড ফিল্ডে একটি চোখের বাটন পাসওয়ার্ড দেখায় বা লুকায়।
 - SQL স্ক্রিপ্ট `docs/plans/medicine-stock-history-opening.sql` প্রতিটি ওষুধের বর্তমান স্টক (`remainingQuantity`) থেকে স্টক লেজারে একটি করে `opening` সারি যোগ করে। এটি ব্যাকফিল কমান্ডের বিকল্প: সেই ওষুধগুলোর লেজার আজ থেকে শুরু হয়, পুরনো লেনদেন ছাড়া। যেসব ওষুধের আগে থেকেই লেজার সারি আছে বা স্টক শূন্য, সেগুলো বাদ যায়। এতে শুধু-পড়ার প্রিভিউ, যাচাই কুয়েরি ও আগের অবস্থায় ফেরানোর কুয়েরি আছে।
 
+- ক্যাশ ফ্লো লেজার: এখন প্রতিটি ক্যাশ, ব্যাংক ও মোবাইল লেনদেনে (AccountCash সারি) `account_cash_flow`-এ একটি সারি লেখা হয়, তাতে শুরুর পরিমাণ, ডেবিট (জমা), ক্রেডিট (খরচ), শেষের পরিমাণ এবং বিপরীত হিসাব (কাস্টমার, ভেন্ডর, খরচ, ব্যাংক, হেড) থাকে। প্রয়োজনীয়তা `docs/plans/account-cash-flow-spec.md`-এ; পরিকল্পনা ও সিদ্ধান্ত `docs/plans/account-cash-flow.md`-এ।
+  - প্রতিটি হিসাবের আলাদা লেজার: ক্যাশ (দোকানের ডিফল্ট ক্যাশ হিসাবের অধীনে), প্রতিটি ব্যাংক, প্রতিটি মোবাইল হিসাব, আর যেসব লেনদেনে হিসাব নেই সেগুলোর জন্য "Unassigned" লেজার।
+  - নতুন লেনদেনে `entry` সারি, সম্পাদনায় পার্থক্যসহ `adjust` সারি, মুছলে `reversal` সারি লেখা হয়; কোনো সারি মোছা হয় না। `account_cash_flow_balance`-এ প্রতিটি লেজারের বর্তমান শেষের পরিমাণ থাকে এবং লেখার সময় সেটি লক হয়, তাই দুজন একসাথে লিখলেও হিসাবের ধারা ভাঙে না।
+  - `AccountCashFlowListener` (Doctrine), ক্যাশ সারির প্রতিটি একসাথে মোছা (২৬টি জায়গা এখন `AccountCashFlowRepository::deleteQuery()` দিয়ে যায়) এবং POS/Android বিক্রয়ের SQL পথ লেজার লেখে।
+- কনসোল কমান্ড `app:accounting:cash-flow`: ব্যাকফিল (`--store` / `--all`, `--execute` না দিলে শুধু ড্রাই রান), Doctrine-এর বাইরে বদলানো সারির জন্য `--reconcile`, এবং `--check`।
+- লাইভ ডাটাবেসের জন্য SQL স্ক্রিপ্ট `docs/plans/account-cash-flow.sql`: কনসোল ছাড়াই টেবিল তৈরি করে, তারপর একটি দোকানের প্রিভিউ, ব্যাকফিল ও যাচাই করে।
+- নতুন পেজ Accounting → Cash → **Cash Flow Ledger** (`/accounting/transaction/cash-flow-ledger`): নির্দিষ্ট সময়ের হিসাব ও উপ-হিসাবের সারসংক্ষেপ, আর প্রতিটি হিসাবের লেজার পপ-আপে, AJAX পেজিং ও ধরন ফিল্টারসহ।
+- ডেভেলপমেন্টের জন্য Symfony ওয়েব ডিবাগ টুলবার (`symfony/web-profiler-bundle`, `symfony/debug-bundle`, শুধু dev-এ)।
+
 #### পরিবর্তন
 
 - মাইগ্রেশন `migrations/Version20261205000000.php`: `medicine_stock_history`-এ উৎস লাইন, গুদাম ও ব্যবহারকারীর সংযোগ `ON DELETE CASCADE` থেকে `ON DELETE SET NULL` করা হয়েছে, তাই কোনো লাইন মুছলেও তার লেজার সারি থেকে যায়। শুধু এই টেবিলটি বদলেছে।
+
+- Cash Overview, Cash Summary ও MIS Reports এখন ক্যাশ, ব্যাংক, মোবাইল ও হিসাব-হেডের অঙ্ক ক্যাশ ফ্লো লেজার থেকে নেয় (দ্রুত: প্রায় ৬ সেকেন্ডের বদলে প্রায় ০.০৩ সেকেন্ড)। ব্যাংক ও মোবাইল টেবিলে এখন "Unassigned" সারি আছে, তাই প্রতিটি টেবিলের যোগফল তার পদ্ধতির মোটের সমান; ঋণাত্মক শেষের পরিমাণও দেখা যায়। যেসব দোকানের লেজার এখনো তৈরি হয়নি, সেগুলো পুরনো কোয়েরি ব্যবহার করে।
+- ব্যালেন্স ট্রান্সফার এন্ট্রি: From ও To এখন Cash / Bank / Mobile ট্যাবসহ কার্ড, শুধু বাছাই করা পদ্ধতির হিসাবের ঘর দেখায়; Amount ও Remark তৃতীয় কার্ডে।
+- Accounting Configuration ফর্ম General ও Print অংশে সাজানো হয়েছে।
+
+#### সংশোধন
+
+- ব্যালেন্স ট্রান্সফার অনুমোদন করলে আর "Undefined property `$branches`" ত্রুটি হয় না: `AccountBalanceTransfer` এবং তার ক্যাশ ও ট্রানজ্যাকশন লেখার কোড থেকে অব্যবহৃত ব্রাঞ্চ কোড সরানো হয়েছে।
 
 #### যাচাই
 
@@ -84,6 +119,7 @@ Each entry is written in English first, then in Bangla.
   - একটি POS বিক্রয়, একটি ড্যামেজ যোগ ও মোছা, এবং একটি অ্যাডজাস্টমেন্ট অনুমোদন প্রতিটিই সঠিক সারি লিখেছে;
   - ফিল্টার, পেজিং ও স্টোর যাচাইসহ Stock Ledger পেজ।
 - একটি স্টোরের ব্যাকফিল ড্রাই রান: ১৬,০৪১টি ওষুধ, ২৪ লাখ সারি; মাত্র ২২টি ওষুধে `reconcile` সারি দরকার। ম্যাপিং যাচাই: ৩৪০টি এনটিটি বৈধ; `lint:container` ঠিক আছে।
+- ক্যাশ ফ্লো লেজার: ১৫৪, ৩০৩, ৮৬ ও ১১৯ নম্বর দোকানে ব্যাকফিল করা হয়েছে, প্রতিটি লেজার AccountCash-এর সমান এবং মেলানোর কিছু নেই; রোলব্যাক করা ট্রানজ্যাকশনে ১৪টি লেখার পরীক্ষা (যোগ, সম্পাদনা, স্থানান্তর, মোছা, ক্যাসকেড, রিভার্স) পাস করেছে; দ্বিতীয় জন লেজারের লকের জন্য অপেক্ষা করে এবং সঠিক শুরুর পরিমাণ পড়ে। ১৫৪ নম্বর দোকানের Cash Overview আগের মতোই একই মোট দেখায় (১,৫২৬,২২০)।
 
 ## 2026-12-01
 

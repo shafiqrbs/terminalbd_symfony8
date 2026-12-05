@@ -578,6 +578,7 @@ class Builder
             $menu['Accounting']->addChild('Cash', ['route' => ''])
                 ->setAttribute('dropdown', true);
             $menu['Accounting']['Cash']->addChild('Cash Overview', ['route' => 'account_transaction_cash_overview']);
+            $menu['Accounting']['Cash']->addChild('Cash Flow Ledger', ['route' => 'account_transaction_cash_flow_ledger']);
             if ($securityContext->isGranted('ROLE_DOMAIN_ACCOUNTING_RECONCILIATION')) {
                 $menu['Accounting']['Cash']->addChild('Cash Reconciliation', ['route' => 'account_cashreconciliation']);
             }

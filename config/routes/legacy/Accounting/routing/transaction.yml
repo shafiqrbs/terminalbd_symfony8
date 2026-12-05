@@ -10,6 +10,10 @@ account_transaction_cash_overview:
     path:     /cash-overview
     defaults: { _controller: 'App\Accounting\Controller\TransactionController::transactionCashOverviewAction' }
 
+account_transaction_cash_flow_ledger:
+    path:     /cash-flow-ledger
+    defaults: { _controller: 'App\Accounting\Controller\TransactionController::cashFlowLedgerAction' }
+
 account_transaction_cash_summary:
     path:     /cash-summary
     defaults: { _controller: 'App\Accounting\Controller\TransactionController::transactionSummaryAction' }

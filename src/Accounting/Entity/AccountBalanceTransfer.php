@@ -6,7 +6,6 @@ use App\Accounting\Repository\AccountBalanceTransferRepository;
 use App\Tool\Entity\GlobalOption;
 use App\User\Entity\User;
 use DateTime;
-use App\DomainUser\Entity\Branches;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use App\Tool\Entity\TransactionMethod;
@@ -306,22 +305,6 @@ class AccountBalanceTransfer
     }
 
 
-
-    /**
-     * @return Branches
-     */
-    public function getBranches()
-    {
-        return $this->branches;
-    }
-
-    /**
-     * @param Branches $branches
-     */
-    public function setBranches($branches)
-    {
-        $this->branches = $branches;
-    }
 
 	/**
 	 * @return AccountMobileBank

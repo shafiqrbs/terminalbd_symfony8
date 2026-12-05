@@ -1,0 +1,217 @@
+{% extends 'base.html.twig' %}
+{#
+    Cash Flow Ledger (account_cash_flow), from AccountCash.
+    TransactionController::cashFlowLedgerAction; docs/plans/account-cash-flow.md, step 5.
+#}
+{% set typeLabels = {
+    'Sales': 'Sales', 'Purchase': 'Purchase', 'SalesReturn': 'Sales return', 'Expense': 'Expense',
+    'PurchaseReturn': 'Purchase return', 'BalanceTransfer': 'Balance transfer', 'Journal': 'Journal',
+    'Loan': 'Loan', 'Purchase-Commission': 'Purchase commission'
+} %}
+{% set entryLabels = {'adjust': 'Edited', 'reversal': 'Deleted'} %}
+{% block body %}
+    <div class="container-fluid">
+        <div class="row-fluid">
+            <div class="span12">
+                <h3 class="page-title">Cash Flow Ledger</h3>
+                <ul class="breadcrumb">
+                    <li>
+                        <i class="icon-home"></i>
+                        <a href="{{ path('homepage') }}">Home</a>
+                        <span class="icon-angle-right"></span>
+                    </li>
+                    <li>
+                        <a href="{{ path('account_transaction_cash_overview') }}">Cash</a>
+                        <span class="icon-angle-right"></span>
+                    </li>
+                    <li>Cash Flow Ledger</li>
+                    <li class="pull-right btn blue disabled mini">
+                        <i class="fa fa-calendar"></i>
+                        {{ summary.start|date('d-m-Y') }} &ndash; {{ summary.end|date('d-m-Y') }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="row-fluid">
+            <div class="span12">
+                <form class="search-form tb-ledger-search" action="{{ path('account_transaction_cash_flow_ledger') }}" method="get">
+                    <div class="row-fluid">
+                        <div class="span4">
+                            <select name="ledger" class="span12 m-wrap" title="Account">
+                                <option value="">All accounts (summary)</option>
+                                {% for key, label in labels %}
+                                    <option value="{{ key }}" {% if filters.ledger == key %}selected="selected"{% endif %}>{{ label.methodName }}{% if label.accountName != label.methodName %} &ndash; {{ label.accountName }}{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="span2">
+                            <input type="date" name="startDate" class="span12 m-wrap" value="{{ summary.start|date('Y-m-d') }}" title="From date">
+                        </div>
+                        <div class="span2">
+                            <input type="date" name="endDate" class="span12 m-wrap" value="{{ summary.end|date('Y-m-d') }}" title="To date">
+                        </div>
+                        <div class="span4">
+                            <div class="input-append span12">
+                                <select name="type" class="span10 m-wrap" title="Transaction type">
+                                    <option value="">All transaction types</option>
+                                    {% for type in types %}
+                                        <option value="{{ type }}" {% if filters.type == type %}selected="selected"{% endif %}>{{ typeLabels[type] ?? type }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn blue" type="submit"><i class="icon-search"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                {% if not backfilled %}
+                    <div class="alert alert-info">The cash flow ledger for this store has not been built yet. It is filled from Cash entries (AccountCash) by the cash-flow backfill.</div>
+                {% else %}
+
+                    {# ----- transaction method-wise summary ----- #}
+                    <div class="portlet box blue">
+                        <div class="portlet-title">
+                            <div class="caption"><i class="icon-reorder"></i>Account summary</div>
+                        </div>
+                        <div class="portlet-body">
+                            <table class="table table-striped table-bordered table-hover tb-ledger-table">
+                                <thead>
+                                <tr>
+                                    <th>Account</th>
+                                    <th class="text-right">Opening balance</th>
+                                    <th class="text-right">Receive</th>
+                                    <th class="text-right">Payment</th>
+                                    <th class="text-right">Closing balance</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% set total = {opening: 0, debit: 0, credit: 0, closing: 0} %}
+                                {% for name, m in summary.methods %}
+                                    {% set total = {opening: total.opening + m.opening, debit: total.debit + m.debit, credit: total.credit + m.credit, closing: total.closing + m.closing} %}
+                                    <tr>
+                                        <td><strong>{{ name }}</strong></td>
+                                        <td class="text-right">{{ m.opening|number_format(2) }}</td>
+                                        <td class="text-right is-in">{{ m.debit|number_format(2) }}</td>
+                                        <td class="text-right is-out">{{ m.credit|number_format(2) }}</td>
+                                        <td class="text-right"><strong>{{ m.closing|number_format(2) }}</strong></td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                <tr>
+                                    <th>Total</th>
+                                    <th class="text-right">{{ total.opening|number_format(2) }}</th>
+                                    <th class="text-right">{{ total.debit|number_format(2) }}</th>
+                                    <th class="text-right">{{ total.credit|number_format(2) }}</th>
+                                    <th class="text-right">{{ total.closing|number_format(2) }}</th>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    {# ----- sub-account-wise summary ----- #}
+                    {% if ledger is empty %}
+                        <div class="portlet box blue">
+                            <div class="portlet-title">
+                                <div class="caption"><i class="icon-reorder"></i>Account &amp; sub-account ledgers</div>
+                            </div>
+                            <div class="portlet-body">
+                                <table class="table table-striped table-bordered table-hover tb-ledger-table">
+                                    <thead>
+                                    <tr>
+                                        <th>Account</th>
+                                        <th>Sub-account</th>
+                                        <th class="text-right">Opening balance</th>
+                                        <th class="text-right">Receive</th>
+                                        <th class="text-right">Payment</th>
+                                        <th class="text-right">Closing balance</th>
+                                        <th></th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for row in summary.ledgers %}
+                                        <tr>
+                                            <td>{{ row.methodName }}</td>
+                                            <td>
+                                                {% if row.unassigned %}<span class="tb-ledger-muted" title="Entries with no bank / mobile / default Cash account">Unassigned</span>{% else %}{{ row.accountName }}{% endif %}
+                                            </td>
+                                            <td class="text-right">{{ row.opening|number_format(2) }}</td>
+                                            <td class="text-right is-in">{{ row.debit|number_format(2) }}</td>
+                                            <td class="text-right is-out">{{ row.credit|number_format(2) }}</td>
+                                            <td class="text-right"><strong>{{ row.closing|number_format(2) }}</strong></td>
+                                            {% set ledgerParams = filters|merge({ledger: row.ledgerKey, startDate: summary.start|date('Y-m-d'), endDate: summary.end|date('Y-m-d')}) %}
+                                            <td><a class="btn mini blue cashFlowLedgerModal" href="{{ path('account_transaction_cash_flow_ledger', ledgerParams) }}"
+                                                   data-url="{{ path('account_transaction_cash_flow_ledger', ledgerParams|merge({modal: 1})) }}"
+                                                   data-title="{{ row.methodName }}{% if not row.unassigned and row.accountName != row.methodName %} &ndash; {{ row.accountName }}{% elseif row.unassigned %} &ndash; Unassigned{% endif %}"><i class="icon-list"></i> Ledger</a></td>
+                                        </tr>
+                                    {% else %}
+                                        <tr><td colspan="7" class="tb-ledger-muted">No cash movements up to this date.</td></tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% else %}
+
+                        {# ----- one account's ledger ----- #}
+                        <div class="portlet box blue">
+                            <div class="portlet-title">
+                                <div class="caption"><i class="icon-reorder"></i>{{ ledger.methodName }}{% if ledger.accountName != ledger.methodName %} &ndash; {{ ledger.accountName }}{% endif %}</div>
+                            </div>
+                            <div class="portlet-body">
+                                {% include 'Accounting/Transaction/_cashFlowLedgerBody.html.twig' %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascriptBlock %}
+    {{ parent() }}
+    <script type="text/javascript">
+        $(function () {
+            // load (or page through) one account's ledger inside the open pop-up
+            function loadCashFlowLedger(el, url) {
+                var $content = el.find('.dialogModal_content');
+                $content.html('<div class="tb-ledger-muted" style="padding:12px">Loading&hellip;</div>');
+                $.ajax({url: url, cache: false}).done(function (html) {
+                    $content.html(html);
+                    el.scrollTop(0);
+                    $content.closest('.dialogModal_body').scrollTop(0);
+                }).fail(function () {
+                    $content.html('<div class="alert alert-error">The ledger could not be loaded.</div>');
+                });
+            }
+            // paging inside the pop-up: AJAX into the same pop-up, never a page load
+            $(document).on('click', '.tb-cashflow-modal .pagination a', function (e) {
+                var href = $(this).attr('href');
+                e.preventDefault();
+                if (!href || href === '#') { return; }
+                var $modal = $(this).closest('.dialogModal');
+                loadCashFlowLedger($modal.length ? $modal : $(this).closest('.tb-cashflow-modal').parent().parent(), href);
+            });
+            $(document).on('click', '.cashFlowLedgerModal', function (e) {
+                if (e.ctrlKey || e.metaKey || e.shiftKey) { return; } // new tab: the full page
+                e.preventDefault();
+                var url = $(this).data('url');
+                $('.dialogModal_header').html($(this).data('title'));
+                $('.dialog_content').dialogModal({
+                    topOffset: 0,
+                    top: 0,
+                    type: '',
+                    onOkBut: function () {},
+                    onCancelBut: function () {},
+                    onLoad: function (el) {
+                        loadCashFlowLedger(el, url);
+                    },
+                    onClose: function () {},
+                    onChange: function () {}
+                });
+            });
+        });
+    </script>
+{% endblock %}

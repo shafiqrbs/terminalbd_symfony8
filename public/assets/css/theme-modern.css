@@ -3210,23 +3210,23 @@ html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn
 }
 
 /* ---- Pagination: one joined group, current page in the accent --------- */
-html[data-style] body .page-content .pagination{
+html[data-style] body :is(.page-content, .dialogModal) .pagination{
     margin: 12px 0 4px;
     text-align: center;
 }
-html[data-style] body .page-content .pagination > ul,
-html[data-style] body .page-content ul.pagination{
+html[data-style] body :is(.page-content, .dialogModal) .pagination > ul,
+html[data-style] body :is(.page-content, .dialogModal) ul.pagination{
     display: inline-flex !important;
     margin: 0 auto;
     padding: 0;
     border-radius: 6px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
 }
-html[data-style] body .page-content .pagination li{
+html[data-style] body :is(.page-content, .dialogModal) .pagination li{
     display: flex;
     list-style: none;
 }
-html[data-style] body .page-content .pagination li > :is(a, span){
+html[data-style] body :is(.page-content, .dialogModal) .pagination li > :is(a, span){
     float: none !important;
     display: inline-flex !important;
     align-items: center;
@@ -3247,43 +3247,43 @@ html[data-style] body .page-content .pagination li > :is(a, span){
     line-height: 1 !important;
     text-shadow: none !important;
 }
-html[data-style] body .page-content .pagination li:first-child > :is(a, span){
+html[data-style] body :is(.page-content, .dialogModal) .pagination li:first-child > :is(a, span){
     margin-left: 0 !important;
     border-radius: 6px 0 0 6px !important;
 }
-html[data-style] body .page-content .pagination li:last-child > :is(a, span){
+html[data-style] body :is(.page-content, .dialogModal) .pagination li:last-child > :is(a, span){
     border-radius: 0 6px 6px 0 !important;
 }
-html[data-style] body .page-content .pagination li > a:hover{
+html[data-style] body :is(.page-content, .dialogModal) .pagination li > a:hover{
     position: relative;
     z-index: 1;
     background: var(--tb-primary-s) !important;
     color: var(--tb-primary) !important;
 }
-html[data-style] body .page-content .pagination li:is(.active, .current) > :is(a, span){
+html[data-style] body :is(.page-content, .dialogModal) .pagination li:is(.active, .current) > :is(a, span){
     position: relative;
     z-index: 2;
     background: var(--tb-primary) !important;
     border-color: var(--tb-primary) !important;
     color: #fff !important;
 }
-html[data-style] body .page-content .pagination li.disabled > :is(a, span){
+html[data-style] body :is(.page-content, .dialogModal) .pagination li.disabled > :is(a, span){
     color: var(--tb-muted) !important;
 }
 /* coloured .btn classes inside pagination follow the pager style */
-html[data-style] body .page-content .pagination li > a.btn,
-html[data-style] body .page-content .pagination a.btn{
+html[data-style] body :is(.page-content, .dialogModal) .pagination li > a.btn,
+html[data-style] body :is(.page-content, .dialogModal) .pagination a.btn{
     --bb: #fff; --bh: var(--tb-primary-s); --bt: var(--tb-text-2); --bd: var(--tb-border-2);
 }
 /* KnpPaginator "sliding" markup: <div class="pagination"><span class="current|page|next|last">… */
-html[data-style] body .page-content div.pagination:has(> span){
+html[data-style] body :is(.page-content, .dialogModal) div.pagination:has(> span){
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 0;
 }
-html[data-style] body .page-content div.pagination > span > a,
-html[data-style] body .page-content div.pagination > span.current{
+html[data-style] body :is(.page-content, .dialogModal) div.pagination > span > a,
+html[data-style] body :is(.page-content, .dialogModal) div.pagination > span.current{
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3299,34 +3299,34 @@ html[data-style] body .page-content div.pagination > span.current{
     font-weight: 600;
     text-decoration: none;
 }
-html[data-style] body .page-content div.pagination > span:first-of-type > a,
-html[data-style] body .page-content div.pagination > span.current:first-of-type{
+html[data-style] body :is(.page-content, .dialogModal) div.pagination > span:first-of-type > a,
+html[data-style] body :is(.page-content, .dialogModal) div.pagination > span.current:first-of-type{
     margin-left: 0;
     border-radius: 6px 0 0 6px;
 }
-html[data-style] body .page-content div.pagination > span:last-of-type > a,
-html[data-style] body .page-content div.pagination > span.current:last-of-type{
+html[data-style] body :is(.page-content, .dialogModal) div.pagination > span:last-of-type > a,
+html[data-style] body :is(.page-content, .dialogModal) div.pagination > span.current:last-of-type{
     border-radius: 0 6px 6px 0;
 }
-html[data-style] body .page-content div.pagination > span > a:hover{
+html[data-style] body :is(.page-content, .dialogModal) div.pagination > span > a:hover{
     position: relative;
     z-index: 1;
     background: var(--tb-primary-s);
     color: var(--tb-primary) !important;
 }
-html[data-style] body .page-content div.pagination > span.current{
+html[data-style] body :is(.page-content, .dialogModal) div.pagination > span.current{
     position: relative;
     z-index: 2;
     background: var(--tb-primary);
     border-color: var(--tb-primary);
     color: #fff !important;
 }
-html[data-style] body .page-content .pagination li > a.btn:is(.yellow, .red, .green, .blue, .purple){
+html[data-style] body :is(.page-content, .dialogModal) .pagination li > a.btn:is(.yellow, .red, .green, .blue, .purple){
     background: #fff !important;
     border-color: var(--tb-border-2) !important;
     color: var(--tb-text-2) !important;
 }
-html[data-style] body .page-content .pagination li > a.btn:is(.yellow, .red, .green, .blue, .purple):hover{
+html[data-style] body :is(.page-content, .dialogModal) .pagination li > a.btn:is(.yellow, .red, .green, .blue, .purple):hover{
     background: var(--tb-primary-s) !important;
     color: var(--tb-primary) !important;
 }
@@ -3771,8 +3771,8 @@ html[data-style] body :is(.page-content, .dialogModal) td:has(> .btn.mini ~ .btn
     border-radius: 0 2px 2px 0 !important;
 }
 /* pagination and top-bar pills follow the same corner */
-html[data-style] body .page-content .pagination li:first-child > :is(a, span){ border-radius: 2px 0 0 2px !important; }
-html[data-style] body .page-content .pagination li:last-child > :is(a, span){ border-radius: 0 2px 2px 0 !important; }
+html[data-style] body :is(.page-content, .dialogModal) .pagination li:first-child > :is(a, span){ border-radius: 2px 0 0 2px !important; }
+html[data-style] body :is(.page-content, .dialogModal) .pagination li:last-child > :is(a, span){ border-radius: 0 2px 2px 0 !important; }
 .header .navbar-inner .nav.pull-right > li > a.btn,
 .header .navbar-inner .nav.pull-right > li > a:not(.dropdown-toggle){ border-radius: 2px !important; }
 /* the same when the cell's buttons sit inside a .btn-group */
@@ -4356,39 +4356,39 @@ html[data-style] body :is(.page-content, .dialogModal) .controls:has(> :is(input
    Medicine stock ledger (templates/Medicine/MedicineStock/ledger.html.twig)
    Summary figures, movement types, in/out colours. Theme tokens only.
    ========================================================================== */
-html[data-style] body .page-content .tb-ledger-stats{
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-stats{
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     margin: 0 0 10px;
 }
-html[data-style] body .page-content .tb-ledger-stat{
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-stat{
     box-sizing: border-box;
     padding: 8px 12px;
     background: var(--tb-subtle);
     border: 1px solid var(--tb-border);
     border-radius: 4px;
 }
-html[data-style] body .page-content .tb-ledger-stat span{
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-stat span{
     display: block;
     color: var(--tb-muted);
     font-size: 12px;
 }
-html[data-style] body .page-content .tb-ledger-stat strong{
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-stat strong{
     display: block;
     color: var(--tb-text);
     font-size: 18px;
     font-weight: 700;
     line-height: 1.3;
 }
-html[data-style] body .page-content .tb-ledger-stat.is-in strong,
-html[data-style] body .page-content .tb-ledger-table td.is-in{ color: var(--tb-success) !important; }
-html[data-style] body .page-content .tb-ledger-stat.is-out strong,
-html[data-style] body .page-content .tb-ledger-table td.is-out{ color: var(--tb-danger) !important; }
-html[data-style] body .page-content .tb-ledger-table td,
-html[data-style] body .page-content .tb-ledger-table th{ white-space: nowrap; }
-html[data-style] body .page-content .tb-ledger-table .text-right{ text-align: right !important; }
-html[data-style] body .page-content .tb-ledger-type{
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-stat.is-in strong,
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-table td.is-in{ color: var(--tb-success) !important; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-stat.is-out strong,
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-table td.is-out{ color: var(--tb-danger) !important; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-table td,
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-table th{ white-space: nowrap; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-table .text-right{ text-align: right !important; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type{
     display: inline-block;
     padding: 1px 8px;
     border-radius: 10px;
@@ -4398,16 +4398,16 @@ html[data-style] body .page-content .tb-ledger-type{
     font-weight: 600;
     line-height: 18px;
 }
-html[data-style] body .page-content .tb-ledger-type--purchase,
-html[data-style] body .page-content .tb-ledger-type--sales-return{ background: #10b981; }
-html[data-style] body .page-content .tb-ledger-type--sales{ background: #0ea5e9; }
-html[data-style] body .page-content .tb-ledger-type--purchase-return,
-html[data-style] body .page-content .tb-ledger-type--damage{ background: #f43f5e; }
-html[data-style] body .page-content .tb-ledger-type--adjustment{ background: #8b5cf6; }
-html[data-style] body .page-content .tb-ledger-type--reconcile{ background: #f59e0b; }
-html[data-style] body .page-content .tb-ledger-muted{ color: var(--tb-muted); }
-html[data-style] body .page-content .tb-ledger-current{ font-size: 13px; }
-html[data-style] body .page-content .tb-ledger-footer{
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type--purchase,
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type--sales-return{ background: #10b981; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type--sales{ background: #0ea5e9; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type--purchase-return,
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type--damage{ background: #f43f5e; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type--adjustment{ background: #8b5cf6; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type--reconcile{ background: #f59e0b; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-muted{ color: var(--tb-muted); }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-current{ font-size: 13px; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-footer{
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -4415,5 +4415,137 @@ html[data-style] body .page-content .tb-ledger-footer{
     color: var(--tb-text-2);
 }
 @media (max-width: 767px){
-    html[data-style] body .page-content .tb-ledger-stats{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-stats{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ==========================================================================
+   Cash Flow Ledger (templates/Accounting/Transaction/cashFlowLedger.html.twig)
+   Reuses the .tb-ledger-* stock-ledger styles; type pills in the badge cycle.
+   ========================================================================== */
+html[data-style] :is(body .page-content, .dialogModal) .tb-cashflow-type--sales{ background: #0ea5e9; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-cashflow-type--purchase{ background: #f43f5e; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-cashflow-type--salesreturn{ background: #f59e0b; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-cashflow-type--expense{ background: #8b5cf6; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-cashflow-type--purchasereturn{ background: #10b981; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-type + .tb-ledger-type{ margin-left: 4px; }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-table tfoot th{ background: var(--tb-subtle); }
+html[data-style] :is(body .page-content, .dialogModal) .tb-ledger-note{ margin: 0 0 10px; background: #fef3c7; border: 1px solid #fde68a; color: #92400e; }
+/* Cash Flow Ledger pop-up: the table scrolls inside the dialog */
+html[data-style] .dialogModal .tb-cashflow-modal{ overflow-x: auto; }
+html[data-style] .dialogModal .tb-cashflow-modal .tb-ledger-table{ width: 100%; margin-bottom: 8px; }
+
+/* ==========================================================================
+   .tb-form-grid extras — e.g. Accounting Configuration (Accounting/Config/manage)
+   Section headings, full-width rows, inline checkbox rows, colour field.
+   ========================================================================== */
+html[data-style] body .page-content .tb-form-section{
+    max-width: 1200px;
+    margin: 6px 0 10px !important;
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--tb-border);
+    color: var(--tb-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+html[data-style] body .page-content .tb-form-grid + .tb-form-section{ margin-top: 18px !important; }
+html[data-style] body .page-content .tb-form-grid > .tb-span-2{ grid-column: 1 / -1; }
+html[data-style] body .page-content .tb-form-grid .controls.tb-check-row{
+    flex-wrap: wrap;
+    gap: 6px 22px;
+}
+html[data-style] body .page-content .tb-form-grid .controls.tb-check-row > label{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 !important;
+    color: var(--tb-text);
+    cursor: pointer;
+}
+html[data-style] body .page-content .tb-form-grid .controls.tb-check-row > label :is(.checker, input[type="checkbox"]){
+    margin: 0 !important;
+}
+html[data-style] body .page-content .tb-form-grid .controls textarea{ min-height: 64px; }
+/* colour picker (evol colorpicker): swatch joined to the right of the field */
+html[data-style] body .page-content .tb-form-grid .tb-color-field .evo-cp-wrap{
+    display: flex !important;
+    align-items: stretch;
+    width: 100% !important;
+}
+html[data-style] body .page-content .tb-form-grid .tb-color-field .evo-cp-wrap > input{
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: 2px 0 0 2px !important;
+}
+html[data-style] body .page-content .tb-form-grid .tb-color-field .evo-colorind{
+    flex: 0 0 30px;
+    width: 30px !important;
+    height: 30px !important;
+    margin: 0 !important;
+    position: static !important;
+    box-sizing: border-box;
+    border: 1px solid var(--tb-border-2) !important;
+    border-left: 0 !important;
+    border-radius: 0 2px 2px 0;
+    cursor: pointer;
+}
+
+/* ---- Balance transfer: From / To cards with method tabs ------------------
+   templates/Accounting/AccountBalanceTransfer/new.html.twig */
+html[data-style] body .page-content .tb-transfer{
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+    max-width: none;
+}
+@media (max-width: 1199px){
+    html[data-style] body .page-content .tb-transfer{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-style] body .page-content .tb-transfer > .tb-transfer-side[data-side="amount"]{
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 30px;
+    }
+    html[data-style] body .page-content .tb-transfer > [data-side="amount"] > .tb-transfer-head{ grid-column: 1 / -1; }
+}
+@media (max-width: 767px){
+    html[data-style] body .page-content .tb-transfer{ grid-template-columns: minmax(0, 1fr); }
+}
+html[data-style] body .page-content .tb-transfer > .tb-transfer-side{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px 14px;
+    background: var(--tb-subtle);
+    border: 1px solid var(--tb-border);
+    border-radius: var(--tb-radius);
+}
+html[data-style] body .page-content .tb-transfer > .tb-transfer-side[data-side="from"]{
+    border-top: 3px solid var(--tb-danger);
+}
+html[data-style] body .page-content .tb-transfer > .tb-transfer-side[data-side="to"]{
+    border-top: 3px solid var(--tb-success);
+}
+html[data-style] body .page-content .tb-transfer .tb-transfer-head{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--tb-text);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+html[data-style] body .page-content .tb-transfer [data-side="from"] .tb-transfer-head > i{ color: var(--tb-danger); }
+html[data-style] body .page-content .tb-transfer [data-side="to"] .tb-transfer-head > i{ color: var(--tb-success); }
+html[data-style] body .page-content .tb-transfer > .tb-transfer-side[data-side="amount"]{
+    border-top: 3px solid var(--tb-primary);
+}
+html[data-style] body .page-content .tb-transfer [data-side="amount"] .tb-transfer-head > i{ color: var(--tb-primary); }
+html[data-style] body .page-content .tb-transfer .tb-transfer-side .control-group > .control-label{
+    flex-basis: 120px;
+    width: 120px !important;
+}
+html[data-style] body .page-content .tb-transfer .tb-transfer-side .controls.tb-value-box{
+    background: #fff;
+    color: var(--tb-text-2);
+    font-weight: 500;
 }

@@ -42,185 +42,103 @@
                         <div class="clearfix"><br/></div>
                         {{ form_start(form) }}
                         {{ form_row(form._token) }}
-                        <div class="row-fluid box green">
-                        </div>
-                        <div class="row-fluid">
-                            <div class="span4">
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">{{ form_widget(form.accountClose) }} Account Close </label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">{{ form_widget(form.purchase) }} Purchase</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        <div class="control-group">
-                                            <label class="control-label " for="capitalInvestor">Set Default Capital Investor</label>
-                                            <div class="control">
-                                                {{ form_widget(form.capitalInvestor) }}
-                                                {{ form_errors(form.capitalInvestor) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="span4">
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        <div class="control-group">
-                                            <label class="control-label " for="capitalInvestor">Business Mode</label>
-                                            <div class="control">
-                                                {{ form_widget(form.businessMode) }}
-                                                {{ form_errors(form.businessMode) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        <div class="control-group">
-                                            <label class="control-label " for="capitalInvestor">Sales Receive Sms</label>
-                                            <div class="control">
-                                                {{ form_widget(form.salesReceiveSms) }}
-                                                {{ form_errors(form.salesReceiveSms) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
 
+                        {# Rebuilt as .tb-form-grid (2026-12-05): two labelled sections, one field per cell #}
+                        <h4 class="tb-form-section">General</h4>
+                        <div class="tb-form-grid">
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.businessMode.vars.id }}">Business Mode</label>
+                                <div class="controls">
+                                    {{ form_widget(form.businessMode) }}
+                                    {{ form_errors(form.businessMode) }}
+                                </div>
                             </div>
-                            <div class="span4">
-                                {{ form_widget(form.address) }}
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.capitalInvestor.vars.id }}">Capital Investor</label>
+                                <div class="controls">
+                                    {{ form_widget(form.capitalInvestor) }}
+                                    {{ form_errors(form.capitalInvestor) }}
+                                </div>
                             </div>
-
-                        </div>
-                        <div class="clearfix">&nbsp;</div>
-                        <div class="form-actions portlet box purple">
-                            <div class="portlet-title">
-                                <div class="caption"><i class="icon-reorder"></i>Print</div>
+                            <div class="control-group tb-span-2">
+                                <label class="control-label" for="{{ form.address.vars.id }}">Address</label>
+                                <div class="controls">
+                                    {{ form_widget(form.address, {attr: {rows: 3, placeholder: 'Address shown on printed documents'}}) }}
+                                    {{ form_errors(form.address) }}
+                                </div>
+                            </div>
+                            <div class="control-group tb-span-2">
+                                <span class="control-label">Options</span>
+                                <div class="controls tb-check tb-check-row">
+                                    <label for="{{ form.accountClose.vars.id }}">{{ form_widget(form.accountClose) }} Account Close</label>
+                                    <label for="{{ form.purchase.vars.id }}">{{ form_widget(form.purchase) }} Purchase</label>
+                                    <label for="{{ form.salesReceiveSms.vars.id }}">{{ form_widget(form.salesReceiveSms) }} Sales Receive SMS</label>
+                                </div>
                             </div>
                         </div>
-                        <div class="clearfix">&nbsp;</div>
-                        <div class="row-fluid">
-                            <div class="span4">
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        {{ form_widget(form.customPrint) }} Custom Print
-                                    </div>
-                                </div>
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        {{ form_widget(form.isPrintHeader) }} Print Header
-                                    </div>
-                                </div>
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        {{ form_widget(form.isPrintFooter) }} Print Footer
-                                    </div>
-                                </div>
-                                <div class="row-fluid">
-                                    <div class="span12">
-                                        {{ form_widget(form.isPowered) }} Print Powered
-                                    </div>
+
+                        <h4 class="tb-form-section">Print</h4>
+                        <div class="tb-form-grid">
+                            <div class="control-group tb-span-2">
+                                <span class="control-label">Print Options</span>
+                                <div class="controls tb-check tb-check-row">
+                                    <label for="{{ form.customPrint.vars.id }}">{{ form_widget(form.customPrint) }} Custom Print</label>
+                                    <label for="{{ form.isPrintHeader.vars.id }}">{{ form_widget(form.isPrintHeader) }} Print Header</label>
+                                    <label for="{{ form.isPrintFooter.vars.id }}">{{ form_widget(form.isPrintFooter) }} Print Footer</label>
+                                    <label for="{{ form.isPowered.vars.id }}">{{ form_widget(form.isPowered) }} Print Powered</label>
                                 </div>
                             </div>
-                            <div class="span4">
-                                <div class="row-fluid">
-                                    <div class="span12"><h4>Invoice Format</h4></div>
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.invoiceWidth.vars.id }}">Invoice Width (cm)</label>
+                                <div class="controls">
+                                    {{ form_widget(form.invoiceWidth) }}
+                                    {{ form_errors(form.invoiceWidth) }}
                                 </div>
-                                <div class="row-fluid">
-                                    <div class="span6">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">Invoice Width(cm)</label>
-                                            <div class="control">
-                                                {{ form_widget(form.invoiceWidth) }}
-                                                {{ form_errors(form.invoiceWidth) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="span6">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">Invoice Height(cm)</label>
-                                            <div class="control">
-                                                {{ form_widget(form.invoiceHeight) }}
-                                                {{ form_errors(form.invoiceHeight) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row-fluid">
-                                    <div class="span6">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">Body Font Size</label>
-                                            <div class="control">
-                                                {{ form_widget(form.bodyFontSize) }}
-                                                {{ form_errors(form.bodyFontSize) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
                             </div>
-                            <div class="span4">
-                                <div class="row-fluid">
-                                    <div class="span12"><h4>Invoice Format</h4></div>
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.invoiceHeight.vars.id }}">Invoice Height (cm)</label>
+                                <div class="controls">
+                                    {{ form_widget(form.invoiceHeight) }}
+                                    {{ form_errors(form.invoiceHeight) }}
                                 </div>
-                                <div class="row-fluid">
-                                    <div class="span6">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">Body Border Color</label>
-                                            <div class="control">
-                                                {{ form_widget(form.borderColor) }}
-                                                {{ form_errors(form.borderColor) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="span6">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">Body Border Width</label>
-                                            <div class="control">
-                                                {{ form_widget(form.borderWidth) }}
-                                                {{ form_errors(form.borderWidth) }}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                                <div class="row-fluid">
-                                    <div class="span6">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">Margin Left(cm)</label>
-                                            <div class="control">
-                                                {{ form_widget(form.printLeftMargin) }}
-                                                {{ form_errors(form.printLeftMargin) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="span6">
-                                        <div class="control-group">
-                                            <label class="control-label " for="vatPercentage">Margin Top(cm)</label>
-                                            <div class="control">
-                                                {{ form_widget(form.printTopMargin) }}
-                                                {{ form_errors(form.printTopMargin) }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
                             </div>
-
-
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.printLeftMargin.vars.id }}">Margin Left (cm)</label>
+                                <div class="controls">
+                                    {{ form_widget(form.printLeftMargin) }}
+                                    {{ form_errors(form.printLeftMargin) }}
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.printTopMargin.vars.id }}">Margin Top (cm)</label>
+                                <div class="controls">
+                                    {{ form_widget(form.printTopMargin) }}
+                                    {{ form_errors(form.printTopMargin) }}
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.bodyFontSize.vars.id }}">Body Font Size</label>
+                                <div class="controls">
+                                    {{ form_widget(form.bodyFontSize) }}
+                                    {{ form_errors(form.bodyFontSize) }}
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.borderWidth.vars.id }}">Border Width</label>
+                                <div class="controls">
+                                    {{ form_widget(form.borderWidth) }}
+                                    {{ form_errors(form.borderWidth) }}
+                                </div>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label" for="{{ form.borderColor.vars.id }}">Border Color</label>
+                                <div class="controls tb-color-field">
+                                    {{ form_widget(form.borderColor) }}
+                                    {{ form_errors(form.borderColor) }}
+                                </div>
+                            </div>
                         </div>
-                        <div class="clearfix">&nbsp;</div>
-                        <!--/span-->
+
                         <div class="form-actions portlet box grey">
                             <div class="pull-right">
                                 <button type="submit" class="btn green"><i class="icon-save"></i> Save</button>

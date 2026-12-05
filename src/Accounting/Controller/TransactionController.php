@@ -51,6 +51,68 @@ class TransactionController extends AbstractController
         return $this->balanceSheetAction();
     }
 
+    /**
+     * Cash Flow Ledger (account_cash_flow): opening, receive, payment and
+     * closing per transaction method and per account for a period, and the
+     * row-by-row ledger of one account with its contra account.
+     * See docs/plans/account-cash-flow.md, step 5.
+     */
+    #[IsGranted(new Expression("is_granted('ROLE_DOMAIN_ACCOUNTING_TRANSACTION') or is_granted('ROLE_DOMAIN_ACCOUNTING_CASH') or is_granted('ROLE_DOMAIN')"))]
+    public function cashFlowLedgerAction(\Symfony\Component\HttpFoundation\Request $request)
+    {
+        $store = (int) $this->getUser()->getGlobalOption()->getId();
+        $filters = [
+            'startDate' => (string) $request->query->get('startDate', ''),
+            'endDate' => (string) $request->query->get('endDate', ''),
+            'ledger' => (string) $request->query->get('ledger', ''),
+            'type' => (string) $request->query->get('type', ''),
+        ];
+
+        /** @var \App\Accounting\Repository\AccountCashFlowRepository $flow */
+        $flow = $this->em->getRepository(\App\Accounting\Entity\AccountCashFlow::class);
+        $modal = $request->query->getBoolean('modal');
+        $labels = $flow->ledgerLabels($store);
+        // the pop-up shows one account only: skip the store-wide summary
+        [$start, $end] = $flow->period($filters);
+        $summary = $modal ? ['start' => $start, 'end' => $end] : $flow->summary($store, $filters);
+
+        $ledger = null;
+        $pagination = null;
+        if ('' !== $filters['ledger'] && isset($labels[$filters['ledger']])) {
+            // only a ledger of this store: the key is looked up in its own labels
+            // entry order: figures come from the same rows the table shows
+            $range = $flow->ledgerRange($store, $filters['ledger'], $filters);
+            $ledger = ['key' => $filters['ledger']] + $labels[$filters['ledger']] + $range;
+            $pagination = $this->paginator->paginate(
+                $flow->ledgerQuery($store, $filters['ledger'], $range, $filters)->getQuery(),
+                max(1, $request->query->getInt('page', 1)),
+                50,
+                ['distinct' => false]
+            );
+            $pagination->setTemplate('Tool/Widget/pagination.html.twig');
+        }
+
+        if ($ledger && $modal) {
+            // the Ledger button's pop-up: only this account's ledger
+            return $this->render('Accounting/Transaction/cashFlowLedgerModal.html.twig', [
+                'ledger' => $ledger,
+                'pagination' => $pagination,
+                'summary' => $summary,
+                'filters' => $filters,
+            ]);
+        }
+
+        return $this->render('Accounting/Transaction/cashFlowLedger.html.twig', [
+            'summary' => $summary,
+            'labels' => $labels,
+            'ledger' => $ledger,
+            'pagination' => $pagination,
+            'filters' => $filters,
+            'types' => $flow->transactionTypes($store),
+            'backfilled' => [] !== $labels,
+        ]);
+    }
+
 	/**
 	 * Lists all Transaction entities.
 	 *
@@ -88,7 +150,7 @@ class TransactionController extends AbstractController
         }
 
     }
-   
+
     /**
      * Finds and displays a Transaction entity.
      *
@@ -121,10 +183,21 @@ class TransactionController extends AbstractController
 
         $transactionMethods = [1,4];
         $globalOption = $this->getUser()->getGlobalOption();
-        $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionWiseOverview( $this->getUser(),$data);
-        $transactionBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionBankCashOverview( $this->getUser(),$data);
-        $transactionMobileBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionMobileBankCashOverview( $this->getUser(),$data);
-        $transactionAccountHeadCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionAccountHeadCashOverview( $this->getUser(),$data);
+        // from the Cash Flow Ledger (account_cash_flow); stores whose ledger is
+        // not built yet keep the AccountCash queries
+        $flow = $this->em->getRepository(\App\Accounting\Entity\AccountCashFlow::class);
+        if ($flow->hasLedger((int) $globalOption->getId())) {
+            $overview = $flow->cashOverview((int) $globalOption->getId(), $data);
+            $transactionCashOverview = $overview['methods'];
+            $transactionBankCashOverviews = $overview['bank'];
+            $transactionMobileBankCashOverviews = $overview['mobile'];
+            $transactionAccountHeadCashOverviews = $overview['heads'];
+        } else {
+            $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionWiseOverview( $this->getUser(),$data);
+            $transactionBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionBankCashOverview( $this->getUser(),$data);
+            $transactionMobileBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionMobileBankCashOverview( $this->getUser(),$data);
+            $transactionAccountHeadCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionAccountHeadCashOverview( $this->getUser(),$data);
+        }
         if(empty($data['pdf'])){
             return $this->render('Accounting/Transaction/cashoverview.html.twig', [
                 'transactionCashOverviews'                  => $transactionCashOverview,
@@ -173,10 +246,21 @@ class TransactionController extends AbstractController
 
         $transactionMethods = [1,4];
 
-        $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionWiseOverview( $this->getUser(),$data);
-        $transactionBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionBankCashOverview( $this->getUser(),$data);
-        $transactionMobileBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionMobileBankCashOverview( $this->getUser(),$data);
-        $transactionAccountHeadCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionAccountHeadCashOverview( $this->getUser(),$data);
+        // from the Cash Flow Ledger (account_cash_flow); stores whose ledger is
+        // not built yet keep the AccountCash queries
+        $flow = $this->em->getRepository(\App\Accounting\Entity\AccountCashFlow::class);
+        if ($flow->hasLedger((int) $globalOption->getId())) {
+            $overview = $flow->cashOverview((int) $globalOption->getId(), $data);
+            $transactionCashOverview = $overview['methods'];
+            $transactionBankCashOverviews = $overview['bank'];
+            $transactionMobileBankCashOverviews = $overview['mobile'];
+            $transactionAccountHeadCashOverviews = $overview['heads'];
+        } else {
+            $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionWiseOverview( $this->getUser(),$data);
+            $transactionBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionBankCashOverview( $this->getUser(),$data);
+            $transactionMobileBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionMobileBankCashOverview( $this->getUser(),$data);
+            $transactionAccountHeadCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionAccountHeadCashOverview( $this->getUser(),$data);
+        }
 
         if(empty($data['pdf'])){
 
@@ -226,10 +310,21 @@ class TransactionController extends AbstractController
         $data = $_REQUEST;
         $transactionMethods = [1,4];
         $globalOption = $this->getUser()->getGlobalOption();
-        $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionWiseOverview( $this->getUser(),$data);
-        $transactionBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionBankCashOverview( $this->getUser(),$data);
-        $transactionMobileBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionMobileBankCashOverview( $this->getUser(),$data);
-        $transactionAccountHeadCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionAccountHeadCashOverview( $this->getUser(),$data);
+        // from the Cash Flow Ledger (account_cash_flow); stores whose ledger is
+        // not built yet keep the AccountCash queries
+        $flow = $this->em->getRepository(\App\Accounting\Entity\AccountCashFlow::class);
+        if ($flow->hasLedger((int) $globalOption->getId())) {
+            $overview = $flow->cashOverview((int) $globalOption->getId(), $data);
+            $transactionCashOverview = $overview['methods'];
+            $transactionBankCashOverviews = $overview['bank'];
+            $transactionMobileBankCashOverviews = $overview['mobile'];
+            $transactionAccountHeadCashOverviews = $overview['heads'];
+        } else {
+            $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionWiseOverview( $this->getUser(),$data);
+            $transactionBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionBankCashOverview( $this->getUser(),$data);
+            $transactionMobileBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionMobileBankCashOverview( $this->getUser(),$data);
+            $transactionAccountHeadCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionAccountHeadCashOverview( $this->getUser(),$data);
+        }
         $html = $this->renderView('Accounting/Transaction/cashoverviewPdf.html.twig', [
             'globalOption'                          => $this->getUser()->getGlobalOption(),
             'transactionCashOverviews'              => $transactionCashOverview,

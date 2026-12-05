@@ -1568,7 +1568,7 @@ class AccountSalesRepository extends EntityRepository
 	public function accountReverse(AccountSales $entity)
 	{
 		$em = $this->getEntityManager();
-		$accountCash = $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.accountSales = {$entity->getId()}");
+		$accountCash = $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.accountSales = {$entity->getId()}");
 		$accountCash->execute();
 	}
 

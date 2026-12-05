@@ -452,7 +452,7 @@ class JournalVoucherController extends AbstractController
 
         foreach ( $pagination as $entity ){
             if (!empty($entity) and $entity->getProcess() == 'approved') {
-                $em->createQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountJournal ={$entity->getId()}")->execute();
+                $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->deleteQuery("DELETE App\\Accounting\\Entity\\AccountCash e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountJournal ={$entity->getId()}")->execute();
                 $em->createQuery("DELETE App\\Accounting\\Entity\\Transaction e WHERE e.globalOption = {$entity->getGlobalOption()->getId()} AND e.accountJournal ={$entity->getId()}")->execute();
                 $this->em->getRepository(\App\Accounting\Entity\Transaction::class)->resetDoubleEntryTransaction($entity);
             } else {

@@ -1,0 +1,7 @@
+{#
+    Pop-up body for one account's cash flow ledger (Ledger button on the
+    Cash Flow Ledger page). TransactionController::cashFlowLedgerAction with modal=1.
+#}
+<div class="tb-cashflow-modal" data-title="{{ ledger.methodName }}{% if ledger.accountName != ledger.methodName %} &ndash; {{ ledger.accountName }}{% endif %} &middot; {{ summary.start|date('d-m-Y') }} &ndash; {{ summary.end|date('d-m-Y') }}">
+    {% include 'Accounting/Transaction/_cashFlowLedgerBody.html.twig' %}
+</div>

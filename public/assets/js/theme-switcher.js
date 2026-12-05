@@ -137,7 +137,9 @@
      * click sets it and fires "change" so the page's own handlers (which
      * show the bank / mobile fields) run exactly as before.
      */
-    var METHOD_SELECT = 'select.transactionMethod, select[id$="_transactionMethod"]';
+    // select.tb-method-tabs: any other method select that opts in; its
+    // data-tb-default names the tab to start on (default: Cash)
+    var METHOD_SELECT = 'select.transactionMethod, select[id$="_transactionMethod"], select.tb-method-tabs';
 
     function methodTabs(root) {
         var selects = (root || document).querySelectorAll(METHOD_SELECT);
@@ -151,11 +153,13 @@
             if (opts.length < 2 || opts.length > 6) { continue; }
             sel.dataset.tbTabs = '1';
 
-            // nothing chosen yet: default to Cash (or the first real option)
+            // nothing chosen yet: default to Cash, or the select's data-tb-default
+            // (or the first real option)
             if (sel.value === '') {
                 var def = opts[0];
+                var want = (sel.dataset.tbDefault || 'cash').toLowerCase();
                 for (var d = 0; d < opts.length; d++) {
-                    if (/^\s*cash\s*$/i.test(opts[d].text)) { def = opts[d]; break; }
+                    if (opts[d].text.trim().toLowerCase() === want) { def = opts[d]; break; }
                 }
                 sel.value = def.value;
                 if (window.jQuery) { window.jQuery(sel).trigger('change'); }

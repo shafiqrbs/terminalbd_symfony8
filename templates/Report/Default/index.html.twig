@@ -100,7 +100,7 @@
                                 <td class="text-right">{{ transactionBankCashOverviews.openingBalance[row.accountId]|default|number_format }}</td>
                                 <td class="text-right" >{{ transactionBankCashOverviews.transactionBankCash[row.accountId].debit|number_format }}</td>
                                 <td class="text-right" >{{ transactionBankCashOverviews.transactionBankCash[row.accountId].credit|number_format }}</td>
-                                <td class="text-right" >{% if closing > 0 %}{{ closing|number_format }}{% endif %}</td>
+                                <td class="text-right" >{% if closing != 0 %}{{ closing|number_format }}{% endif %}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
@@ -131,7 +131,7 @@
                                 <td class="text-right">{{ transactionMobileBankCashOverviews.openingBalance[row.accountId]|default|number_format }}</td>
                                 <td class="text-right" >{{ transactionMobileBankCashOverviews.transactionMobileCash[row.accountId].debit|number_format }}</td>
                                 <td class="text-right" >{{ transactionMobileBankCashOverviews.transactionMobileCash[row.accountId].credit|number_format }}</td>
-                                <td class="text-right" >{% if closing > 0 %}{{ closing|number_format }}{% endif %}</td>
+                                <td class="text-right" >{% if closing != 0 %}{{ closing|number_format }}{% endif %}</td>
                             </tr>
                         {% endfor %}
                         </tbody>

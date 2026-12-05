@@ -23,6 +23,8 @@ class AccountingConfigRepository extends EntityRepository
 
         $accountCash = $em->createQuery('DELETE App\Accounting\Entity\AccountCash e WHERE e.globalOption = '.$option);
         $accountCash->execute();
+        // the store's cash ledger starts again from zero
+        $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->resetStore((int) $option);
 
         $AccountJournal = $em->createQuery('DELETE App\Accounting\Entity\AccountJournal e WHERE e.globalOption = '.$option);
         $AccountJournal->execute();
@@ -93,6 +95,8 @@ class AccountingConfigRepository extends EntityRepository
 
         $accountCash = $em->createQuery('DELETE App\Accounting\Entity\AccountCash e WHERE e.globalOption = '.$option);
         $accountCash->execute();
+        // the store's cash ledger starts again from zero
+        $em->getRepository(\App\Accounting\Entity\AccountCashFlow::class)->resetStore((int) $option);
 
         $AccountJournal = $em->createQuery('DELETE App\Accounting\Entity\AccountJournal e WHERE e.globalOption = '.$option);
         $AccountJournal->execute();

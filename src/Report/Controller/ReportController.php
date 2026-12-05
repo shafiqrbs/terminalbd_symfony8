@@ -63,10 +63,21 @@ class ReportController extends AbstractController
         $todayLoan = $this->em->getRepository(\App\Accounting\Entity\AccountLoan::class)->dailyLoan($this->getUser(),$data);
         $transactionMethods = [1,4];
         $globalOption = $this->getUser()->getGlobalOption();
-        $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionWiseOverview( $this->getUser(),$data);
-        $transactionBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionBankCashOverview( $this->getUser(),$data);
-        $transactionMobileBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionMobileBankCashOverview( $this->getUser(),$data);
-        $transactionAccountHeadCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionAccountHeadCashOverview( $this->getUser(),$data);
+        // from the Cash Flow Ledger (account_cash_flow); stores whose ledger is
+        // not built yet keep the AccountCash queries
+        $flow = $this->em->getRepository(\App\Accounting\Entity\AccountCashFlow::class);
+        if ($flow->hasLedger((int) $globalOption->getId())) {
+            $overview = $flow->cashOverview((int) $globalOption->getId(), $data);
+            $transactionCashOverview = $overview['methods'];
+            $transactionBankCashOverviews = $overview['bank'];
+            $transactionMobileBankCashOverviews = $overview['mobile'];
+            $transactionAccountHeadCashOverviews = $overview['heads'];
+        } else {
+            $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionWiseOverview( $this->getUser(),$data);
+            $transactionBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionBankCashOverview( $this->getUser(),$data);
+            $transactionMobileBankCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionMobileBankCashOverview( $this->getUser(),$data);
+            $transactionAccountHeadCashOverviews = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->transactionAccountHeadCashOverview( $this->getUser(),$data);
+        }
         $employees = $this->em->getRepository(\App\User\Entity\User::class)->getEmployees($globalOption);
         return $this->render('Report/Default/index.html.twig', [
             'transactionCashOverviews'                  => $transactionCashOverview,
