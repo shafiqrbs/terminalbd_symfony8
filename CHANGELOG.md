@@ -21,6 +21,13 @@ Each entry is written in English first, then in Bangla.
 - Accounting sales lists (HMS, Medicine, Business, Restaurant, Hotel and general) no longer sort the store's every row by a second column that never changed the order (`AccountSalesRepository::findWithSearch()`). The HMS and Medicine lists page without DISTINCT. The HMS sales list went from 1.04 s to 0.46 s.
 - Medicine purchase forms and the three Accounting purchase forms load each vendor's account head in the same query (`MedicineVendorRepository::withInverseOneToOnes()`). Before, each vendor in the select box cost one more query (about 480 on the largest store).
 
+- MIS reports (`/mis/…`, all 68 pages on `base-report.html.twig`) use the admin theme's design, in the new `public/assets/print/css/report-modern.css`:
+  - The top bar is a blue gradient. Print is a white pill on the right, and the dropdown menus are white cards.
+  - The filter bar is the amber filter group, with 30px fields and a blue Search button.
+  - The report title is a white card, including the reports that build their title without `.print-header`.
+  - Tables are white cards with striped rows and right-aligned numbers. Header colours come from the theme palette, and total rows are dark slate.
+  - Screen only: printed reports look the same as before.
+
 #### Fixed
 
 - Medicine Report → Product brand stock sales price (`productPurchaseStockSalesPriceReport()`):
@@ -42,6 +49,13 @@ Each entry is written in English first, then in Bangla.
   - ইনভয়েস, ভর্তি, রিপোর্ট-প্রসেস ও প্রেসক্রিপশন তালিকার ডাক্তার ফিল্টার ড্রপডাউন এখন ইনডেক্স থেকে ডাক্তারের আইডি পড়ে, তারপর শুধু সেই ডাক্তারদের লোড করে (`InvoiceRepository::getAssignProcess()`)। একই নামের ডাক্তাররা এখন আইডি অনুযায়ী সাজানো থাকে।
 - অ্যাকাউন্টিং সেলস তালিকাগুলো (HMS, মেডিসিন, বিজনেস, রেস্টুরেন্ট, হোটেল ও সাধারণ) আর দ্বিতীয় একটি কলাম দিয়ে স্টোরের সব সারি সাজায় না; সেই কলাম ক্রমে কখনো কোনো পরিবর্তন আনত না (`AccountSalesRepository::findWithSearch()`)। HMS ও মেডিসিন তালিকার পেজিং এখন DISTINCT ছাড়া হয়। HMS সেলস তালিকা ১.০৪ থেকে ০.৪৬ সেকেন্ডে নেমেছে।
 - মেডিসিন ক্রয়ের ফর্মগুলো ও অ্যাকাউন্টিংয়ের তিনটি ক্রয় ফর্ম এখন প্রতিটি ভেন্ডরের অ্যাকাউন্ট হেড একই কোয়েরিতে লোড করে (`MedicineVendorRepository::withInverseOneToOnes()`)। আগে সিলেক্ট বক্সের প্রতিটি ভেন্ডরের জন্য আরও একটি কোয়েরি লাগত (সবচেয়ে বড় স্টোরে প্রায় ৪৮০টি)।
+
+- MIS রিপোর্টগুলো (`/mis/…`, `base-report.html.twig` ব্যবহারকারী সব ৬৮টি পেজ) এখন অ্যাডমিন থিমের ডিজাইনে, নতুন ফাইল `public/assets/print/css/report-modern.css`-এ:
+  - উপরের বার নীল গ্রেডিয়েন্টে। Print বাটন ডান পাশে সাদা পিল, আর ড্রপডাউন মেনুগুলো সাদা কার্ড।
+  - ফিল্টার বার অ্যাম্বার রঙের ফিল্টার গ্রুপ, ৩০px ফিল্ড ও নীল Search বাটনসহ।
+  - রিপোর্টের শিরোনাম সাদা কার্ডে, `.print-header` ছাড়া শিরোনাম বানানো রিপোর্টগুলোতেও।
+  - টেবিলগুলো সাদা কার্ড, সারিগুলো একটার পর একটা হালকা রঙে, আর সংখ্যা ডানে সারিবদ্ধ। হেডারের রং থিমের প্যালেট থেকে নেওয়া, আর মোটের সারি গাঢ় স্লেট রঙে।
+  - শুধু স্ক্রিনে: প্রিন্ট করা রিপোর্ট আগের মতোই থাকে।
 
 #### সংশোধন
 
