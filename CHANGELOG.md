@@ -15,6 +15,7 @@ Each entry is written in English first, then in Bangla.
   - **Print** prints only the report. Before, the 13 MIS reports without `#print-area` printed a blank page, and admin pages printed the whole screen.
   - Shared script: `public/assets/js/report-export.js`.
 - Report filters: empty Start Date / End Date fields show today.
+- The PDF and Print buttons have two colours: PDF is red, and Print is white on the MIS top bar and blue (the accent colour) on admin report pages.
 
 #### Changed
 
@@ -53,6 +54,7 @@ Each entry is written in English first, then in Bangla.
   - **Print** এখন শুধু রিপোর্টটুকু প্রিন্ট করে। আগে `#print-area` ছাড়া MIS-এর ১৩টি রিপোর্টে ফাঁকা পাতা প্রিন্ট হতো, আর অ্যাডমিন পেজে পুরো স্ক্রিন প্রিন্ট হতো।
   - সবার জন্য একটিই স্ক্রিপ্ট: `public/assets/js/report-export.js`।
 - রিপোর্টের ফিল্টার: Start Date / End Date ফাঁকা থাকলে আজকের তারিখ দেখায়।
+- PDF ও Print বাটন এখন দুই রঙের: PDF লাল, আর Print MIS-এর উপরের বারে সাদা এবং অ্যাডমিন রিপোর্ট পেজে নীল (অ্যাকসেন্ট রং)।
 
 #### পরিবর্তন
 

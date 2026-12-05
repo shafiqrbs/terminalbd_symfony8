@@ -4597,3 +4597,23 @@ html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn.
     #tb-report-print .tb-pdf-title{ margin: 0 0 8px; text-align: center; }
     #tb-report-print .tb-pdf-title strong{ font-size: 15px; text-transform: uppercase; }
 }
+/* PDF red, Print accent (same pairing as the MIS top bar) */
+html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn[data-report-pdf]{
+    border-color: #dc2626 !important;
+    background: #dc2626 !important;
+    color: #fff !important;
+}
+html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn[data-report-pdf]:hover{
+    border-color: #b91c1c !important;
+    background: #b91c1c !important;
+    color: #fff !important;
+}
+html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn[data-report-print]{
+    border-color: var(--tb-primary) !important;
+    background: var(--tb-primary) !important;
+    color: #fff !important;
+}
+html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn[data-report-print]:hover{
+    border-color: var(--tb-primary-h) !important;
+    background: var(--tb-primary-h) !important;
+}

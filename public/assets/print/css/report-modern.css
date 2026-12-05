@@ -440,3 +440,25 @@ html body.body .grid-item{
 }
 
 }
+
+/* PDF and Print in two colours: PDF red, Print white with accent text */
+@media screen {
+html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print.btn-pdf{
+    border-color: #dc2626 !important;
+    background: #dc2626 !important;
+    color: #fff !important;
+}
+html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print.btn-pdf:hover{
+    border-color: #b91c1c !important;
+    background: #b91c1c !important;
+    color: #fff !important;
+}
+html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print.print{
+    border-color: #fff !important;
+    background: #fff !important;
+    color: var(--tb-primary) !important;
+}
+html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print.print:hover{
+    background: var(--tb-primary-s) !important;
+}
+}
