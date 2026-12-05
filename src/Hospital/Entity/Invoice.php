@@ -23,6 +23,8 @@ use App\Tool\Entity\TransactionMethod;
 #[ORM\Index(name: 'IDX_HI_CONFIG_MODE_PROCESS_CREATED', columns: ['hospitalConfig_id', 'invoiceMode', 'process', 'created'])]
 #[ORM\Index(name: 'IDX_HI_CONFIG_UPDATED_CODE', columns: ['hospitalConfig_id', 'updated', 'code'])]
 #[ORM\Index(name: 'IDX_HI_CONFIG_CREATEDBY', columns: ['hospitalConfig_id', 'createdBy_id'])]
+#[ORM\Index(name: 'IDX_HI_CONFIG_ASSIGN_MODE', columns: ['hospitalConfig_id', 'assignDoctor_id', 'invoiceMode'])]
+#[ORM\Index(name: 'IDX_HI_CONFIG_REFERRED_MODE', columns: ['hospitalConfig_id', 'referredDoctor_id', 'invoiceMode'])]
 #[ORM\Entity(repositoryClass: InvoiceRepository::class)]
 class Invoice
 {

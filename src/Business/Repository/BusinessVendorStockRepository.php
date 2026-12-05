@@ -106,12 +106,14 @@ class BusinessVendorStockRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT MONTH (purchase.updated) as month,SUM(purchase.netTotal) AS total
                 FROM business_vendor_stock as purchase
-                WHERE purchase.businessConfig_id = :config AND purchase.process = :process  AND YEAR(purchase.updated) =:year
+                WHERE purchase.businessConfig_id = :config AND purchase.process = :process  AND purchase.updated >= :rangeStart AND purchase.updated < :rangeEnd
                 GROUP BY month ORDER BY month ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Approved');
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;

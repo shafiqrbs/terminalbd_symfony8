@@ -195,13 +195,14 @@ class HmsInvoiceReturnRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT DATE_FORMAT(transaction.updated,'%d-%m-%Y') as date,SUM(transaction.amount) as payment
                 FROM hms_invoice_return as transaction
-                WHERE transaction.hospitalConfig_id = :hmsConfig AND transaction.process = :process AND MONTHNAME(transaction.updated) =:month AND YEAR(transaction.updated) =:year
+                WHERE transaction.hospitalConfig_id = :hmsConfig AND transaction.process = :process AND transaction.updated >= :rangeStart AND transaction.updated < :rangeEnd
                 GROUP BY date";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('hmsConfig', $config);
         $stmt->bindValue('process', 'Approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
         $arrays = [];

@@ -60,7 +60,8 @@ class BusinessStoreController extends AbstractController
         $areas = $this->em->getRepository(\App\Business\Entity\BusinessArea::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
         $marketings = $this->em->getRepository(\App\Business\Entity\Marketing::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
         $stores = $this->em->getRepository(\App\Business\Entity\BusinessStore::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
-        $customers = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findBy(array('globalOption' => $global),array('name'=>"ASC"));
+        // the template uses id and name only: arrays, not 6k+ customer entities
+        $customers = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findIdNameList($global);
         return $this->render('Business/BusinessStore/index.html.twig', array(
             'entities' => $pagination,
             'customers' => $customers,

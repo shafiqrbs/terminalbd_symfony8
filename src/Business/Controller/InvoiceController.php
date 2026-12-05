@@ -182,7 +182,11 @@ class InvoiceController extends AbstractController
         $marketings = $this->em->getRepository(\App\Business\Entity\Marketing::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
         $couriers = $this->em->getRepository(\App\Accounting\Entity\AccountCondition::class)->findBy(array('globalOption' => $global,'status'=>1),array('name'=>"ASC"));
         $stores = $this->em->getRepository(\App\Business\Entity\BusinessStore::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
-        $customers = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findBy(array('globalOption' => $global),array('name'=>"ASC"));
+        // only the distribution form lists customers, and only their id and
+        // name: not every customer of the store as a full entity on every form
+        $customers = ($config->getBusinessModel() ?: 'new') === 'distribution'
+            ? $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findIdNameList($this->getUser()->getGlobalOption())
+            : [];
         if($entity->getCustomer()){
             $outstanding = $this->em->getRepository(\App\Accounting\Entity\AccountSales::class)->customerSingleOutstanding($this->getUser()->getGlobalOption(),$entity->getCustomer());
             $balance = empty($outstanding) ? 0 : $outstanding;
@@ -341,7 +345,11 @@ class InvoiceController extends AbstractController
         $marketings = $this->em->getRepository(\App\Business\Entity\Marketing::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
         $couriers = $this->em->getRepository(\App\Accounting\Entity\AccountCondition::class)->findBy(array('globalOption' => $this->getUser()->getGlobalOption(),'status'=>1),array('name'=>"ASC"));
         $stores = $this->em->getRepository(\App\Business\Entity\BusinessStore::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
-        $customers = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findBy(array('globalOption' => $this->getUser()->getGlobalOption()),array('name'=>"ASC"));
+        // only the distribution form lists customers, and only their id and
+        // name: not every customer of the store as a full entity on every form
+        $customers = ($config->getBusinessModel() ?: 'new') === 'distribution'
+            ? $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findIdNameList($this->getUser()->getGlobalOption())
+            : [];
         $particulars = $em->getRepository(\App\Business\Entity\BusinessParticular::class)->getFindWithParticular($config, $type = array('production','stock','service','virtual','pre-production','post-production'));
         $view = !empty($config->getBusinessModel()) ? $config->getBusinessModel() : 'new';
         $wearhouses = $this->em->getRepository(WearHouse::class)->findBy(array('businessConfig' => $config),array('name'=>'ASC'));
@@ -1206,13 +1214,9 @@ class InvoiceController extends AbstractController
     public function invoiceCustomerSelectAction()
     {
         $config = $this->getUser()->getGlobalOption();
-        $entities = $this->em->getRepository(Customer::class)->findBy(
-            array('globalOption' => $config),array('name'=>'ASC')
-        );
-        $type = '';
         $items = array();
-        foreach ($entities as $entity):
-            $items[]=array('value' => $entity->getId(),'text'=> $entity->getName());
+        foreach ($this->em->getRepository(Customer::class)->findIdNameList($config) as $customer):
+            $items[]=array('value' => $customer['id'],'text'=> $customer['name']);
         endforeach;
         return new JsonResponse($items);
     }

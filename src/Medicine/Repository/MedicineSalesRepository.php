@@ -58,38 +58,44 @@ class MedicineSalesRepository extends EntityRepository
         $process = $data['process'] ?? '';
         $due = $data['due'] ?? '';
 
+        // the search values are bound, not pasted into the DQL (injection)
 	    if (!empty($invoice)) {
-            $qb->andWhere($qb->expr()->like("s.invoice", "'%$invoice%'"  ));
+            $qb->andWhere("s.invoice LIKE :searchInvoice")->setParameter('searchInvoice', '%'.$invoice.'%');
         }
         if (!empty($customerName)) {
             $qb->join('s.customer','c');
-            $qb->andWhere($qb->expr()->like("c.name", "'$customerName%'"  ));
+            $qb->andWhere("c.name LIKE :searchName")->setParameter('searchName', $customerName.'%');
         }
         if (!empty($due)) {
             $qb->andWhere("s.due >= :due")->setParameter('due', $due);
         }
         if (!empty($process)) {
-            $qb->andWhere($qb->expr()->like("s.process", "'$process%'"  ));
+            $qb->andWhere("s.process LIKE :searchProcess")->setParameter('searchProcess', $process.'%');
         }
         if (!empty($customerMobile)) {
             $qb->join('s.customer','c');
-            $qb->andWhere($qb->expr()->like("c.mobile", "'%$customerMobile%'"  ));
+            $qb->andWhere("c.mobile LIKE :searchMobile")->setParameter('searchMobile', '%'.$customerMobile.'%');
         }
 
 		if (!empty($customer)) {
             $qb->join('s.customer','c');
-            $qb->andWhere($qb->expr()->like("c.mobile", "'%$customer%'"  ));
+            $qb->andWhere("c.mobile LIKE :searchCustomer")->setParameter('searchCustomer', '%'.$customer.'%');
         }
 
         if (!empty($amount)) {
-            $qb->andWhere($qb->expr()->like("s.netTotal", "'%$amount%'"  ));
+            $qb->andWhere("s.netTotal LIKE :searchAmount")->setParameter('searchAmount', '%'.$amount.'%');
         }
+
+        // Only paging/sorting in the request (?page=2 from the default
+        // list) still means "today": before, page 2 dropped the date and
+        // listed and counted the store's whole history.
+        $searchData = is_array($data) ? array_diff_key($data, array_flip(['page', 'sort', 'direction'])) : $data;
 
         if (!empty($createdStart) ) {
             $start = date('Y-m-d 00:00:00',strtotime($data['startDate']));
             $qb->andWhere("s.created >= :startDate");
             $qb->setParameter('startDate', $start);
-        }elseif(empty($data)){
+        }elseif(empty($searchData)){
             $start = date('Y-m-d 00:00:00',strtotime(date('d-m-Y')));
             $qb->andWhere("s.created >= :startDate");
             $qb->setParameter('startDate', $start);
@@ -98,7 +104,7 @@ class MedicineSalesRepository extends EntityRepository
             $end = date('Y-m-d 23:59:59',strtotime($createdEnd));
             $qb->andWhere("s.created <= :endDate");
             $qb->setParameter('endDate',$end);
-        }elseif(empty($data)){
+        }elseif(empty($searchData)){
             $end = date('Y-m-d 23:59:59',strtotime(date('d-m-Y')));
             $qb->andWhere("s.created <= :endDate");
             $qb->setParameter('endDate',$end);

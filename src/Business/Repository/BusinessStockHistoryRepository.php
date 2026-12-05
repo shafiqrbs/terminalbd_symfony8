@@ -371,13 +371,14 @@ class BusinessStockHistoryRepository extends EntityRepository
         $sql = "SELECT DATE_FORMAT(e.created,'%d-%m-%Y') as date ,COALESCE(SUM(e.purchaseQuantity),0) as purchaseQuantity,COALESCE(SUM(e.purchaseReturnQuantity),0) as purchaseReturnQuantity,COALESCE(SUM(e.salesQuantity),0) as salesQuantity,COALESCE(SUM(e.salesReturnQuantity),0) as salesReturnQuantity,COALESCE(SUM(e.damageQuantity),0) as damageQuantity,COALESCE(SUM(e.bonusSalesQuantity),0) as bonusSalesQuantity
                 FROM business_stock_history as e
                 JOIN business_particular ON e.item_id = business_particular.id
-                WHERE e.businessConfig_id = :config AND business_particular.id = :item  AND MONTHNAME(e.created) =:month AND YEAR(e.created) =:year
+                WHERE e.businessConfig_id = :config AND business_particular.id = :item  AND e.created >= :rangeStart AND e.created < :rangeEnd
                 GROUP BY date";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('item', "{$item}");
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
         $arrays = [];

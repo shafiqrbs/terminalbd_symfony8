@@ -58,7 +58,7 @@ class AccountOnlineOrderType extends AbstractType
                 'constraints' =>[
                     new NotBlank(message: 'Please input required')
                 ],
-                'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('e')
+                'query_builder' => fn(EntityRepository $er) => \App\DomainUser\Repository\CustomerRepository::withInverseOneToOnes($er->createQueryBuilder('e'), 'e')
                     ->where("e.globalOption =".$this->globalOption->getId()),
             ])
             ->add('accountBank', EntityType::class, [

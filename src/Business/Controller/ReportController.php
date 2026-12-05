@@ -389,7 +389,8 @@ class ReportController extends AbstractController
         $data = $_REQUEST;
         $user = $this->getUser();
         $entities = $em->getRepository(\App\Business\Entity\BusinessParticular::class)->salesSrReport($user,$data);
-        $executives = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findBy(['globalOption' => $user->getGlobalOption()]);
+        // the template uses id and name only: arrays, not 6k+ customer entities
+        $executives = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findIdNameList($user->getGlobalOption());
 
         if(empty($data['pdf'])){
 

@@ -37,14 +37,15 @@ class InvoiceParticularController extends AbstractController
     }
 
 
-    public function paginate($entities)
+    public function paginate($entities, array $options = [])
     {
 
         $paginator = $this->paginator;
         $pagination = $paginator->paginate(
             $entities,
             $this->requestStack->getCurrentRequest()->query->get('page', 1)/*page number*/,
-            50  /*limit per page*/
+            50  /*limit per page*/,
+            $options
         );
         $pagination->setTemplate('Tool/Widget/pagination.html.twig');
         return $pagination;
@@ -66,7 +67,9 @@ class InvoiceParticularController extends AbstractController
         $hospital = $user->getGlobalOption()->getHospitalConfig();
 
         $entities = $em->getRepository(\App\Hospital\Entity\InvoiceParticular::class)->invoicePathologicalReportLists( $user, $data);
-        $pagination = $this->paginate($entities);
+        // one row per invoice line (only single-valued joins), so DISTINCT
+        // removes nothing; without it the page query is ~6x faster
+        $pagination = $this->paginate($entities, ['distinct' => false]);
         $particularService = $this->em->getRepository(\App\Hospital\Entity\InvoiceParticular::class)->processPathologicalReports($hospital->getId());
         $assignDoctors = $this->em->getRepository(\App\Hospital\Entity\Particular::class)->getFindWithParticular($hospital,array(5));
         $referredDoctors = $this->em->getRepository(\App\Hospital\Entity\Particular::class)->getFindWithParticular($hospital,array(6));
@@ -91,7 +94,7 @@ class InvoiceParticularController extends AbstractController
         $user = $this->getUser();
         $hospital = $user->getGlobalOption()->getHospitalConfig();
         $entities = $em->getRepository(\App\Hospital\Entity\InvoiceParticular::class)->invoicePathologicalReportLists( $user,$data);
-        $pagination = $this->paginate($entities);
+        $pagination = $this->paginate($entities, ['distinct' => false]);
         $assignDoctors = $this->em->getRepository(\App\Hospital\Entity\Particular::class)->getFindWithParticular($hospital,array(5));
         $referredDoctors = $this->em->getRepository(\App\Hospital\Entity\Particular::class)->getFindWithParticular($hospital,array(6));
         $particularService = $this->em->getRepository(\App\Hospital\Entity\InvoiceParticular::class)->processPathologicalReports($hospital->getId());

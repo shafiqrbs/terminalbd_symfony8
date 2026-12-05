@@ -40,6 +40,17 @@ final class SqlDateRange
         return [$start, $end];
     }
 
+    /** The month by number ('11', '03', 3), as `YEAR(col) = :year AND MONTH(col) = :month` selects it. */
+    public static function monthNumber(mixed $month, mixed $year): array
+    {
+        $month = trim((string) $month);
+        if (!preg_match('/^\d{1,2}$/', $month) || (int) $month < 1 || (int) $month > 12) {
+            return self::EMPTY;
+        }
+
+        return self::month(array_search((int) $month, self::MONTHS, true), $year);
+    }
+
     /** The whole calendar year, as YEAR(col) = $year selects it. */
     public static function year(mixed $year): array
     {

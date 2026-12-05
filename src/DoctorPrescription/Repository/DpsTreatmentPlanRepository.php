@@ -488,13 +488,14 @@ class DpsTreatmentPlanRepository extends EntityRepository
         $sql = "SELECT DATE(appointment.updated) as date,SUM(appointment.subTotal) as subTotal,SUM(appointment.discount) as discount ,SUM(appointment.payment) as payment
                 FROM dps_treatment_plan as appointment
                 INNER JOIN dps_invoice as invoice ON appointment.dpsInvoice_id = invoice.id
-                WHERE invoice.dpsConfig_id = :dpsConfig AND appointment.status = :status AND MONTHNAME(appointment.updated) =:month AND YEAR(appointment.updated) =:year
+                WHERE invoice.dpsConfig_id = :dpsConfig AND appointment.status = :status AND appointment.updated >= :rangeStart AND appointment.updated < :rangeEnd
                 GROUP BY date";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('dpsConfig', $config->getId());
         $stmt->bindValue('status', 1);
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;
@@ -513,12 +514,14 @@ class DpsTreatmentPlanRepository extends EntityRepository
         $sql = "SELECT YEAR(appointment.updated) as year,SUM(appointment.subTotal) as subTotal,SUM(appointment.discount) as discount ,SUM(appointment.payment) as payment
                 FROM dps_treatment_plan as appointment
                 INNER JOIN dps_invoice as invoice ON appointment.dpsInvoice_id = invoice.id
-                WHERE invoice.dpsConfig_id = :dpsConfig AND appointment.status = :status  AND YEAR(appointment.updated) =:year
+                WHERE invoice.dpsConfig_id = :dpsConfig AND appointment.status = :status  AND appointment.updated >= :rangeStart AND appointment.updated < :rangeEnd
                 GROUP BY year ORDER BY year ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('dpsConfig', $config->getId());
         $stmt->bindValue('status', 1);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;
@@ -536,12 +539,14 @@ class DpsTreatmentPlanRepository extends EntityRepository
         $sql = "SELECT MONTHNAME(appointment.updated) as date,SUM(appointment.subTotal) as subTotal,SUM(appointment.discount) as discount ,SUM(appointment.payment) as payment
                 FROM dps_treatment_plan as appointment
                 INNER JOIN dps_invoice as invoice ON appointment.dpsInvoice_id = invoice.id
-                WHERE invoice.dpsConfig_id = :dpsConfig AND appointment.status = :status  AND YEAR(appointment.updated) =:year
+                WHERE invoice.dpsConfig_id = :dpsConfig AND appointment.status = :status  AND appointment.updated >= :rangeStart AND appointment.updated < :rangeEnd
                 GROUP BY date ORDER BY date ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('dpsConfig', $config->getId());
         $stmt->bindValue('status', 1);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;

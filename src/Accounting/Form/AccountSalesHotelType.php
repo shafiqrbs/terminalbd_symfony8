@@ -56,7 +56,7 @@ class AccountSalesHotelType extends AbstractType
                 'placeholder' => '---Choose a customer---',
                 'choice_label' => 'nameMobile',
                 'attr'=>['class'=>'span12 select2 customer-ledger'],
-                'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('e')
+                'query_builder' => fn(EntityRepository $er) => \App\DomainUser\Repository\CustomerRepository::withInverseOneToOnes($er->createQueryBuilder('e'), 'e')
                     ->where("e.globalOption =".$this->globalOption->getId()),
             ])
             ->add('accountBank', EntityType::class, [

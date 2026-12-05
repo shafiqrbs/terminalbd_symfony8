@@ -145,6 +145,8 @@ class InvoiceParticularRepository extends EntityRepository
         $this->handleSearchBetween($qb,$data);
         $qb->andWhere("e.invoiceMode IN (:invoiceModes)")->setParameter('invoiceModes', ['diagnostic','admission']);
         $qb->andWhere("e.process IN (:process)")->setParameter('process', ['Done','In-progress','Diagnostic','Admitted']);
+        // no tie-break column: with one, MySQL sorts every matching line
+        // (1.2 s) instead of walking the invoices newest-first (0.15 s)
         $qb->orderBy('e.created','DESC');
         $qb->getQuery();
         return  $qb;
@@ -164,6 +166,10 @@ class InvoiceParticularRepository extends EntityRepository
         $qb->setParameter('process', ['Done','In-progress','Diagnostic','Admitted']);
         $qb->groupBy('p.id');
         $result = $qb->getQuery()->getArrayResult();
+        // a fixed order (by test code) for the dropdown: without one it followed
+        // whichever index MySQL used. Sorted here, as ORDER BY in SQL made MySQL
+        // pick a plan ~6x slower for a few dozen rows.
+        usort($result, fn ($a, $b) => [(string) $a['particularCode'], $a['id']] <=> [(string) $b['particularCode'], $b['id']]);
         return  $result;
     }
 

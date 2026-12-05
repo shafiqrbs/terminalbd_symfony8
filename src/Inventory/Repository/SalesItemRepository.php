@@ -66,13 +66,14 @@ class SalesItemRepository extends EntityRepository
         $sql = "SELECT DATE_FORMAT(sales.created,'%d-%m-%Y') as date , DATE (sales.created) as dateId , SUM(SalesItem.quantity * SalesItem.purchasePrice) as purchasePrice 
                 FROM SalesItem
                 INNER JOIN Sales as sales ON SalesItem.sales_id = sales.id
-                WHERE sales.inventoryConfig_id = :config AND sales.process = :process AND MONTHNAME(sales.created) =:month  AND YEAR(sales.created) =:year
+                WHERE sales.inventoryConfig_id = :config AND sales.process = :process AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY date ORDER BY dateId ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Done');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
         $arrays = [];
@@ -92,12 +93,14 @@ class SalesItemRepository extends EntityRepository
         $sql = "SELECT DATE_FORMAT(sales.created,'%M') as month , MONTH (sales.created) as monthId, SUM(si.quantity * si.purchasePrice) as purchasePrice 
                 FROM SalesItem as si
                  JOIN  Sales as sales on si.sales_id = sales.id
-                WHERE sales.inventoryConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year
+                WHERE sales.inventoryConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY month ORDER BY monthId ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Done');
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
         $arrays = [];

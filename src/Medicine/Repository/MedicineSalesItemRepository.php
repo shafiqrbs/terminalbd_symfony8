@@ -416,7 +416,9 @@ class MedicineSalesItemRepository extends EntityRepository
         $qb->where('s.medicineConfig = :config')->setParameter('config', $config) ;
         $this->handleSearchBetween($qb,$data);
         $qb->orderBy('s.created','DESC');
-        if(empty($data)){
+        // ?page=2 alone is not a search: before, it listed and counted every
+        // sale line of the store's history (8.7 s on the largest store)
+        if(empty(is_array($data) ? array_diff_key($data, array_flip(['page', 'sort', 'direction'])) : $data)){
             return '';
         }else{
             $res = $qb->getQuery();

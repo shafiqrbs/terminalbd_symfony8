@@ -247,13 +247,14 @@ class HmsAdmissionTodoParticularRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT DATE_FORMAT(transaction.updated,'%d-%m-%Y') as date,SUM(transaction.payment) as payment
                 FROM hms_doctor_invoice as transaction
-                WHERE transaction.hospitalConfig_id = :hmsConfig AND transaction.process = :process AND MONTHNAME(transaction.updated) =:month AND YEAR(transaction.updated) =:year
+                WHERE transaction.hospitalConfig_id = :hmsConfig AND transaction.process = :process AND transaction.updated >= :rangeStart AND transaction.updated < :rangeEnd
                 GROUP BY date";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('hmsConfig', $config);
         $stmt->bindValue('process', 'Paid');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
         $arrays = [];
@@ -279,13 +280,14 @@ class HmsAdmissionTodoParticularRepository extends EntityRepository
         $sql = "SELECT SUM(transaction.payment) as payment, commission.name as commissionName, commission.id as commissionId
                 FROM hms_doctor_invoice as transaction
                 INNER JOIN hms_commission as commission ON transaction.hmsCommission_id = commission.id
-                WHERE transaction.hospitalConfig_id = :hmsConfig AND transaction.process = :process AND MONTHNAME(transaction.updated) =:month AND YEAR(transaction.updated) =:year
+                WHERE transaction.hospitalConfig_id = :hmsConfig AND transaction.process = :process AND transaction.updated >= :rangeStart AND transaction.updated < :rangeEnd
                 {$referredSql} GROUP BY commissionName ";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('hmsConfig', $config);
         $stmt->bindValue('process', 'Paid');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         if(!empty($referred)) {
             $stmt->bindValue('referred',$referred);
         }
@@ -311,13 +313,14 @@ class HmsAdmissionTodoParticularRepository extends EntityRepository
         $sql = "SELECT DATE_FORMAT(transaction.updated,'%d-%m-%Y') as date,SUM(transaction.payment) as payment, commission.name as commissionName, commission.id as commissionId
                 FROM hms_doctor_invoice as transaction
                 INNER JOIN hms_commission as commission ON transaction.hmsCommission_id = commission.id
-                WHERE transaction.hospitalConfig_id = :hmsConfig AND transaction.process = :process AND MONTHNAME(transaction.updated) = :month AND YEAR(transaction.updated) =:year
+                WHERE transaction.hospitalConfig_id = :hmsConfig AND transaction.process = :process AND transaction.updated >= :rangeStart AND transaction.updated < :rangeEnd
                 {$referredSql} GROUP BY date , commissionName ";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('hmsConfig', $config);
         $stmt->bindValue('process', 'Paid');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         if(!empty($referred)) {
             $stmt->bindValue('referred',$referred);
         }

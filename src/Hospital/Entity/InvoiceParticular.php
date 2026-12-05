@@ -14,6 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  * InvoiceParticular
  */
 #[ORM\Table(name: 'hms_invoice_particular')]
+#[ORM\Index(name: 'IDX_HIP_INVOICE_PARTICULAR', columns: ['hmsInvoice_id', 'particular_id'])]
 #[ORM\Entity(repositoryClass: InvoiceParticularRepository::class)]
 class InvoiceParticular
 {

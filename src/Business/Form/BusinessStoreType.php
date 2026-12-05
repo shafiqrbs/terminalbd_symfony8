@@ -53,7 +53,7 @@ class BusinessStoreType extends AbstractType
                 'constraints' =>[
                     new NotBlank(message: 'Enter DSR')
                 ],
-                'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('e')
+                'query_builder' => fn(EntityRepository $er) => \App\DomainUser\Repository\CustomerRepository::withInverseOneToOnes($er->createQueryBuilder('e'), 'e')
                     ->where("e.status = 1")
                     ->andWhere("e.globalOption ={$this->option->getId()}")
                     ->orderBy("e.name","ASC")

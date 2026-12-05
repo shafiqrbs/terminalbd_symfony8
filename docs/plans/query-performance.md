@@ -110,44 +110,145 @@ before, about 0.24 s after.**
 ## Deploy
 
 1. Back up; check about 3 GB free disk.
-2. Run step 7 of `docs/sql/live-database-updates.sql` at a quiet hour (online;
-   allow 10-20 min). Step 0 shows done = 1 for each index.
+2. Run steps 7 and 8 of `docs/sql/live-database-updates.sql` at a quiet hour
+   (online; allow 10-20 min). Step 0 shows done = 1 for each index.
 3. Deploy the code, `php bin/console cache:clear --env=prod`.
 
 The code works with or without the indexes (only slower without), so the order
 of 2 and 3 does not matter.
 
-## Next rounds (not done yet), by impact
+## Round 2 (2026-12-05)
+
+Measured the same way (largest store / hospital, prod mode, median of 3), from
+the round-1 result, with each slow page profiled per SQL statement
+(`performance_schema` digests) before changing it.
+
+| Page | Round 1 | Round 2 | What changed |
+|---|---:|---:|---|
+| HMS report process | 2,145 ms | 633 ms | no DISTINCT on the list, new index, dropdown plan |
+| Account sales list (month) | 497 ms | 58 ms | filter dropdowns read by index probes |
+| Medicine sales list `?page=2` | 327 ms | 21 ms | paging keeps the "today" default |
+| Medicine sales-item list `?page=2` | 8,733 ms | 24 ms | same |
+| All account cash (month) | 619 ms | 331 ms | list count filters the method column |
+| Hand cash (day) | 419 ms | 294 ms | same |
+| HMS invoice list (day) | 679 ms | 486 ms | doctor dropdown indexes |
+| Business invoice form, customers (store 98, 6.5k) | 527 ms | 39 ms / 0 | id + name arrays, only on the distribution form |
+| HMS test dropdown (`processPathologicalReports`) | 250 ms | 70 ms | index; sorted in PHP |
+
+Changes:
+
+- **Account sales dropdowns** (`getProcessModes`, `getCreatedUsers`): the
+  distinct values of one column per store are read with `App\Tool\Service\SkipScan`,
+  one `MIN(col) > previous` index probe per value, instead of grouping all
+  677k rows of the store. Falls back to the old GROUP BY past 100 values.
+  Checked on the 60 largest stores: identical results, 4.2 s -> 0.44 s in all.
+  MySQL's own loose index scan, a recursive CTE and `GROUP_INDEX` hints were
+  all slower.
+- **Cash list count** (`AccountCashRepository::findWithSearch`): `e.transactionMethod IN (...)`
+  instead of a join to `TransactionMethod` and `t.id IN (...)`; with the join
+  MySQL did not use the date part of the index (143 ms -> 3 ms).
+- **HMS report list**: paginated with `distinct => false` (one row per invoice
+  line, no to-many join, so DISTINCT removed nothing); page query 0.89 s -> 0.15 s.
+  A tie-break `ORDER BY ip.id` was tried and dropped: it made MySQL sort every
+  line (1.2 s). Lines of one invoice can come out in a different order than
+  before; that order was never defined.
+- **HMS test dropdown**: fixed order by test code, sorted in PHP. An SQL
+  `ORDER BY` there made MySQL switch to a 6x slower plan.
+- **Medicine list paging**: `invoiceLists()` and `salesItemLists()` treated
+  `?page=2` as a search and dropped the date; the request is now "empty" when it
+  has only `page`, `sort`, `direction`. Page 2 of the default list is page 2 of
+  today, as page 1 is.
+- **Medicine sales search**: invoice, name, mobile, process and amount filters
+  are bound parameters (they were pasted into the DQL: injection).
+- **Business invoice new/edit**: customers are loaded only for the
+  `distribution` form (the only template that lists them), as `id`/`name` arrays
+  ordered by name, id (`CustomerRepository::findIdNameList`).
+- **Date filters** in Business, Inventory, DoctorPrescription, Hospital
+  admission/return and Restaurant raw SQL (27 queries): `YEAR()/MONTHNAME()/MONTH()`
+  on the column replaced by `col >= start AND col < end`
+  (`SqlDateRange::month/year`, new `monthNumber`). Every placeholder checked
+  against its `bindValue`; sample queries return the same rows.
+- **Indexes** (migration `Version20261207090000`, step 8 of the live SQL file, +36 MB):
+  `hms_invoice_particular (hmsInvoice_id, particular_id)`,
+  `hms_invoice (hospitalConfig_id, assignDoctor_id, invoiceMode)`,
+  `hms_invoice (hospitalConfig_id, referredDoctor_id, invoiceMode)`.
+
+Checked: rendered HTML of every measured page identical to round 1, except
+the Medicine `?page=2` pages (now today's list, intended) and the HMS report
+(same lines; invoice-line order within an invoice and the test dropdown order).
+Mapping 342 valid, `lint:container` OK, schema diff empty for the new indexes.
+
+## Business module (2026-12-05)
+
+Store 98 (Business config 15, the largest: 16k invoices, 6.5k customers),
+user 218. The 70 parameterless Business GET pages that do not write were
+loaded once each, with the binlog checked (no writes). Routes that write on GET
+were left out (screened by reading each action and the repository methods it
+calls); see the list below.
+
+Business tables are small (54k invoices in all), so the cost was in shared
+tables and in loading every customer of the store:
+
+| Page | Before | After | What changed |
+|---|---:|---:|---|
+| Accounting → Business → Sales receive | 2,863 ms, 19,474 queries | 669 ms, 19 queries | customer select fetch-joins its 3 inverse one-to-ones |
+| Business store list | 658 ms | 70 ms | customers as id/name arrays |
+| Business store ledger | 631 ms | 71 ms | same |
+| Report → Sales DSR | 799 ms | 278 ms | same (executive list) |
+
+- `CustomerRepository::withInverseOneToOnes()`: `Customer` has three inverse
+  one-to-ones (account head, account vendor, medicine vendor), which Doctrine
+  cannot lazy-load: 3 queries per customer. Used by every customer select box
+  built with `EntityType` (7 forms: AccountSales Business / Medicine / Hotel,
+  AccountOnlineOrder, Business InvoiceReturn and BusinessStore, Medicine
+  Transfer).
+- `CustomerRepository::findIdNameList()` for the store / store-ledger filters,
+  the report executive lists and the invoice customer JSON (`invoiceCustomerSelectAction`).
+- An index on `business_invoice (businessConfig_id, process, created)` was
+  tried and not kept: 5-10 ms on these table sizes.
+
+Checked: all 70 pages render the same HTML as before (CSRF tokens aside),
+except the order of same-name customers (now by id) and the DSR executive list
+(now by name; it had no order).
+
+Open in Business:
+
+- Sales receive is still 0.67 s: it hydrates and renders all 6.5k customers
+  in a select. An AJAX search box (select2) would make it instant; a UI change.
+- Monthly item summary renders a 34 MB page (products x days); SQL is 57 ms.
+- Undated reports (Sales DSR, commission stock item, ...) sum or list the
+  store's whole history; a default date range needs a decision.
+- Report pages `product-vendor-stock-sales` and `product-brand-stock-sales-price`
+  return 500: `productPurchaseStockSalesPriceReport()` does not exist.
+- GET routes that write (do not crawl them): `/business/stock/all-stock-delete`
+  **deletes every product of the store on a plain GET** (no CSRF check),
+  `/business/invoice/new`, `/business/purchase/new`, `/business/fuelpump/new`,
+  `/business/vendor-stock/new`, `/business/invoice/delete/empty-invoice`,
+  `/business/category/category-sorted`, `/business/stock-reset`,
+  `/business/group/invoice/approved|revised`, `/business/invoice/commission-process`,
+  inline-update and barcode routes, `/business/distribution-return/`,
+  `/business/report/stock-item-report` (calls `remainingStock()`).
+
+## Still open, by impact
 
 1. **POS write path.** `lastInsertCash()` still sums the store's whole cash
-   head (0.23 s per sale, was 1.9 s); read it from `account_cash_flow_balance`
-   instead. `updateCustomerBalance()` and the stock quantity re-sums can apply
-   the change (delta) instead of re-summing. Several `flush()` calls per sale
-   can be merged.
-2. **Per-request overhead.** `User` (10) and `GlobalOption` (16) have
-   inverse-side one-to-one associations, which Doctrine cannot lazy-load: each
-   costs a query whenever the entity is loaded. Measured page totals are 12-46
-   queries, so this matters less than expected; still worth caching GlobalOption
-   and its configs per store.
-3. **Session lock.** `PdoSessionHandler` with `lock_mode: 1` serialises a user's
-   parallel AJAX requests. Release the session early in read-only actions.
-4. **Hospital report-process page** (2.1 s): `processPathologicalReports()`
-   groups all 733k invoice particulars of the store on every view; give it a
-   date bound.
-5. **Undated list pages** (`?page=2` with no date) count and sort the store's
-   whole history: the sales-item list takes 8.6 s. `invoiceLists()` defaults to
-   today only when the request is empty; keep the default date on paging.
-6. **Remaining `MONTHNAME()/YEAR()/DATE_FORMAT()` filters** in Business (17),
-   Inventory (7), DoctorPrescription (5), Hospital admission (6): smaller
-   tables; same `SqlDateRange` rewrite.
-7. **Leading-wildcard searches** (`LIKE '%x%'`) on customer name/mobile and
-   invoice numbers: switch to prefix search or a FULLTEXT (ngram) index. Many of
-   them interpolate user input into SQL/DQL (an injection risk too): bind them.
-8. **Full-tenant loads:** Business invoice new/edit loads every customer of the
-   store as entities; Inventory `SalesItem findAll()` (also cross-tenant).
-9. **Server:** local `innodb_buffer_pool_size` is 128 MB for 15.6 GB of data;
-   check the live value (aim for 50-70% of RAM on a DB-only server) and turn on
-   the slow query log (`long_query_time = 1`) to find what this round missed.
+   head (0.23 s per sale); read it from `account_cash_flow_balance`. Customer
+   balance and stock re-sums can apply the change instead of re-summing.
+2. **Cash opening balance** (~0.26 s on hand cash / all account cash): sums all
+   of the store's cash rows before the date; read it from the cash flow
+   balance table.
+3. **HMS report count** (0.54 s): counts every matching invoice line of the
+   hospital when no date is given; a default date range would fix it, but that
+   changes what the page shows, so it needs a decision.
+4. **Session lock.** `PdoSessionHandler` with `lock_mode: 1` serialises a user's
+   parallel AJAX requests.
+5. **Leading-wildcard searches** (`LIKE '%x%'`) and interpolated SQL elsewhere
+   (customer autocomplete ~115 ms on store 101; other modules' search filters).
+6. **Server:** check live `innodb_buffer_pool_size` and turn on the slow query
+   log (`long_query_time = 1`).
+
+Measured and left alone: POS medicine search (22 ms), per-request user/store
+load (3.6 ms, 5 queries), `account_purchase` dropdowns (small table).
 
 Bugs found along the way (not changed): `productPurchaseStockSalesPriceReport`
 inflates sums (joins all sales items per purchase item);

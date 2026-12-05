@@ -17,6 +17,7 @@ use App\Medicine\Entity\MedicineSalesReturnInvoice;
 use App\Medicine\Entity\MedicineTransfer;
 use App\Restaurant\Entity\Invoice;
 use App\User\Entity\User;
+use App\Tool\Service\SkipScan;
 use Doctrine\ORM\EntityRepository;
 use App\Tool\Entity\GlobalOption;
 
@@ -177,6 +178,13 @@ class AccountSalesRepository extends EntityRepository
 
     public function getProcessModes($global)
     {
+        // a few index probes instead of grouping every sale of the store
+        $globalId = (int) (is_object($global) ? $global->getId() : $global);
+        $heads = SkipScan::distinctValues($this->getEntityManager()->getConnection(), 'account_sales', 'processHead', 'globalOption_id', $globalId);
+        if ($heads !== null) {
+            return array_map(fn ($head) => ['name' => $head], $heads);
+        }
+
         $qb = $this->createQueryBuilder('e');
         $qb->select('e.processHead as name');
         $qb->where("e.globalOption = :global")->setParameter('global', $global);
@@ -201,6 +209,23 @@ class AccountSalesRepository extends EntityRepository
 
 	public function getCreatedUsers($global)
     {
+        // the store's distinct creators by index probes, then just those users
+        $globalId = (int) (is_object($global) ? $global->getId() : $global);
+        $userIds = SkipScan::distinctValues($this->getEntityManager()->getConnection(), 'account_sales', 'createdBy_id', 'globalOption_id', $globalId);
+        if ($userIds !== null) {
+            $userIds = array_values(array_filter($userIds, fn ($id) => $id !== null));
+            if (!$userIds) {
+                return [];
+            }
+            return $this->getEntityManager()->createQueryBuilder()
+                ->select('u.id as id', 'p.name as name')
+                ->from(\App\User\Entity\User::class, 'u')
+                ->join('u.profile', 'p')
+                ->where('u.id IN (:ids)')->setParameter('ids', $userIds)
+                ->orderBy('u.username', 'ASC')
+                ->getQuery()->getArrayResult();
+        }
+
         $qb = $this->createQueryBuilder('e');
         $qb->select('u.id as id','p.name as name');
         $qb->join('e.createdBy','u');

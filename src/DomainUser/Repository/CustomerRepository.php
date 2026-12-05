@@ -8,6 +8,7 @@ use App\Inventory\Entity\Sales;
 use App\User\Entity\Profile;
 use App\User\Entity\User;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use App\Tool\Entity\GlobalOption;
 use App\Report\Entity\AppsApi;
 
@@ -678,6 +679,36 @@ class CustomerRepository extends EntityRepository
             return $entity;
         }
 
+    }
+
+    /**
+     * Fetch-joins Customer's three inverse one-to-one associations (account
+     * head, account vendor, medicine vendor). Doctrine cannot lazy-load an
+     * inverse one-to-one, so without this it runs 3 extra queries for every
+     * customer loaded: a customer select box over a 6.5k-customer store ran
+     * 19,474 queries (2.9 s). One-to-one, so the rows do not multiply.
+     */
+    public static function withInverseOneToOnes(QueryBuilder $qb, string $alias): QueryBuilder
+    {
+        return $qb
+            ->leftJoin($alias.'.accountHead', $alias.'_accountHead')->addSelect($alias.'_accountHead')
+            ->leftJoin($alias.'.accountVendor', $alias.'_accountVendor')->addSelect($alias.'_accountVendor')
+            ->leftJoin($alias.'.medicineVendor', $alias.'_medicineVendor')->addSelect($alias.'_medicineVendor');
+    }
+
+    /**
+     * The store's customers as ['id' => .., 'name' => ..] arrays, by name,
+     * for a select box. Same rows as findBy(['globalOption' => ..], ['name' =>
+     * 'ASC']) without hydrating each customer as an entity.
+     */
+    public function findIdNameList(GlobalOption $globalOption): array
+    {
+        return $this->createQueryBuilder('e')
+            ->select('e.id as id', 'e.name as name')
+            ->where('e.globalOption = :globalOption')->setParameter('globalOption', $globalOption->getId())
+            ->orderBy('e.name', 'ASC')
+            ->addOrderBy('e.id', 'ASC')
+            ->getQuery()->getArrayResult();
     }
 
     public function searchAutoComplete(GlobalOption $globalOption, $q, $type = 'NULL')

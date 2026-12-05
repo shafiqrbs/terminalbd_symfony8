@@ -312,12 +312,14 @@ class SalesRepository extends EntityRepository
 		$sql = "SELECT DATE_FORMAT(sales.created,'%M') as month , MONTH (sales.created) as monthId ,SUM(sales.total) AS total,SUM(sales.subTotal) AS subTotal,
                 SUM(sales.discount) AS discount,SUM(sales.vat) AS vat,SUM(sales.payment) AS receive,SUM(sales.due) AS due
                 FROM Sales as sales
-                WHERE sales.inventoryConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year
+                WHERE sales.inventoryConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY month ORDER BY monthId ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Done');
-		$stmt->bindValue('year', $year);
+		[$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+		$stmt->bindValue('rangeStart', $rangeStart);
+		$stmt->bindValue('rangeEnd', $rangeEnd);
 		$stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
         $arrays = [];
@@ -342,13 +344,14 @@ class SalesRepository extends EntityRepository
         $sql = "SELECT DATE_FORMAT(sales.created,'%d-%m-%Y') as date , DATE (sales.created) as dateId ,SUM(sales.total) AS total,SUM(sales.subTotal) AS subTotal,
                 SUM(sales.discount) AS discount,SUM(sales.vat) AS vat,SUM(sales.payment) AS receive,SUM(sales.due) AS due
                 FROM Sales as sales
-                WHERE sales.inventoryConfig_id = :config AND sales.process = :process AND MONTHNAME(sales.created) =:month  AND YEAR(sales.created) =:year
+                WHERE sales.inventoryConfig_id = :config AND sales.process = :process AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY date ORDER BY dateId ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Done');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
         $arrays = [];
@@ -369,12 +372,14 @@ class SalesRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT sales.salesBy_id as salesBy, MONTH (sales.created) as month,SUM(sales.total) AS total
                 FROM Sales as sales
-                WHERE sales.inventoryConfig_id = :inventoryConfig AND sales.process = :process  AND YEAR(sales.created) =:year
+                WHERE sales.inventoryConfig_id = :inventoryConfig AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY month , salesBy ORDER BY salesBy ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('inventoryConfig', $inventory);
         $stmt->bindValue('process', 'Done');
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;
@@ -393,12 +398,14 @@ class SalesRepository extends EntityRepository
 
 		$sql = "SELECT sales.salesBy_id as salesBy, MONTH (sales.created) as month, SUM(sales.total) AS total
                 FROM Sales as sales
-                WHERE sales.inventoryConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.inventoryConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd AND MONTH(sales.created) =:month
                 GROUP BY month , salesBy ORDER BY salesBy ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Done');
-		$stmt->bindValue('year', $year);
+		[$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+		$stmt->bindValue('rangeStart', $rangeStart);
+		$stmt->bindValue('rangeEnd', $rangeEnd);
 		$stmt->bindValue('month', $month);
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();

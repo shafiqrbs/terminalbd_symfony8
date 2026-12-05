@@ -133,12 +133,14 @@ class BusinessPurchaseRepository extends EntityRepository
 		$year = $data['year'] ?? $year;
 		$sql = "SELECT MONTH (purchase.created) as month,SUM(purchase.netTotal) AS total
                 FROM business_purchase as purchase
-                WHERE purchase.businessConfig_id = :config AND purchase.process = :process  AND YEAR(purchase.updated) =:year
+                WHERE purchase.businessConfig_id = :config AND purchase.process = :process  AND purchase.updated >= :rangeStart AND purchase.updated < :rangeEnd
                 GROUP BY month ORDER BY month ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Approved');
-		$stmt->bindValue('year', $year);
+		[$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+		$stmt->bindValue('rangeStart', $rangeStart);
+		$stmt->bindValue('rangeEnd', $rangeEnd);
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();
 		return $result;
@@ -157,12 +159,14 @@ class BusinessPurchaseRepository extends EntityRepository
         $month = $data['month'] ?? $month;
         $sql = "SELECT DAY (purchase.created) as day,SUM(purchase.netTotal) AS total
                 FROM business_purchase as purchase
-                WHERE purchase.businessConfig_id = :config AND purchase.process = :process  AND YEAR(purchase.updated) =:year AND MONTH (purchase.updated) =:month
+                WHERE purchase.businessConfig_id = :config AND purchase.process = :process  AND purchase.updated >= :rangeStart AND purchase.updated < :rangeEnd AND MONTH (purchase.updated) =:month
                 GROUP BY day ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Approved');
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt->bindValue('month', $month);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();

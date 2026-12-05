@@ -413,12 +413,14 @@ class BusinessInvoiceRepository extends EntityRepository
 		$year = $data['year'] ?? $year;
 		$sql = "SELECT MONTH (sales.created) as month,SUM(sales.total) AS total
                 FROM business_invoice as sales
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY month ORDER BY month ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Delivered');
-		$stmt->bindValue('year', $year);
+		[$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+		$stmt->bindValue('rangeStart', $rangeStart);
+		$stmt->bindValue('rangeEnd', $rangeEnd);
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();
 		return $result;
@@ -435,12 +437,14 @@ class BusinessInvoiceRepository extends EntityRepository
         $month = $data['month'] ?? $month;
         $sql = "SELECT DAY (sales.created) as day,SUM(sales.total) AS total
                 FROM business_invoice as sales
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.updated) =:year AND MONTH (sales.updated) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.updated >= :rangeStart AND sales.updated < :rangeEnd AND MONTH (sales.updated) =:month
                 GROUP BY day ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Delivered');
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt->bindValue('month', $month);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
@@ -624,12 +628,14 @@ class BusinessInvoiceRepository extends EntityRepository
 
         $sql = "SELECT sales.salesBy_id as salesBy, MONTH (sales.created) as month, SUM(sales.total) AS total
                 FROM business_invoice as sales
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd AND MONTH(sales.created) =:month
                 GROUP BY month , salesBy ORDER BY salesBy ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Delivered');
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt->bindValue('month', $month);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
@@ -764,13 +770,14 @@ class BusinessInvoiceRepository extends EntityRepository
         $sql = "SELECT DAY (sales.created) as day, SUM(salesItem.subTotal) AS total, salesItem.businessParticular_id as stockId  
                 FROM business_invoice_particular as salesItem
                 JOIN business_invoice as sales ON salesItem.businessInvoice_id = sales.id
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY day , salesItem.businessParticular_id  ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Delivered');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::monthNumber($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         $dailySalesArr = [];
@@ -782,13 +789,14 @@ class BusinessInvoiceRepository extends EntityRepository
         $sql = "SELECT SUM(salesItem.subTotal) AS total, salesItem.businessParticular_id as stockId  
                 FROM business_invoice_particular as salesItem
                 JOIN business_invoice as sales ON salesItem.businessInvoice_id = sales.id
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY salesItem.businessParticular_id";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Delivered');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::monthNumber($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         $salesItemTotal = [];
@@ -799,13 +807,14 @@ class BusinessInvoiceRepository extends EntityRepository
         $sql = "SELECT DAY (sales.created) as day,SUM(salesItem.subTotal) AS total 
                 FROM business_invoice_particular as salesItem
                 JOIN business_invoice as sales ON salesItem.businessInvoice_id = sales.id
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY day  ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Delivered');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::monthNumber($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         $dailyTotalSalesArr = [];
@@ -827,12 +836,13 @@ class BusinessInvoiceRepository extends EntityRepository
         $sql = "SELECT DAY (sales.created) as day, SUM(salesItem.quantity) AS total,SUM(salesItem.bonusQnt) AS bonus, salesItem.businessParticular_id as stockId  
                 FROM business_invoice_particular as salesItem
                 JOIN business_invoice as sales ON salesItem.businessInvoice_id = sales.id
-                WHERE sales.businessConfig_id = :config AND sales.process IN ($process)  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process IN ($process)  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY day , salesItem.businessParticular_id  ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::monthNumber($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         $dailySalesArr = [];
@@ -844,13 +854,14 @@ class BusinessInvoiceRepository extends EntityRepository
         $purchase = "SELECT DAY (sales.created) as day, SUM(salesItem.quantity) AS total,SUM(salesItem.bonusQuantity) AS bonus, salesItem.businessParticular_id as stockId  
                 FROM business_purchase_item as salesItem
                 JOIN business_purchase as sales ON salesItem.businessPurchase_id = sales.id
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY day , salesItem.businessParticular_id  ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($purchase);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Approved');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::monthNumber($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         $dailyPurchaseArr = [];
@@ -862,13 +873,14 @@ class BusinessInvoiceRepository extends EntityRepository
         $purchaseReturn = "SELECT DAY (sales.created) as day, SUM(salesItem.quantity) AS total, salesItem.businessParticular_id as stockId  
                 FROM business_purchase_return_item as salesItem
                 JOIN business_purchase_return as sales ON salesItem.businessPurchaseReturn_id = sales.id
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY day , salesItem.businessParticular_id  ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($purchaseReturn);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Approved');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::monthNumber($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         $dailyPurchaseReturnArr = [];
@@ -880,13 +892,14 @@ class BusinessInvoiceRepository extends EntityRepository
         $salesReturn = "SELECT DAY (sales.created) as day, SUM(salesItem.quantity) AS total,SUM(salesItem.bonusQuantity) AS bonus, salesItem.particular_id as stockId  
                 FROM business_invoice_return_item as salesItem
                 JOIN business_invoice_return as sales ON salesItem.invoiceReturn_id = sales.id
-                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.businessConfig_id = :config AND sales.process = :process  AND sales.created >= :rangeStart AND sales.created < :rangeEnd
                 GROUP BY day , salesItem.particular_id  ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($salesReturn);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Approved');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::monthNumber($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         $dailySalesReturnArr = [];
@@ -897,13 +910,14 @@ class BusinessInvoiceRepository extends EntityRepository
 
         $damage = "SELECT DAY (salesItem.created) as day, SUM(salesItem.quantity) AS total, salesItem.businessParticular_id as stockId  
                 FROM business_damage as salesItem
-                WHERE salesItem.businessConfig_id = :config AND salesItem.process = :process  AND YEAR(salesItem.created) =:year AND MONTH(salesItem.created) =:month
+                WHERE salesItem.businessConfig_id = :config AND salesItem.process = :process  AND salesItem.created >= :rangeStart AND salesItem.created < :rangeEnd
                 GROUP BY day , salesItem.businessParticular_id  ORDER BY day ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($damage);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Approved');
-        $stmt->bindValue('year', $year);
-        $stmt->bindValue('month', $month);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::monthNumber($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         $damageArr = [];

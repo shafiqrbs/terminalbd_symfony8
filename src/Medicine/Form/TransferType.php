@@ -35,7 +35,7 @@ class TransferType extends AbstractType
                 'choice_label' => 'name',
                 'attr'=>['class'=>'m-wrap span12 inputs select2'],
                 'constraints' =>[ new NotBlank(message: 'Please select customer name') ],
-                'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('wt')
+                'query_builder' => fn(EntityRepository $er) => \App\DomainUser\Repository\CustomerRepository::withInverseOneToOnes($er->createQueryBuilder('wt'), 'wt')
                     ->where("wt.status = 1")
                     ->andWhere("wt.globalOption =".$this->option->getId()),
             ]);

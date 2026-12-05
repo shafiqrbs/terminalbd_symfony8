@@ -62,7 +62,8 @@ class BusinessStoreLedgerController extends AbstractController
         $entities = $em->getRepository(\App\Business\Entity\BusinessStoreLedger::class)->invoiceLists($option,$data);
         $pagination = $this->paginate($entities);
         $stores = $this->em->getRepository(\App\Business\Entity\BusinessStore::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
-        $customers = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findBy(array('globalOption' => $global),array('name'=>"ASC"));
+        // the template uses id and name only: arrays, not 6k+ customer entities
+        $customers = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->findIdNameList($global);
         return $this->render('Business/BusinessStoreLedger/index.html.twig', array(
             'entities' => $pagination,
             'customers' => $customers,

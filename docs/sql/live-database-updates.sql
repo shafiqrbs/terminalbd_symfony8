@@ -27,6 +27,7 @@
 --   5. Cash flow ledger backfill, per store                     (writes data)
 --   6. Medicine stock ledger opening rows                       (writes data)
 --   7. Query speed indexes, round 2           (Version20261206090000)
+--   8. Hospital list / filter indexes         (Version20261207090000)
 --
 -- New database changes go at the end of this file as the next numbered step.
 -- =============================================================================
@@ -81,7 +82,14 @@ FROM (SELECT 'AccountCash' tbl, 'IDX_AC_OPTION_METHOD_UPDATED' idx
       UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_UPDATED_CODE'
       UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_CREATEDBY'
       UNION ALL SELECT 'Customer', 'IDX_CUST_OPTION_MOBILE'
-      UNION ALL SELECT 'Customer', 'IDX_CUST_OPTION_CUSTOMERID') t;
+      UNION ALL SELECT 'Customer', 'IDX_CUST_OPTION_CUSTOMERID') t
+UNION ALL
+SELECT CONCAT('step 8: ', t.tbl, '.', t.idx),
+       EXISTS (SELECT 1 FROM information_schema.STATISTICS s
+               WHERE s.TABLE_SCHEMA = DATABASE() AND s.TABLE_NAME = t.tbl AND s.INDEX_NAME = t.idx)
+FROM (SELECT 'hms_invoice_particular' tbl, 'IDX_HIP_INVOICE_PARTICULAR' idx
+      UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_ASSIGN_MODE'
+      UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_REFERRED_MODE') t;
 
 -- migrations already recorded
 SELECT version, executed_at FROM doctrine_migration_versions
@@ -672,3 +680,28 @@ ALTER TABLE Customer ADD INDEX IDX_CUST_OPTION_CUSTOMERID (globalOption_id, cust
 -- 7i. Record the migration as run
 INSERT IGNORE INTO doctrine_migration_versions (version, executed_at, execution_time)
 VALUES ('DoctrineMigrations\\Version20261206090000', NOW(), 0);
+
+
+-- =============================================================================
+-- 8. Hospital list / filter indexes (query speed, round 2 follow-up)
+-- -----------------------------------------------------------------------------
+-- The lab report list counted the hospital's invoice lines through the
+-- one-column invoice index, and the doctor filter dropdowns on the invoice
+-- list grouped every invoice of the hospital from the table rows.
+-- Measured on a copy of live data (largest hospital): report list count
+-- 0.81 s -> 0.61 s, page query 0.89 s -> 0.14 s (with the code change);
+-- doctor dropdowns 0.43 s -> 0.17 s and 0.37 s -> 0.15 s.
+-- Full figures: docs/plans/query-performance.md (migration Version20261207090000).
+-- Built online (INPLACE, LOCK=NONE). Changes data: no.
+-- Time: under 2 s locally (0.6M + 0.3M rows). Disk: +36 MB.
+-- Error 1061 "Duplicate key name" = already there; go to the next one.
+-- Check: step 0 lists each index with done = 1.
+-- =============================================================================
+
+ALTER TABLE hms_invoice_particular ADD INDEX IDX_HIP_INVOICE_PARTICULAR (hmsInvoice_id, particular_id), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE hms_invoice ADD INDEX IDX_HI_CONFIG_ASSIGN_MODE (hospitalConfig_id, assignDoctor_id, invoiceMode), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE hms_invoice ADD INDEX IDX_HI_CONFIG_REFERRED_MODE (hospitalConfig_id, referredDoctor_id, invoiceMode), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- Record the migration as run
+INSERT IGNORE INTO doctrine_migration_versions (version, executed_at, execution_time)
+VALUES ('DoctrineMigrations\\Version20261207090000', NOW(), 0);

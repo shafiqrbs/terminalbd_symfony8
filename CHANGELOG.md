@@ -61,12 +61,27 @@ Each entry is written in English first, then in Bangla.
   - Prod Doctrine query and result cache use cache pools (`config/packages/doctrine.yaml`); before, DQL was parsed again on every request.
 - Hospital invoice search: the created and released date filters use a date range instead of `LIKE 'Y-m-d%'`; the employee filter list is sorted by name.
 
+- Query speed, round 2 (largest store, median of 3 loads; details in `docs/plans/query-performance.md`): HMS report process 2.1 s → 0.63 s; Account sales list 0.50 s → 0.06 s; Medicine sales and sales-item lists `?page=2` 0.33 s and 8.7 s → about 0.02 s; All account cash 0.62 s → 0.33 s; Hand cash 0.42 s → 0.29 s; HMS invoice list 0.68 s → 0.49 s.
+  - Account sales "process head" and "created by" dropdowns read the store's distinct values by index probes (new `App\Tool\Service\SkipScan`) instead of grouping every sale.
+  - Cash list count filters `transactionMethod` directly instead of through a join.
+  - HMS report list pages without `DISTINCT`; its test dropdown is sorted by test code.
+  - Business invoice new/edit loads customers (id and name only) just for the distribution form, which is the only one that lists them (store 98: 0.53 s → 0.04 s).
+  - 27 more raw SQL reports in Business, Inventory, DoctorPrescription, Hospital and Restaurant filter by a date range instead of `YEAR()` / `MONTHNAME()` / `MONTH()` (new `SqlDateRange::monthNumber()`).
+  - 3 hospital indexes (migration `Version20261207090000`, step 8 of `docs/sql/live-database-updates.sql`).
+
+- Business module speed (store 98, 6.5k customers): Accounting → Business → Sales receive 2.9 s / 19,474 queries → 0.67 s / 19 queries; Business store list and store ledger 0.65 s → 0.07 s; Sales DSR report 0.80 s → 0.28 s.
+  - Customer select boxes in 7 forms load each customer's account head and vendors in the same query (`CustomerRepository::withInverseOneToOnes()`); before, each customer cost 3 more queries.
+  - Store, store-ledger and report customer lists, and the invoice customer list, load only id and name (`CustomerRepository::findIdNameList()`).
+
 #### Fixed
 
 - Approving a balance transfer no longer fails with "Undefined property `$branches`": the unused branch code was removed from `AccountBalanceTransfer` and its cash and transaction writers.
 - Cash Flow Ledger: the type filter now applies to the summary tables' receive and payment too (it used to apply only to an account's ledger).
 
 - Hospital invoice search: giving both a created and a released date no longer lets the second overwrite the first (they shared one `:created` parameter).
+
+- Medicine sales and sales-item lists: going to page 2 of the default (today's) list no longer drops the date and lists the store's whole history.
+- Medicine sales search: invoice, name, mobile, process and amount are passed as bound parameters instead of being pasted into the query (SQL injection).
 
 #### Verified
 
@@ -82,6 +97,10 @@ Each entry is written in English first, then in Bangla.
 - Backfill dry run for one store: 16,041 medicines, 2.4 million rows, and only 22 needing a reconcile row. Mapping check: 340 entities valid; `lint:container` OK.
 - Cash flow ledger: stores 154, 303, 86 and 119 backfilled with every ledger equal to AccountCash and nothing to reconcile; 14 write tests (add, edit, move, delete, cascade, reverse) passed inside a rolled-back transaction; a second writer waits for the ledger lock and reads the right opening. Store 154's Cash Overview gives the same totals as before (1,526,220).
 - Query speed round: every changed page gives the same HTML as before (except the hospital employee list, now sorted by name); the new opening-balance code equals the old one in 1,104 checks on the 6 largest stores (0 differences); old and new date-range SQL return the same rows; the binlog shows no data written by the test runs; mapping check 342 valid; the schema diff lists none of the new indexes.
+
+- Query speed round 2: every measured page gives the same HTML as round 1, except the Medicine `?page=2` pages (now today's list) and the HMS report (same lines; line order inside one invoice and the test dropdown order). The new dropdowns equal the old queries on the 60 largest stores. Mapping check: 342 entities valid; `lint:container` OK.
+
+- Business module: all 70 read-only Business pages render the same HTML as before apart from the order of same-name customers and the DSR executive list (now by name); the binlog showed no writes while loading them.
 
 ### বাংলা
 
@@ -139,12 +158,27 @@ Each entry is written in English first, then in Bangla.
   - প্রোডাকশনে Doctrine-এর কোয়েরি ও রেজাল্ট ক্যাশ এখন ক্যাশ পুল ব্যবহার করে (`config/packages/doctrine.yaml`); আগে প্রতিটি রিকোয়েস্টে DQL আবার পার্স হতো।
 - Hospital ইনভয়েস খোঁজা: তৈরি ও রিলিজের তারিখের ফিল্টার এখন `LIKE 'Y-m-d%'`-এর বদলে তারিখের সীমা ব্যবহার করে; কর্মচারীর তালিকা নাম অনুযায়ী সাজানো।
 
+- কোয়েরি গতি, দ্বিতীয় ধাপ (সবচেয়ে বড় দোকান, ৩ বার লোডের মধ্যমা; বিস্তারিত `docs/plans/query-performance.md`-এ): HMS report process ২.১ → ০.৬৩ সেকেন্ড; Account sales তালিকা ০.৫০ → ০.০৬ সেকেন্ড; Medicine বিক্রয় ও বিক্রয়-আইটেম তালিকার `?page=2` ০.৩৩ ও ৮.৭ সেকেন্ড → প্রায় ০.০২ সেকেন্ড; All account cash ০.৬২ → ০.৩৩ সেকেন্ড; Hand cash ০.৪২ → ০.২৯ সেকেন্ড; HMS ইনভয়েস তালিকা ০.৬৮ → ০.৪৯ সেকেন্ড।
+  - Account sales-এর "process head" ও "created by" ড্রপডাউন এখন সব বিক্রয় গ্রুপ না করে ইনডেক্সে খুঁজে দোকানের আলাদা মানগুলো পড়ে (নতুন `App\Tool\Service\SkipScan`)।
+  - ক্যাশ তালিকার গণনা join ছাড়াই সরাসরি `transactionMethod` দিয়ে ফিল্টার করে।
+  - HMS রিপোর্ট তালিকা `DISTINCT` ছাড়া পেজ করে; টেস্টের ড্রপডাউন টেস্ট কোড অনুযায়ী সাজানো।
+  - Business ইনভয়েস new/edit শুধু distribution ফর্মে (একমাত্র যেটিতে তালিকা আছে) কাস্টমার লোড করে, তাও শুধু id ও নাম (দোকান ৯৮: ০.৫৩ → ০.০৪ সেকেন্ড)।
+  - Business, Inventory, DoctorPrescription, Hospital ও Restaurant-এর আরও ২৭টি SQL রিপোর্ট `YEAR()` / `MONTHNAME()` / `MONTH()`-এর বদলে তারিখের সীমা দিয়ে ফিল্টার করে (নতুন `SqlDateRange::monthNumber()`)।
+  - হাসপাতালের ৩টি ইনডেক্স (মাইগ্রেশন `Version20261207090000`, `docs/sql/live-database-updates.sql`-এর ধাপ ৮)।
+
+- Business মডিউলের গতি (দোকান ৯৮, ৬,৫০০ কাস্টমার): Accounting → Business → Sales receive ২.৯ সেকেন্ড / ১৯,৪৭৪ কোয়েরি → ০.৬৭ সেকেন্ড / ১৯ কোয়েরি; Business store তালিকা ও store ledger ০.৬৫ → ০.০৭ সেকেন্ড; Sales DSR রিপোর্ট ০.৮০ → ০.২৮ সেকেন্ড।
+  - ৭টি ফর্মের কাস্টমার সিলেক্ট বক্স প্রতিটি কাস্টমারের অ্যাকাউন্ট হেড ও ভেন্ডর একই কোয়েরিতে লোড করে (`CustomerRepository::withInverseOneToOnes()`); আগে প্রতিটি কাস্টমারে আরও ৩টি কোয়েরি লাগত।
+  - Store, store ledger ও রিপোর্টের কাস্টমার তালিকা এবং ইনভয়েসের কাস্টমার তালিকা শুধু id ও নাম লোড করে (`CustomerRepository::findIdNameList()`)।
+
 #### সংশোধন
 
 - ব্যালেন্স ট্রান্সফার অনুমোদন করলে আর "Undefined property `$branches`" ত্রুটি হয় না: `AccountBalanceTransfer` এবং তার ক্যাশ ও ট্রানজ্যাকশন লেখার কোড থেকে অব্যবহৃত ব্রাঞ্চ কোড সরানো হয়েছে।
 - Cash Flow Ledger: ধরন ফিল্টার এখন সারসংক্ষেপ টেবিলের জমা ও খরচেও কাজ করে (আগে শুধু একটি হিসাবের লেজারে কাজ করত)।
 
 - Hospital ইনভয়েস খোঁজা: তৈরি ও রিলিজ দুই তারিখ দিলে দ্বিতীয়টি আর প্রথমটিকে মুছে দেয় না (দুটি একই `:created` প্যারামিটার ব্যবহার করত)।
+
+- Medicine বিক্রয় ও বিক্রয়-আইটেম তালিকা: ডিফল্ট (আজকের) তালিকার দ্বিতীয় পেজে গেলে আর তারিখ বাদ পড়ে দোকানের পুরো ইতিহাস দেখায় না।
+- Medicine বিক্রয় খোঁজা: ইনভয়েস, নাম, মোবাইল, প্রসেস ও অঙ্ক এখন কোয়েরিতে সরাসরি না বসিয়ে প্যারামিটার হিসেবে পাঠানো হয় (SQL injection)।
 
 #### যাচাই
 
@@ -160,6 +194,9 @@ Each entry is written in English first, then in Bangla.
 - একটি স্টোরের ব্যাকফিল ড্রাই রান: ১৬,০৪১টি ওষুধ, ২৪ লাখ সারি; মাত্র ২২টি ওষুধে `reconcile` সারি দরকার। ম্যাপিং যাচাই: ৩৪০টি এনটিটি বৈধ; `lint:container` ঠিক আছে।
 - ক্যাশ ফ্লো লেজার: ১৫৪, ৩০৩, ৮৬ ও ১১৯ নম্বর দোকানে ব্যাকফিল করা হয়েছে, প্রতিটি লেজার AccountCash-এর সমান এবং মেলানোর কিছু নেই; রোলব্যাক করা ট্রানজ্যাকশনে ১৪টি লেখার পরীক্ষা (যোগ, সম্পাদনা, স্থানান্তর, মোছা, ক্যাসকেড, রিভার্স) পাস করেছে; দ্বিতীয় জন লেজারের লকের জন্য অপেক্ষা করে এবং সঠিক শুরুর পরিমাণ পড়ে। ১৫৪ নম্বর দোকানের Cash Overview আগের মতোই একই মোট দেখায় (১,৫২৬,২২০)।
 - কোয়েরি গতির কাজ: বদলানো প্রতিটি পেজ আগের মতো একই HTML দেয় (শুধু হাসপাতালের কর্মচারী তালিকা এখন নাম অনুযায়ী সাজানো); নতুন শুরুর ব্যালেন্সের কোড ৬টি বড় দোকানে ১,১০৪টি যাচাইয়ে পুরনোটির সমান (০টি পার্থক্য); পুরনো ও নতুন তারিখ-সীমার SQL একই সারি দেয়; binlog-এ পরীক্ষা চালানোর সময় কোনো ডেটা লেখা হয়নি; ম্যাপিং যাচাই ৩৪২টি বৈধ; স্কিমা ডিফে নতুন কোনো ইনডেক্স নেই।
+
+- কোয়েরি গতির দ্বিতীয় ধাপ: মাপা প্রতিটি পেজ প্রথম ধাপের মতো একই HTML দেয়, শুধু Medicine-এর `?page=2` পেজ (এখন আজকের তালিকা) এবং HMS রিপোর্ট (একই লাইন; একটি ইনভয়েসের ভেতরের লাইনের ক্রম ও টেস্ট ড্রপডাউনের ক্রম) ছাড়া। নতুন ড্রপডাউন ৬০টি বড় দোকানে আগের কোয়েরির সমান। ম্যাপিং যাচাই: ৩৪২টি এনটিটি বৈধ; `lint:container` ঠিক আছে।
+- Business মডিউল: পড়ার জন্য ৭০টি Business পেজ আগের মতো একই HTML দেয়, শুধু একই নামের কাস্টমারের ক্রম ও DSR-এর executive তালিকা (এখন নাম অনুযায়ী) ছাড়া; লোড করার সময় binlog-এ কোনো লেখা দেখা যায়নি।
 
 
 ## 2026-12-01

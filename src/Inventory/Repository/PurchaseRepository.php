@@ -332,12 +332,14 @@ class PurchaseRepository extends EntityRepository
 		$year = $data['year'] ?? $year;
 		$sql = "SELECT MONTH (purchase.created) as month,SUM(purchase.totalAmount) AS total
                 FROM Purchase as purchase
-                WHERE purchase.inventoryConfig_id = :config AND purchase.process = :process  AND YEAR(purchase.updated) =:year
+                WHERE purchase.inventoryConfig_id = :config AND purchase.process = :process  AND purchase.updated >= :rangeStart AND purchase.updated < :rangeEnd
                 GROUP BY month ORDER BY month ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Approved');
-		$stmt->bindValue('year', $year);
+		[$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+		$stmt->bindValue('rangeStart', $rangeStart);
+		$stmt->bindValue('rangeEnd', $rangeEnd);
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();
 		return $result;
