@@ -220,9 +220,9 @@ Open in Business:
   store's whole history; a default date range needs a decision.
 - Report pages `product-vendor-stock-sales` and `product-brand-stock-sales-price`
   return 500: `productPurchaseStockSalesPriceReport()` does not exist.
-- GET routes that write (do not crawl them): `/business/stock/all-stock-delete`
-  **deletes every product of the store on a plain GET** (no CSRF check),
-  `/business/invoice/new`, `/business/purchase/new`, `/business/fuelpump/new`,
+- `/business/stock/all-stock-delete` deleted every product of the store on a
+  plain GET; fixed 2026-12-05: POST only, CSRF token, confirm, `ROLE_DOMAIN`.
+- GET routes that still write (do not crawl them): `/business/invoice/new`, `/business/purchase/new`, `/business/fuelpump/new`,
   `/business/vendor-stock/new`, `/business/invoice/delete/empty-invoice`,
   `/business/category/category-sorted`, `/business/stock-reset`,
   `/business/group/invoice/approved|revised`, `/business/invoice/commission-process`,

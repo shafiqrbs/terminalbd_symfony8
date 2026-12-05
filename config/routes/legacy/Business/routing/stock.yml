@@ -8,6 +8,7 @@ business_allstock_delete:
     path: /all-stock-delete
     defaults:
         _controller: 'App\Business\Controller\StockController::allStockDeleteAction'
+    methods: POST
 business_stock_shortlist:
     path: /short-list
     defaults:

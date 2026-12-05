@@ -480,13 +480,34 @@ class StockController extends AbstractController
 
     }
 
-    public function allStockDeleteAction()
+    /**
+     * Deletes every product of the store. POST only, with a CSRF token from
+     * the confirm form on the stock list: it used to run on a plain GET link,
+     * so any request to the URL (a prefetch, an <img> tag, a crawler) wiped
+     * the store's products.
+     */
+    #[IsGranted('ROLE_DOMAIN')]
+    public function allStockDeleteAction(Request $request)
     {
-        $config = $this->getUser()->getGlobalOption()->getBusinessConfig()->getId();
-        $em = $this->em;
-        $account = $em->createQuery('DELETE App\Business\Entity\BusinessParticular e WHERE e.businessConfig = '.$config);
-        if(!empty($account)){
-            $account->execute();
+        if (!$this->isCsrfTokenValid('business_allstock_delete', (string) $request->request->get('_token'))) {
+            $this->requestStack->getSession()->getFlashBag()->add(
+                'notice', 'The delete request has expired. Please try again'
+            );
+            return $this->redirect($this->generateUrl('business_stock'));
+        }
+
+        $config = $this->getUser()->getGlobalOption()->getBusinessConfig();
+        try {
+            $this->em->createQuery('DELETE App\Business\Entity\BusinessParticular e WHERE e.businessConfig = :config')
+                ->setParameter('config', $config)
+                ->execute();
+            $this->requestStack->getSession()->getFlashBag()->add(
+                'success', 'All stock items have been deleted'
+            );
+        } catch (ForeignKeyConstraintViolationException $e) {
+            $this->requestStack->getSession()->getFlashBag()->add(
+                'notice', 'Stock items are used by sales or purchases and cannot be deleted'
+            );
         }
         return $this->redirect($this->generateUrl('business_stock'));
     }
