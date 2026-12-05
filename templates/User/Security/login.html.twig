@@ -10,12 +10,14 @@
                 <img src="{{ asset('assets/img/logo.png') }}" alt="Terminalbd" />
             </div>
             <h2>Run your whole business from one place</h2>
-            <p>Sales, purchase, stock, accounting, hospital and HR, in one connected system.</p>
+            <p>Medicine POS, restaurant POS, trading, hospital, prescription and accounting, in one connected system.</p>
             <ul class="tb-login-modules">
-                <li><i class="icon-shopping-cart"></i> Inventory &amp; Sales</li>
-                <li><i class="icon-bar-chart"></i> Accounting</li>
+                <li><i class="icon-medkit"></i> Medicine POS</li>
+                <li><i class="icon-food"></i> Restaurant POS</li>
                 <li><i class="icon-plus-sign"></i> Hospital &amp; Diagnostic</li>
-                <li><i class="icon-group"></i> HR &amp; Payroll</li>
+                <li><i class="icon-briefcase"></i> Trading Business</li>
+                <li><i class="icon-stethoscope"></i> Prescription</li>
+                <li><i class="icon-bar-chart"></i> Accounting</li>
             </ul>
         </aside>
 
@@ -72,7 +74,14 @@
                     {{ 'security.login.submit'|trans }} <i class="icon-arrow-right"></i>
                 </button>
             </form>
-            <div class="tb-login-copy">{{ "now"|date('Y') }} &copy; Terminalbd.com</div>
+            <address class="tb-login-contact">
+                <strong>POSKeeper</strong>
+                <span><i class="icon-map-marker"></i> House No: 18, Road No: 3, Block-G, Zoo Road,<br>Mirpur-1, Dhaka-1216, Bangladesh</span>
+                <span><i class="icon-phone"></i> <a href="https://wa.me/8801828148148" target="_blank" rel="noopener" title="Chat on WhatsApp">01828148148</a>, <a href="https://wa.me/8801323845836" target="_blank" rel="noopener" title="Chat on WhatsApp">01323845836</a> <small>(WhatsApp)</small></span>
+                <span><i class="icon-envelope"></i> <a href="mailto:info@poskeeper.com">info@poskeeper.com</a></span>
+                <span><i class="icon-globe"></i> <a href="https://poskeeper.com" target="_blank" rel="noopener">poskeeper.com</a></span>
+            </address>
+            <div class="tb-login-copy">&copy; 2018–{{ "now"|date('Y') }} Terminalbd.com</div>
         </section>
     </div>
 </div>

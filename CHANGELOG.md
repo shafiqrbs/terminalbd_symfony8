@@ -3,6 +3,30 @@
 Each entry is written in English first, then in Bangla.
 প্রতিটি পরিবর্তন প্রথমে ইংরেজিতে, তারপর বাংলায় লেখা হয়েছে।
 
+## 2026-12-06
+
+### English
+
+#### Changed
+
+- Login page (`templates/User/Security/login.html.twig`, `public/assets/css/login-modern.css`):
+  - The module tiles are now Medicine POS, Restaurant POS, Hospital & Diagnostic, Trading Business, Prescription and Accounting, in three rows. The line under the heading lists the same modules.
+  - The logo is centred in the blue panel.
+  - The two sides line up: the logo starts level with "Sign in", and the last row of tiles ends level with the copyright line.
+  - The POSKeeper contact block sits under the login button: address, phone numbers, email and website. The numbers open a WhatsApp chat, the email opens the mail app and the website opens in a new tab.
+  - The copyright reads "© 2018–<current year> Terminalbd.com".
+
+### বাংলা
+
+#### পরিবর্তন
+
+- লগইন পেজ (`templates/User/Security/login.html.twig`, `public/assets/css/login-modern.css`):
+  - মডিউলের টাইলগুলো এখন তিন সারিতে: Medicine POS, Restaurant POS, Hospital & Diagnostic, Trading Business, Prescription ও Accounting। শিরোনামের নিচের লাইনেও একই মডিউলগুলোর নাম আছে।
+  - লোগো নীল প্যানেলের মাঝখানে বসানো হয়েছে।
+  - দুই পাশ এখন সমান রেখায়: লোগো "Sign in"-এর সমান উচ্চতায় শুরু হয়, আর টাইলের শেষ সারি কপিরাইট লাইনের সমান রেখায় শেষ হয়।
+  - লগইন বাটনের নিচে POSKeeper-এর যোগাযোগের তথ্য: ঠিকানা, ফোন নম্বর, ইমেইল ও ওয়েবসাইট। নম্বরে ক্লিক করলে WhatsApp চ্যাট খোলে, ইমেইলে ক্লিক করলে মেইল অ্যাপ খোলে, আর ওয়েবসাইট নতুন ট্যাবে খোলে।
+  - কপিরাইট এখন "© 2018–<চলতি বছর> Terminalbd.com"।
+
 ## 2026-12-05
 
 ### English
