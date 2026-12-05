@@ -19,6 +19,8 @@
     <script src="{{ asset('assets/plugins/jquery-2.2.4.min.js') }}"></script>
     <script src="{{ asset('bundles/fosjsrouting/js/router.js') }}"></script>
     <script src="{{ path('fos_js_routing_js', {"callback": "fos.Router.setData"}) }}"></script>
+    <script>window.writeGuard = {token: {{ csrf_token('write_guard')|json_encode|raw }}, base: {{ app.request.baseUrl|json_encode|raw }}, patterns: {{ write_guard_patterns()|json_encode|raw }}};</script>
+    <script src="{{ asset('assets/js/write-guard.js') }}"></script>
 
     <link rel="stylesheet" href="{{ asset('assets/plugins/bootstrap/css/bootstrap.min.css') }}"/>
     

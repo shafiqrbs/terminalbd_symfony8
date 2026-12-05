@@ -222,12 +222,20 @@ Open in Business:
   return 500: `productPurchaseStockSalesPriceReport()` does not exist.
 - `/business/stock/all-stock-delete` deleted every product of the store on a
   plain GET, and `/business/stock-reset` rewrote every product's totals; both fixed 2026-12-05: POST only, CSRF token, confirm, `ROLE_DOMAIN`.
-- GET routes that still write (do not crawl them): `/business/invoice/new`, `/business/purchase/new`, `/business/fuelpump/new`,
-  `/business/vendor-stock/new`, `/business/invoice/delete/empty-invoice`,
-  `/business/category/category-sorted`,
-  `/business/group/invoice/approved|revised`, `/business/invoice/commission-process`,
-  inline-update and barcode routes, `/business/distribution-return/`,
-  `/business/report/stock-item-report` (calls `remainingStock()`).
+- All other Business GET routes that wrote (80, including per-record deletes,
+  approvals and status toggles under `{id}` URLs, which the first screen
+  skipped) now need the `write_guard` CSRF token: `App\Security\WriteRouteGuard`
+  lists them, `public/assets/js/write-guard.js` (loaded by base.html.twig) adds
+  the token to same-origin AJAX as `X-CSRF-Token` and turns clicks on plain
+  links into token POSTs. Verified: all 80 refuse GET, bad header and bad POST
+  token and pass with the real token; two real actions run end to end; the
+  binlog showed no writes. A new route that writes on GET must be added to
+  that list (or made POST-only).
+- Not guarded on purpose: invoice edit (`/business/invoice/{id}/edit`) is the
+  edit page, but opening it sets the invoice back to "Created" and re-applies
+  its stock - so its "Done/Delivered → show page" redirect never fires. Looks
+  like a bug; needs a decision. The accounting purchase/sales create and update
+  actions only write after a submitted form, which has its own CSRF token.
 
 ## Still open, by impact
 
