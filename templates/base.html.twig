@@ -905,6 +905,10 @@
 
 </style>
 <link rel="stylesheet" href="{{ asset('assets/css/theme-modern.css') }}"/>
+{# report pages (any URL with /report): PDF + Print buttons and today in empty date filters #}
+{% if '/report' in app.request.pathInfo %}
+<script src="{{ asset('assets/js/report-export.js') }}" data-pdf-url="{{ path('report_pdf') }}" data-token="{{ csrf_token('report_pdf') }}" data-add-buttons></script>
+{% endif %}
 <div id="print-container" style="display:none"><div id="print-area"></div></div>
 </body>
 </html>

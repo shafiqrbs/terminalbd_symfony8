@@ -1,0 +1,56 @@
+/* Report PDFs (App\Report\Pdf\ReportPdf, wkhtmltopdf). Plain, printable
+   version of the admin theme: dark text, light rules, coloured header rows.
+   The PDF HTML keeps only class/colspan/rowspan/align, so style by class. */
+*{ box-sizing: border-box; }
+body{ margin: 0; color: #1f2937; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10px; line-height: 1.4; }
+p{ margin: 0 0 2px; }
+h1, h2, h3, h4, h5, h6{ margin: 0 0 6px; font-size: 13px; }
+.text-right, [align="right"]{ text-align: right; }
+.text-center, [align="center"], center{ text-align: center; }
+.text-left{ text-align: left; }
+.pull-right{ float: right; }
+.pull-left{ float: left; }
+.hidden, .hide, .no-print, .hidden-print{ display: none; }
+
+/* title block: company + report name, printed / date column */
+.print-header, .tb-pdf-title{ margin: 0 0 8px; padding: 0 0 6px; border-bottom: 2px solid #2563eb; text-align: center; }
+.row{ display: block; width: 100%; }
+.row:after{ content: ""; display: table; clear: both; }
+.col-md-4{ float: left; width: 33.33%; }
+.col-md-6{ float: left; width: 50%; }
+.col-md-3{ float: left; width: 25%; }
+.col-md-12{ width: 100%; }
+.col-md-4.text-center p:first-child strong, .print-header p:first-child strong{ font-size: 14px; text-transform: uppercase; }
+.col-md-4.text-center p + p, .print-header p + p{ color: #475569; font-size: 10px; text-transform: uppercase; }
+
+/* tables */
+table{ width: 100%; margin: 0 0 10px; border-collapse: collapse; page-break-inside: auto; }
+thead{ display: table-header-group; }
+tr{ page-break-inside: avoid; }
+th, td{ padding: 4px 6px; border: 1px solid #d5dce5; vertical-align: middle; }
+th{ background: #f1f5f9; font-weight: bold; }
+tbody tr:nth-child(even) td{ background: #f8fafc; }
+tr.head-blue th{ background: #2563eb; color: #fff; }
+tr.head-green th{ background: #16a34a; color: #fff; }
+tr.head-grey th, tr.head-gray th{ background: #64748b; color: #fff; }
+tr.head-yellow th{ background: #f59e0b; color: #fff; }
+tr.head-purple th{ background: #7c3aed; color: #fff; }
+tr.head-red th{ background: #dc2626; color: #fff; }
+tr.head-feroza th{ background: #0d9488; color: #fff; }
+tr.footer-gray th, tr.footer-gray td{ background: #334155; color: #fff; font-weight: bold; }
+tr.footer-green th, tr.footer-green td{ background: #16a34a; color: #fff; font-weight: bold; }
+td.text-right, th.text-right{ white-space: nowrap; }
+
+/* admin-panel report pages (theme-modern) */
+.portlet-title{ margin: 0 0 6px; padding: 0 0 4px; border-bottom: 2px solid #2563eb; font-size: 12px; font-weight: bold; }
+.label, .badge{ padding: 0 4px; border: 1px solid #d5dce5; border-radius: 2px; }
+
+/* title rows: the empty spacer column goes, the report name is centred and
+   the printed / date column sits under it on the right */
+.row .col-md-4:empty{ display: none; }
+.row .col-md-4.text-center{ float: none; width: 100%; }
+.row .col-md-4.text-right{ float: none; width: 100%; color: #475569; font-size: 9px; }
+th{ text-align: left; }
+th.text-right{ text-align: right; }
+th.text-center, th[colspan]{ text-align: center; }
+tbody th[colspan]{ background: #f1f5f9; color: #1f2937; text-align: left; text-transform: uppercase; font-size: 9px; letter-spacing: .3px; }

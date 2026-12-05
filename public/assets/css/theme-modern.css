@@ -4556,3 +4556,44 @@ html[data-style] body .dialogModal .tb-cashflow-modal-bar{
     justify-content: flex-end;
     margin: 0 0 8px;
 }
+
+/* ==========================================================================
+   Report PDF / Print buttons (public/assets/js/report-export.js)
+   Added to the page header of every admin report page (URL with /report).
+   Print shows only the cleaned report copy (#tb-report-print).
+   ========================================================================== */
+html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions{
+    display: inline-flex !important;
+    gap: 4px;
+    margin-left: 6px;
+}
+html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 10px !important;
+    border: 1px solid var(--tb-border-2) !important;
+    border-radius: 2px !important;
+    background: #fff !important;
+    color: var(--tb-text-2) !important;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 22px;
+}
+html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn:hover{
+    border-color: var(--tb-primary) !important;
+    color: var(--tb-primary) !important;
+}
+html[data-style] body .page-content ul.breadcrumb > li.tb-report-actions > .btn.is-busy{
+    opacity: .6;
+    pointer-events: none;
+}
+#tb-report-print{ display: none; }
+@media print{
+    html.tb-printing-report body > *:not(#tb-report-print){ display: none !important; }
+    html.tb-printing-report #tb-report-print{ display: block !important; }
+    html.tb-printing-report body{ background: #fff !important; }
+    #tb-report-print .tb-pdf-title{ margin: 0 0 8px; text-align: center; }
+    #tb-report-print .tb-pdf-title strong{ font-size: 15px; text-transform: uppercase; }
+}

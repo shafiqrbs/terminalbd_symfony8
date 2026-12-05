@@ -60,14 +60,9 @@
 
 {% block javascriptBlock %}
 {% endblock %}
+{# PDF / Print buttons (report-export.js) and today in empty date filters #}
+<script src="{{ asset('assets/js/report-export.js') }}" data-pdf-url="{{ path('report_pdf') }}" data-token="{{ csrf_token('report_pdf') }}"></script>
 <script>
-    $('.print').click(function () {
-        $('#print-area').kinziPrint({
-            importCSS: true,
-           // header: $('.print-header-content').html(),
-           // footer: $('.print-footer-content').html()
-        });
-    });
     function goBack() {
         window.history.back();
     }

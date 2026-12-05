@@ -1,3 +1,6 @@
 report_controllers:
     resource: '../../../../src/Report/Controller/ReportController.php'
     type: attribute
+report_pdf_controller:
+    resource: '../../../../src/Report/Controller/ReportPdfController.php'
+    type: attribute

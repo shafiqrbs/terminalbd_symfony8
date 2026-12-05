@@ -105,6 +105,14 @@ html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print{
     text-transform: none;
     cursor: pointer;
 }
+html body.body ul.ruby-menu > li.ruby-menu-right{
+    display: flex;
+    gap: 6px;
+}
+html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print.is-busy{
+    opacity: .6;
+    pointer-events: none;
+}
 html body.body ul.ruby-menu > li.ruby-menu-right > a.btn-print:hover{
     background: #fff !important;
     color: var(--tb-primary) !important;

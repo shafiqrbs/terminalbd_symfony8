@@ -7,6 +7,15 @@ Each entry is written in English first, then in Bangla.
 
 ### English
 
+#### Added
+
+- PDF and Print on every report: all 68 MIS reports (top bar) and every admin page whose URL contains `/report`, about 150 across Medicine, Business, Accounting, Inventory, Hospital, Doctor Prescription and Restaurant (page header, next to the date).
+  - Both use the report as it is on screen, so chosen filters and AJAX-loaded tables are included. Filter forms, buttons and pagination are left out, and the company and report name go on top.
+  - **PDF** (`POST /report-pdf`, `App\Report\Controller\ReportPdfController`, `App\Report\Pdf\ReportPdf`, style in `public/assets/print/css/report-pdf.css`): A4, landscape for reports with 7 or more columns, with "Printed <local time>" and "Page X of Y" in the footer. It needs a login and a CSRF token. The browser's HTML is cut down to tables and text, and wkhtmltopdf runs with JavaScript, local file access and links off. Server binary: `WKHTMLTOPDF_BINARY`, otherwise `xvfb-run` + `/usr/bin/wkhtmltopdf` as the existing PDF actions use.
+  - **Print** prints only the report. Before, the 13 MIS reports without `#print-area` printed a blank page, and admin pages printed the whole screen.
+  - Shared script: `public/assets/js/report-export.js`.
+- Report filters: empty Start Date / End Date fields show today.
+
 #### Changed
 
 - Login page (`templates/User/Security/login.html.twig`, `public/assets/css/login-modern.css`):
@@ -35,6 +44,15 @@ Each entry is written in English first, then in Bangla.
   - The page is paged over the grouped rows, not over purchases.
 
 ### বাংলা
+
+#### সংযোজন
+
+- প্রতিটি রিপোর্টে PDF ও Print: MIS-এর সব ৬৮টি রিপোর্টে (উপরের বারে), এবং যেসব অ্যাডমিন পেজের URL-এ `/report` আছে সেগুলোতে (পেজের হেডারে, তারিখের পাশে)। এমন পেজ প্রায় ১৫০টি: মেডিসিন, বিজনেস, অ্যাকাউন্টিং, ইনভেন্টরি, হাসপাতাল, ডক্টর প্রেসক্রিপশন ও রেস্টুরেন্টে।
+  - দুটিই রিপোর্টটি স্ক্রিনে যেমন দেখা যায় তেমনভাবে নেয়, তাই বেছে নেওয়া ফিল্টার ও AJAX দিয়ে লোড হওয়া টেবিলও থাকে। ফিল্টার ফর্ম, বাটন ও পেজিং বাদ যায়, আর উপরে কোম্পানি ও রিপোর্টের নাম বসে।
+  - **PDF** (`POST /report-pdf`, `App\Report\Controller\ReportPdfController`, `App\Report\Pdf\ReportPdf`, ডিজাইন `public/assets/print/css/report-pdf.css`-এ): A4 সাইজ; ৭ বা তার বেশি কলামের রিপোর্ট আড়াআড়ি (ল্যান্ডস্কেপ) হয়। ফুটারে থাকে "Printed <স্থানীয় সময়>" ও "Page X of Y"। এর জন্য লগইন ও CSRF টোকেন লাগে। ব্রাউজার থেকে আসা HTML কেটে শুধু টেবিল ও লেখা রাখা হয়, আর wkhtmltopdf চলে JavaScript, লোকাল ফাইল পড়া ও লিংক বন্ধ রেখে। সার্ভারে প্রোগ্রামের পথ `WKHTMLTOPDF_BINARY` দিয়ে দেওয়া যায়; না দিলে আগের PDF অ্যাকশনগুলোর মতো `xvfb-run` + `/usr/bin/wkhtmltopdf` ব্যবহার হয়।
+  - **Print** এখন শুধু রিপোর্টটুকু প্রিন্ট করে। আগে `#print-area` ছাড়া MIS-এর ১৩টি রিপোর্টে ফাঁকা পাতা প্রিন্ট হতো, আর অ্যাডমিন পেজে পুরো স্ক্রিন প্রিন্ট হতো।
+  - সবার জন্য একটিই স্ক্রিপ্ট: `public/assets/js/report-export.js`।
+- রিপোর্টের ফিল্টার: Start Date / End Date ফাঁকা থাকলে আজকের তারিখ দেখায়।
 
 #### পরিবর্তন
 
