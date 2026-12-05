@@ -26,6 +26,7 @@ Each entry is written in English first, then in Bangla.
   - every movement with a link to its invoice;
   - only the user's own store's medicines can be opened.
 - Login page: an eye button in the password field shows or hides the password.
+- SQL script `docs/plans/medicine-stock-history-opening.sql` adds one `opening` row per medicine to the stock ledger from its current stock (`remainingQuantity`). It's an alternative to the backfill command: those medicines' ledger starts today, without past transactions. Medicines that already have ledger rows or have zero stock are skipped. It includes a read-only preview, a check query and an undo query.
 
 #### Changed
 
@@ -65,6 +66,7 @@ Each entry is written in English first, then in Bangla.
   - প্রতিটি চলাচল তার ইনভয়েসের লিংকসহ দেখায়;
   - ব্যবহারকারী শুধু নিজের স্টোরের ওষুধ খুলতে পারেন।
 - লগইন পেজ: পাসওয়ার্ড ফিল্ডে একটি চোখের বাটন পাসওয়ার্ড দেখায় বা লুকায়।
+- SQL স্ক্রিপ্ট `docs/plans/medicine-stock-history-opening.sql` প্রতিটি ওষুধের বর্তমান স্টক (`remainingQuantity`) থেকে স্টক লেজারে একটি করে `opening` সারি যোগ করে। এটি ব্যাকফিল কমান্ডের বিকল্প: সেই ওষুধগুলোর লেজার আজ থেকে শুরু হয়, পুরনো লেনদেন ছাড়া। যেসব ওষুধের আগে থেকেই লেজার সারি আছে বা স্টক শূন্য, সেগুলো বাদ যায়। এতে শুধু-পড়ার প্রিভিউ, যাচাই কুয়েরি ও আগের অবস্থায় ফেরানোর কুয়েরি আছে।
 
 #### পরিবর্তন
 
