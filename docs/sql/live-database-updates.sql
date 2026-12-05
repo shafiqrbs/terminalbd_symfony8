@@ -28,6 +28,8 @@
 --   6. Medicine stock ledger opening rows                       (writes data)
 --   7. Query speed indexes, round 2           (Version20261206090000)
 --   8. Hospital list / filter indexes         (Version20261207090000)
+--   9. Business invoices approved twice: remove the extra accounting rows
+--      (console command, writes data; after step 5)
 --
 -- New database changes go at the end of this file as the next numbered step.
 -- =============================================================================
@@ -705,3 +707,40 @@ ALTER TABLE hms_invoice ADD INDEX IDX_HI_CONFIG_REFERRED_MODE (hospitalConfig_id
 -- Record the migration as run
 INSERT IGNORE INTO doctrine_migration_versions (version, executed_at, execution_time)
 VALUES ('DoctrineMigrations\\Version20261207090000', NOW(), 0);
+
+
+-- =============================================================================
+-- 9. Business invoices approved twice: remove the extra accounting rows
+--    (console command, not SQL; writes data)
+-- -----------------------------------------------------------------------------
+-- Approving a Business invoice writes one "Sales" row to account_sales; the
+-- Reverse action deletes it. Invoices approved again without a reverse -
+-- mostly through the edit URL, which reopened finished invoices until commit
+-- 3102cb6b2, or a double submit - carry 2-4 rows, so the sale counts 2-4
+-- times in the customer's balance and, where money was received, in cash.
+-- Local copy: 137 invoices, 141 extra rows.
+--
+-- The command keeps, per invoice, the row that matches the invoice's current
+-- total and removes the others: their cash rows through the cash flow ledger
+-- (reversal rows are written), the customer's later stored running balances
+-- lowered by the removed amount, then the row itself. Customers whose balance
+-- would end below zero are left alone: their duplicate was most likely
+-- settled by hand (payment or credit) and needs a person to check it.
+--
+-- Run it inside the app container (Coolify: the app's Terminal tab), after the
+-- code is deployed and after step 5 (cash flow ledger) for these stores.
+-- Back up first. The dry run does the work in a transaction and rolls it back.
+--
+--   php bin/console app:business:invoice-accounting-dedupe --all --report=/tmp/dedupe-plan.csv
+--   php bin/console app:business:invoice-accounting-dedupe --all --execute
+--
+-- One store only: --store=<globalOption id> instead of --all.
+-- Check (read-only): no invoice left with more than one Sales row except the
+-- ones the dry run listed as "left alone":
+-- =============================================================================
+
+SELECT a.businessInvoice_id, COUNT(*) sales_rows
+FROM account_sales a
+WHERE a.processType = 'Sales' AND a.businessInvoice_id IS NOT NULL
+GROUP BY a.businessInvoice_id
+HAVING COUNT(*) > 1;
