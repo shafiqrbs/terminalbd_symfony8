@@ -84,6 +84,7 @@ Each entry is written in English first, then in Bangla.
 - Medicine sales search: invoice, name, mobile, process and amount are passed as bound parameters instead of being pasted into the query (SQL injection).
 
 - Business stock: "Delete" (all stock items) no longer runs on a plain GET link, where any request to `/business/stock/all-stock-delete` (a prefetch, a crawler, an image tag) deleted every product of the store. It is now a POST form with a CSRF token and a confirm prompt, only for `ROLE_DOMAIN` (the action had no role check before). A GET is refused and nothing is deleted.
+- Business stock: "Reset" (`/business/stock-reset`), which recalculates every item's purchase, return and adjustment totals, gets the same protection: POST form with a CSRF token and a confirm prompt, `ROLE_DOMAIN` only, and a message when it is done.
 
 #### Verified
 
@@ -183,6 +184,7 @@ Each entry is written in English first, then in Bangla.
 - Medicine বিক্রয় খোঁজা: ইনভয়েস, নাম, মোবাইল, প্রসেস ও অঙ্ক এখন কোয়েরিতে সরাসরি না বসিয়ে প্যারামিটার হিসেবে পাঠানো হয় (SQL injection)।
 
 - Business স্টক: "Delete" (সব স্টক আইটেম) আর সাধারণ GET লিংকে চলে না। আগে `/business/stock/all-stock-delete`-এ যেকোনো অনুরোধ (প্রিফেচ, ক্রলার, ছবির ট্যাগ) দোকানের সব পণ্য মুছে দিত। এখন এটি CSRF টোকেন ও নিশ্চিতকরণ প্রশ্নসহ একটি POST ফর্ম, শুধু `ROLE_DOMAIN`-এর জন্য (আগে কোনো রোল যাচাই ছিল না)। GET অনুরোধ ফিরিয়ে দেওয়া হয়, কিছু মোছে না।
+- Business স্টক: "Reset" (`/business/stock-reset`), যা প্রতিটি আইটেমের ক্রয়, রিটার্ন ও সমন্বয়ের মোট আবার হিসাব করে, একই সুরক্ষা পেয়েছে: CSRF টোকেন ও নিশ্চিতকরণ প্রশ্নসহ POST ফর্ম, শুধু `ROLE_DOMAIN`, এবং শেষ হলে একটি বার্তা।
 
 #### যাচাই
 

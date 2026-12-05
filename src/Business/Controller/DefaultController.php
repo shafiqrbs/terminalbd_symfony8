@@ -8,7 +8,9 @@ use DateTime;
 use App\Business\Entity\BusinessParticular;
 use Knp\Snappy\Pdf;
 use App\Tool\Entity\GlobalOption;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class DefaultController extends AbstractController
 {
@@ -122,13 +124,26 @@ class DefaultController extends AbstractController
 
     }
 
-    public function updateRemainingQuantityAction(){
+    /**
+     * Recalculates every product's purchase, return and adjustment totals
+     * from their lines. POST only, with a CSRF token from the confirm form on
+     * the stock list: it used to run on a plain GET link, so any request to
+     * the URL rewrote the whole store's stock.
+     */
+    #[IsGranted('ROLE_DOMAIN')]
+    public function updateRemainingQuantityAction(Request $request){
+
+        if (!$this->isCsrfTokenValid('business_stock_reset', (string) $request->request->get('_token'))) {
+            $this->addFlash('notice', 'The reset request has expired. Please try again');
+            return $this->redirect($this->generateUrl('business_stock'));
+        }
 
         set_time_limit(0);
         ignore_user_abort(true);
         $globalOption = $this->getUser()->getGlobalOption();
         $config = $globalOption->getBusinessConfig();
         $this->em->getRepository(BusinessParticular::class)->updateBusinessRemainingQuantityReset($config->getId());
+        $this->addFlash('success', 'Stock quantities have been recalculated');
         return $this->redirect($this->generateUrl('business_stock'));
     }
 

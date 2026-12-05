@@ -151,4 +151,5 @@ business_stock_migration:
 business_stock_reset:
     path:     /stock-reset
     defaults: { _controller: App\Business\Controller\DefaultController::updateRemainingQuantityAction }
+    methods:  POST
 

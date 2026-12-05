@@ -221,10 +221,10 @@ Open in Business:
 - Report pages `product-vendor-stock-sales` and `product-brand-stock-sales-price`
   return 500: `productPurchaseStockSalesPriceReport()` does not exist.
 - `/business/stock/all-stock-delete` deleted every product of the store on a
-  plain GET; fixed 2026-12-05: POST only, CSRF token, confirm, `ROLE_DOMAIN`.
+  plain GET, and `/business/stock-reset` rewrote every product's totals; both fixed 2026-12-05: POST only, CSRF token, confirm, `ROLE_DOMAIN`.
 - GET routes that still write (do not crawl them): `/business/invoice/new`, `/business/purchase/new`, `/business/fuelpump/new`,
   `/business/vendor-stock/new`, `/business/invoice/delete/empty-invoice`,
-  `/business/category/category-sorted`, `/business/stock-reset`,
+  `/business/category/category-sorted`,
   `/business/group/invoice/approved|revised`, `/business/invoice/commission-process`,
   inline-update and barcode routes, `/business/distribution-return/`,
   `/business/report/stock-item-report` (calls `remainingStock()`).
