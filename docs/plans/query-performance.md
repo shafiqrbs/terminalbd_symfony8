@@ -232,10 +232,12 @@ Open in Business:
   binlog showed no writes. A new route that writes on GET must be added to
   that list (or made POST-only).
 - Not guarded on purpose: invoice edit (`/business/invoice/{id}/edit`) is the
-  edit page, but opening it sets the invoice back to "Created" and re-applies
-  its stock - so its "Done/Delivered → show page" redirect never fires. Looks
-  like a bug; needs a decision. The accounting purchase/sales create and update
-  actions only write after a submitted form, which has its own CSRF token.
+  edit page; opening it sets an open invoice back to "Created" and re-applies
+  its stock (the reopen-for-edit flow). It used to do that to Done/Delivered/
+  Canceled invoices too, because the redirect to the show page ran after the
+  process was changed; fixed 2026-12-05 (check moved first). The accounting
+  purchase/sales create and update actions only write after a submitted form,
+  which has its own CSRF token.
 
 ## Still open, by impact
 

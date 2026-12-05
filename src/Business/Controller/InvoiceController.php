@@ -170,13 +170,19 @@ class InvoiceController extends AbstractController
         if (!$entity) {
             throw $this->createNotFoundException('Unable to find Invoice entity.');
         }
+        // A finished invoice is not edited: show it, and change nothing. This
+        // check used to run after the process was set to "Created" below, so
+        // it never matched: opening the edit URL of a Done/Delivered/Canceled
+        // invoice reopened it and put its quantities back into stock, while
+        // its accounting entries stayed. The lists only offer Edit for open
+        // invoices; finished ones go through Reverse.
+        if (in_array($entity->getProcess(), array('Done','Delivered','Canceled'))) {
+            return $this->redirect($this->generateUrl('business_invoice_show', array('id' => $entity->getId())));
+        }
         $editForm = $this->createEditForm($entity);
         $entity->setProcess("Created");
         $em->flush();
         $this->em->getRepository(\App\Business\Entity\BusinessParticular::class)->insertInvoiceProductItem($entity);
-        if (in_array($entity->getProcess(), array('Done','Delivered','Canceled'))) {
-            return $this->redirect($this->generateUrl('business_invoice_show', array('id' => $entity->getId())));
-        }
         $vendors = $this->em->getRepository(\App\Accounting\Entity\AccountVendor::class)->findBy(array('globalOption' => $this->getUser()->getGlobalOption(),'status'=>1),array('companyName'=>"ASC"));
         $areas = $this->em->getRepository(\App\Business\Entity\BusinessArea::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
         $marketings = $this->em->getRepository(\App\Business\Entity\Marketing::class)->findBy(array('businessConfig' => $config,'status'=>1),array('name'=>"ASC"));
