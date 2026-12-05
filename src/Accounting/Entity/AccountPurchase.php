@@ -22,6 +22,7 @@ use Symfony\Component\Validator\Constraints as Assert;
      * AccountPurchase
      */
     #[ORM\Table(name: 'account_purchase')]
+    #[ORM\Index(name: 'IDX_AP_OPTION_PROCESS_CREATED', columns: ['globalOption_id', 'process', 'created'])]
     #[ORM\Entity(repositoryClass: AccountPurchaseRepository::class)]
     class AccountPurchase
     {

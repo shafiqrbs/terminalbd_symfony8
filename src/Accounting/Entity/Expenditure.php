@@ -19,6 +19,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Expenditure
  */
 #[ORM\Table]
+#[ORM\Index(name: 'IDX_EXP_OPTION_PROCESS_UPDATED', columns: ['globalOption_id', 'process', 'updated'])]
 #[ORM\Entity(repositoryClass: ExpenditureRepository::class)]
 class Expenditure
 {

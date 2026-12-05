@@ -38,6 +38,8 @@ Each entry is written in English first, then in Bangla.
 - Symfony web debug toolbar for development (`symfony/web-profiler-bundle`, `symfony/debug-bundle`, dev only).
 
 - PDF download on Cash Overview and the Cash Flow Ledger (summary, one account, and the ledger pop-up), in one shared layout: company name, mobile and address at the top, report title, period and printed date on the right, page numbers at the bottom. Built with wkhtmltopdf (`TransactionController::cashPdf()`); the Cash Overview Download used to open a print page.
+- Date indexes for the Medicine dashboard (migration Version20261205180000): `medicine_sales` (medicineConfig_id, process, created), `account_purchase` (globalOption_id, process, created), `Expenditure` (globalOption_id, process, updated), `medicine_stock` (medicineConfig_id, minQuantity). Additive, built online.
+- Symfony dev bar file links (controller, templates) open in VS Code (`framework.ide`, dev only).
 
 #### Changed
 
@@ -46,6 +48,8 @@ Each entry is written in English first, then in Bangla.
 - Cash Overview, Cash Summary and MIS Reports read their cash, bank, mobile and account-head figures from the cash flow ledger (fast: about 0.03 s instead of about 6 s). Bank and mobile tables now include "Unassigned" rows, so each adds up to its method total; negative closings are shown. Stores whose ledger isn't built yet keep the old queries.
 - Balance Transfer entry: From and To are cards with Cash / Bank / Mobile tabs, showing only the chosen method's account field; Amount and Remark sit in a third card.
 - Accounting Configuration form rearranged into General and Print sections.
+- Medicine dashboard: the Balance and Expense cards read the cash flow ledger (`AccountCashFlowRepository::methodBalance()` / `typePaid()`), falling back to the old queries when a store has no ledger or the page is filtered by user.
+- Medicine dashboard loads in about 0.5 s instead of 13–23 s: the new indexes, and the daily / hourly / monthly sales queries filter `created` by date range instead of `YEAR()` / `MONTH()` / `DAY()`, so the index is used. Same results (checked on November, 21-11 and 2025).
 
 #### Fixed
 
@@ -99,6 +103,8 @@ Each entry is written in English first, then in Bangla.
 - ডেভেলপমেন্টের জন্য Symfony ওয়েব ডিবাগ টুলবার (`symfony/web-profiler-bundle`, `symfony/debug-bundle`, শুধু dev-এ)।
 
 - Cash Overview ও Cash Flow Ledger-এ (সারসংক্ষেপ, একটি হিসাব এবং লেজার পপ-আপ) PDF ডাউনলোড, একই নকশায়: উপরে কোম্পানির নাম, মোবাইল ও ঠিকানা; ডানে রিপোর্টের নাম, সময়কাল ও প্রিন্টের তারিখ; নিচে পৃষ্ঠা নম্বর। wkhtmltopdf দিয়ে তৈরি (`TransactionController::cashPdf()`); আগে Cash Overview-এর Download শুধু একটি প্রিন্ট পেজ খুলত।
+- Medicine ড্যাশবোর্ডের জন্য তারিখ ইনডেক্স (মাইগ্রেশন Version20261205180000): `medicine_sales`, `account_purchase`, `Expenditure`, `medicine_stock`। শুধু যোগ, টেবিল লক না করে তৈরি হয়।
+- Symfony dev bar-এর ফাইল লিংক (কন্ট্রোলার, টেমপ্লেট) VS Code-এ খোলে (`framework.ide`, শুধু dev)।
 
 #### পরিবর্তন
 
@@ -107,6 +113,8 @@ Each entry is written in English first, then in Bangla.
 - Cash Overview, Cash Summary ও MIS Reports এখন ক্যাশ, ব্যাংক, মোবাইল ও হিসাব-হেডের অঙ্ক ক্যাশ ফ্লো লেজার থেকে নেয় (দ্রুত: প্রায় ৬ সেকেন্ডের বদলে প্রায় ০.০৩ সেকেন্ড)। ব্যাংক ও মোবাইল টেবিলে এখন "Unassigned" সারি আছে, তাই প্রতিটি টেবিলের যোগফল তার পদ্ধতির মোটের সমান; ঋণাত্মক শেষের পরিমাণও দেখা যায়। যেসব দোকানের লেজার এখনো তৈরি হয়নি, সেগুলো পুরনো কোয়েরি ব্যবহার করে।
 - ব্যালেন্স ট্রান্সফার এন্ট্রি: From ও To এখন Cash / Bank / Mobile ট্যাবসহ কার্ড, শুধু বাছাই করা পদ্ধতির হিসাবের ঘর দেখায়; Amount ও Remark তৃতীয় কার্ডে।
 - Accounting Configuration ফর্ম General ও Print অংশে সাজানো হয়েছে।
+- Medicine ড্যাশবোর্ড: Balance ও Expense কার্ড এখন ক্যাশ ফ্লো লেজার থেকে আসে; লেজার না থাকলে বা ইউজার ফিল্টার থাকলে আগের কোয়েরি।
+- Medicine ড্যাশবোর্ড ১৩–২৩ সেকেন্ডের বদলে প্রায় ০.৫ সেকেন্ডে লোড হয়: নতুন ইনডেক্স, এবং দৈনিক / ঘণ্টাভিত্তিক / মাসিক বিক্রির কোয়েরি `YEAR()` / `MONTH()` / `DAY()`-এর বদলে তারিখের সীমা দিয়ে ফিল্টার করে। ফলাফল একই।
 
 #### সংশোধন
 

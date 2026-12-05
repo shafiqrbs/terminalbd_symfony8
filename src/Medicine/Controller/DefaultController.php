@@ -42,8 +42,19 @@ class DefaultController extends AbstractController
 	    $salesCashOverview = $this->em->getRepository(\App\Medicine\Entity\MedicineSales::class)->reportSalesOverview($user,$data);
         $purchaseCashOverview = $this->em->getRepository(\App\Medicine\Entity\MedicinePurchase::class)->reportPurchaseOverview($user,$data);
 	    $transactionMethods = [1];
-        $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->cashMedicineOverview( $this->getUser(),$transactionMethods,$data);
-	    $expenditureOverview = $this->em->getRepository(\App\Accounting\Entity\Expenditure::class)->expenditureOverview($user,$data);
+        // Balance card: from the cash flow ledger once it is built (no per-user filter there)
+        $flow = $this->em->getRepository(\App\Accounting\Entity\AccountCashFlow::class);
+        if (empty($data['user']) && $flow->hasLedger($globalOption->getId())) {
+            $transactionCashOverview = $flow->methodBalance($globalOption->getId(), $transactionMethods, $data);
+        } else {
+            $transactionCashOverview = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->cashMedicineOverview( $this->getUser(),$transactionMethods,$data);
+        }
+	    // Expense card: from the cash flow ledger once it is built
+	    if (empty($data['user']) && $flow->hasLedger($globalOption->getId())) {
+	        $expenditureOverview = $flow->typePaid($globalOption->getId(), 'Expense', $data);
+	    } else {
+	        $expenditureOverview = $this->em->getRepository(\App\Accounting\Entity\Expenditure::class)->expenditureOverview($user,$data);
+	    }
 	    $salesUserReport = $this->em->getRepository(\App\Medicine\Entity\MedicineSales::class)->salesUserReport($user,['startDate'=>$data['startDate'],'endDate'=>$data['endDate']]);
 	 //   $userEntities = $this->em->getRepository(\App\Medicine\Entity\MedicineSales::class)->salesUserReport($user,$data);
 	    $startMonthDate = $datetime->format('Y-m-01 00:00:00');

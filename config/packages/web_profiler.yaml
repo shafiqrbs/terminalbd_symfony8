@@ -4,6 +4,9 @@ when@dev:
 
     framework:
         profiler: true
+        # file links in the toolbar / profiler (controller, templates) open
+        # in VS Code; another editor: phpstorm, sublime, ...
+        ide: vscode
 
 when@test:
     framework:

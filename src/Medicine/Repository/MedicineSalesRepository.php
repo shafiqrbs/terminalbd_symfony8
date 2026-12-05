@@ -515,12 +515,14 @@ class MedicineSalesRepository extends EntityRepository
 		$year = $data['year'] ?? $year;
 		$sql = "SELECT MONTH (sales.created) as month,SUM(sales.netTotal) AS total
                 FROM medicine_sales as sales
-                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year
+                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND sales.created >= :from AND sales.created < :to
                 GROUP BY month ORDER BY month ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Done');
-		$stmt->bindValue('year', $year);
+		// a range on created (not YEAR()), so the date index is used
+		$stmt->bindValue('from', sprintf('%04d-01-01 00:00:00', $year));
+		$stmt->bindValue('to', sprintf('%04d-01-01 00:00:00', $year + 1));
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();
 		return $result;
@@ -538,13 +540,15 @@ class MedicineSalesRepository extends EntityRepository
         $month = $data['month'] ?? $compare->format('m');
 		$sql = "SELECT DAY (sales.created) as day,SUM(sales.netTotal) AS total
                 FROM medicine_sales as sales
-                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND sales.created >= :from AND sales.created < :to
                 GROUP BY day ORDER BY day ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Done');
-		$stmt->bindValue('year', $year);
-		$stmt->bindValue('month', $month);
+		// a range on created (not YEAR()/MONTH()), so the date index is used
+		$from = sprintf('%04d-%02d-01 00:00:00', $year, $month);
+		$stmt->bindValue('from', $from);
+		$stmt->bindValue('to', date('Y-m-d H:i:s', strtotime($from.' +1 month')));
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();
 	    $medicineSalesMonthlyArr = [];
@@ -567,14 +571,15 @@ class MedicineSalesRepository extends EntityRepository
         $day = $data['day'] ?? $compare->format('d');
 		$sql = "SELECT HOUR(sales.created) as hour,SUM(sales.netTotal) AS total
                 FROM medicine_sales as sales
-                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH (sales.created) =:month AND DAY(sales.created) =:day
+                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND sales.created >= :from AND sales.created < :to
                 GROUP BY hour ORDER BY hour ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Done');
-		$stmt->bindValue('year', $year);
-		$stmt->bindValue('month', $month);
-		$stmt->bindValue('day', $day);
+		// a range on created (not YEAR()/MONTH()/DAY()), so the date index is used
+		$from = sprintf('%04d-%02d-%02d 00:00:00', $year, $month, $day);
+		$stmt->bindValue('from', $from);
+		$stmt->bindValue('to', date('Y-m-d H:i:s', strtotime($from.' +1 day')));
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();
         $medicineSalesMonthlyArr = [];
@@ -736,12 +741,14 @@ class MedicineSalesRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT sales.salesBy_id as salesBy, MONTH (sales.created) as month,SUM(sales.netTotal) AS total,SUM(sales.received ) AS received
                 FROM medicine_sales as sales
-                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year
+                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND sales.created >= :from AND sales.created < :to
                 GROUP BY month , salesBy ORDER BY salesBy ASC";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Done');
-        $stmt->bindValue('year', $year);
+        // a range on created (not YEAR()), so the date index is used
+        $stmt->bindValue('from', sprintf('%04d-01-01 00:00:00', $year));
+        $stmt->bindValue('to', sprintf('%04d-01-01 00:00:00', $year + 1));
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;
@@ -760,13 +767,15 @@ class MedicineSalesRepository extends EntityRepository
 
 		$sql = "SELECT sales.salesBy_id as salesBy, MONTH (sales.created) as month, SUM(sales.netTotal) AS total,SUM(sales.received ) AS received
                 FROM medicine_sales as sales
-                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND YEAR(sales.created) =:year AND MONTH(sales.created) =:month
+                WHERE sales.medicineConfig_id = :config AND sales.process = :process  AND sales.created >= :from AND sales.created < :to
                 GROUP BY month , salesBy ORDER BY salesBy ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Done');
-		$stmt->bindValue('year', $year);
-		$stmt->bindValue('month', $month);
+		// a range on created (not YEAR()/MONTH()), so the date index is used
+		$from = sprintf('%04d-%02d-01 00:00:00', $year, $month);
+		$stmt->bindValue('from', $from);
+		$stmt->bindValue('to', date('Y-m-d H:i:s', strtotime($from.' +1 month')));
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();
 		return $result;

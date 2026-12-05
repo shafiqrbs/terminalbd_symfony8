@@ -666,6 +666,49 @@ class AccountCashFlowRepository extends EntityRepository
         return ['methods' => $methods, 'bank' => $bank, 'mobile' => $mobile, 'heads' => $heads];
     }
 
+    /**
+     * Opening balance, debit and credit of some transaction methods over a
+     * period (default today), from the ledger: the same figures as
+     * AccountCashRepository::cashMedicineOverview(), for the dashboards.
+     *
+     * @param int[] $methods transaction method ids, e.g. [1] for Cash
+     *
+     * @return array{openingBalance: float, debit: float, credit: float}
+     */
+    public function methodBalance(int $store, array $methods, array $data): array
+    {
+        $today = date('d-m-Y');
+        $summary = $this->summary($store, ['startDate' => ($data['startDate'] ?? '') ?: $today, 'endDate' => ($data['endDate'] ?? '') ?: $today]);
+        $methods = array_map('intval', $methods);
+        $out = ['openingBalance' => 0.0, 'debit' => 0.0, 'credit' => 0.0];
+        foreach ($summary['ledgers'] as $row) {
+            if (in_array((int) explode(':', $row['ledgerKey'])[0], $methods, true)) {
+                $out['openingBalance'] += (float) $row['opening'];
+                $out['debit'] += (float) $row['debit'];
+                $out['credit'] += (float) $row['credit'];
+            }
+        }
+
+        return array_map(fn ($v) => round($v, 2), $out);
+    }
+
+    /**
+     * Net money paid out (credit - debit) for one transaction type over a
+     * period (default today), every account: e.g. 'Expense' for the
+     * dashboards' Expense card. Edited / deleted entries net out.
+     */
+    public function typePaid(int $store, string $type, array $data): float
+    {
+        $today = date('d-m-Y');
+        [$start, $end] = $this->period(['startDate' => ($data['startDate'] ?? '') ?: $today, 'endDate' => ($data['endDate'] ?? '') ?: $today]);
+
+        return round((float) $this->conn()->fetchOne(
+            'SELECT COALESCE(SUM(f.credit - f.debit), 0) FROM account_cash_flow f
+             WHERE f.globalOption_id = :store AND f.transactionType = :type AND f.transactionDate >= :start AND f.transactionDate <= :end',
+            ['store' => $store, 'type' => $type, 'start' => $start, 'end' => $end]
+        ), 2);
+    }
+
     private function overviewRow(array &$table, string $field, string $nameField, string $key, array $labels, ?array $row): void
     {
         if (!isset($table['openingBalance'][$key])) {

@@ -15,6 +15,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  * MedicineBrand
  */
 #[ORM\Table('medicine_stock')]
+#[ORM\Index(name: 'IDX_MST_CONFIG_MIN', columns: ['medicineConfig_id', 'minQuantity'])]
 #[ORM\Entity(repositoryClass: MedicineStockRepository::class)]
 class MedicineStock
 {
