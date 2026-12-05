@@ -1,3 +1,5 @@
+-- NOTE: for server deployment use docs/sql/live-database-updates.sql, which
+-- holds every live database change in order (this script is its step 2 and 5).
 -- =============================================================================
 -- Cash Flow Ledger (account_cash_flow): live database script
 -- -----------------------------------------------------------------------------

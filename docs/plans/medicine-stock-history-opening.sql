@@ -1,3 +1,5 @@
+-- NOTE: for server deployment use docs/sql/live-database-updates.sql, which
+-- holds every live database change in order (this script is its step 6).
 -- =============================================================================
 -- Medicine stock ledger: opening rows from the current stock
 -- -----------------------------------------------------------------------------

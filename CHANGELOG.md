@@ -40,6 +40,7 @@ Each entry is written in English first, then in Bangla.
 - PDF download on Cash Overview and the Cash Flow Ledger (summary, one account, and the ledger pop-up), in one shared layout: company name, mobile and address at the top, report title, period and printed date on the right, page numbers at the bottom. Built with wkhtmltopdf (`TransactionController::cashPdf()`); the Cash Overview Download used to open a print page.
 - Date indexes for the Medicine dashboard (migration Version20261205180000): `medicine_sales` (medicineConfig_id, process, created), `account_purchase` (globalOption_id, process, created), `Expenditure` (globalOption_id, process, updated), `medicine_stock` (medicineConfig_id, minQuantity). Additive, built online.
 - Symfony dev bar file links (controller, templates) open in VS Code (`framework.ide`, dev only).
+- `docs/sql/live-database-updates.sql`: one common SQL file for server deployment with every live database change in order (0 check, 1 medicine_stock_history, 2 account_cash_flow, 3 dashboard indexes, 4 deploy, 5 cash flow backfill, 6 stock ledger opening rows), each step described. Re-runnable; schema steps record their migrations. New database changes go at its end.
 
 #### Changed
 
@@ -105,6 +106,7 @@ Each entry is written in English first, then in Bangla.
 - Cash Overview ও Cash Flow Ledger-এ (সারসংক্ষেপ, একটি হিসাব এবং লেজার পপ-আপ) PDF ডাউনলোড, একই নকশায়: উপরে কোম্পানির নাম, মোবাইল ও ঠিকানা; ডানে রিপোর্টের নাম, সময়কাল ও প্রিন্টের তারিখ; নিচে পৃষ্ঠা নম্বর। wkhtmltopdf দিয়ে তৈরি (`TransactionController::cashPdf()`); আগে Cash Overview-এর Download শুধু একটি প্রিন্ট পেজ খুলত।
 - Medicine ড্যাশবোর্ডের জন্য তারিখ ইনডেক্স (মাইগ্রেশন Version20261205180000): `medicine_sales`, `account_purchase`, `Expenditure`, `medicine_stock`। শুধু যোগ, টেবিল লক না করে তৈরি হয়।
 - Symfony dev bar-এর ফাইল লিংক (কন্ট্রোলার, টেমপ্লেট) VS Code-এ খোলে (`framework.ide`, শুধু dev)।
+- `docs/sql/live-database-updates.sql`: সার্ভারে ডিপ্লয়ের জন্য একটি সাধারণ SQL ফাইল, যেখানে লাইভ ডাটাবেসের সব পরিবর্তন ক্রমানুসারে ও বর্ণনাসহ আছে (০ যাচাই, ১ medicine_stock_history, ২ account_cash_flow, ৩ ড্যাশবোর্ড ইনডেক্স, ৪ ডিপ্লয়, ৫ ক্যাশ ফ্লো ব্যাকফিল, ৬ স্টক লেজার ওপেনিং)। বারবার চালানো নিরাপদ; নতুন পরিবর্তন এর শেষে যোগ হবে।
 
 #### পরিবর্তন
 
