@@ -16,6 +16,9 @@ use App\Tool\Entity\InvoiceModule;
  * AccountCash
  */
 #[ORM\Table]
+#[ORM\Index(name: 'IDX_AC_OPTION_METHOD_UPDATED', columns: ['globalOption_id', 'transactionMethod_id', 'updated', 'debit', 'credit'])]
+#[ORM\Index(name: 'IDX_AC_OPTION_HEAD_UPDATED', columns: ['globalOption_id', 'processHead', 'updated', 'debit', 'credit'])]
+#[ORM\Index(name: 'IDX_AC_OPTION_UPDATED', columns: ['globalOption_id', 'updated', 'debit', 'credit'])]
 #[ORM\Entity(repositoryClass: AccountCashRepository::class)]
 class AccountCash
 {

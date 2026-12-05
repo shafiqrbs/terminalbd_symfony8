@@ -753,12 +753,13 @@ class InvoiceTransactionRepository extends EntityRepository
         }
         $sql = "SELECT DATE_FORMAT(invoice.updated,'%d-%m-%Y') as date ,SUM(invoice.total) as total,SUM(invoice.discount) as discount,SUM(invoice.payment) as receive, SUM(invoice.due) as due
                 FROM hms_invoice as invoice
-                WHERE invoice.hospitalConfig_id = :hmsConfig AND MONTHNAME(invoice.updated) =:month AND YEAR(invoice.updated) =:year $modeqb
+                WHERE invoice.hospitalConfig_id = :hmsConfig AND invoice.updated >= :rangeStart AND invoice.updated < :rangeEnd $modeqb
                 GROUP BY date";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('hmsConfig', $config);
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         if($mode){
             $stmt->bindValue('mode', $mode);
         }

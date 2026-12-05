@@ -19,6 +19,7 @@ use App\Accounting\Entity\Expenditure;
 use App\Accounting\Entity\PaymentSalary;
 use App\Accounting\Entity\PettyCash;
 use App\User\Entity\User;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityRepository;
 
 /**
@@ -44,32 +45,38 @@ class AccountCashRepository extends EntityRepository
         $accountMobileBank  =    $data['accountMobileBank'] ?? '';
         $user  =    $data['user'] ?? '';
 
-        $qb = $this->createQueryBuilder('e');
-      //  $qb->join('e.transactionMethod','t');
-        $qb->select('COALESCE(SUM(e.debit)) AS debit, COALESCE(SUM(e.credit)) AS credit');
-        $qb->where("e.globalOption = :globalOption");
-        $qb->setParameter('globalOption', $globalOption);
+        // Native SQL so the planner can be told which index to use: with
+        // DQL, MySQL read the (store, head) index and then every row of the
+        // store (~2 s for 750k rows); the (store, method, date, debit,
+        // credit) index answers it alone (~0.5 s). An optimizer hint is
+        // ignored, not an error, where the index does not exist yet.
+        $sql = "SELECT /*+ INDEX(e IDX_AC_OPTION_METHOD_UPDATED) */
+                       SUM(e.debit) AS debit, SUM(e.credit) AS credit
+                FROM AccountCash e
+                WHERE e.globalOption_id = :globalOption AND e.updated <= :updated";
+        $params = ['globalOption' => $globalOption->getId(), 'updated' => $tillDate];
+        $types = [];
         if (!empty($user)) {
-            $qb->join('e.createdBy','user');
-            $qb->andWhere("user.id = :user")->setParameter('user', $user);
+            $sql .= ' AND e.createdBy_id = :user';
+            $params['user'] = $user;
         }
-        if(!empty($transactionMethods)){
-            $qb->andWhere("e.transactionMethod IN(:transactionMethod)");
-            $qb->setParameter('transactionMethod',array_values($transactionMethods));
+        if (!empty($transactionMethods)) {
+            $sql .= ' AND e.transactionMethod_id IN (:transactionMethod)';
+            $params['transactionMethod'] = array_map(
+                fn ($method) => is_object($method) ? $method->getId() : (int) $method,
+                array_values($transactionMethods)
+            );
+            $types['transactionMethod'] = ArrayParameterType::INTEGER;
         }
         if (!empty($accountBank)) {
-            $qb->andWhere("e.accountBank = :accountBank");
-            $qb->setParameter('accountBank', $accountBank);
+            $sql .= ' AND e.accountBank_id = :accountBank';
+            $params['accountBank'] = $accountBank;
         }
-
         if (!empty($accountMobileBank)) {
-            $qb->andWhere("e.accountMobileBank = :accountMobileBank");
-            $qb->setParameter('accountMobileBank', $accountMobileBank);
+            $sql .= ' AND e.accountMobileBank_id = :accountMobileBank';
+            $params['accountMobileBank'] = $accountMobileBank;
         }
-
-        $qb->andWhere("e.updated <= :updated");
-        $qb->setParameter('updated', $tillDate);
-        $result = $qb->getQuery()->getOneOrNullResult();
+        $result = $this->getEntityManager()->getConnection()->fetchAssociative($sql, $params, $types);
         $openingBalance = ( $result['debit'] - $result['credit']);
         return $openingBalance;
     }
@@ -98,6 +105,62 @@ class AccountCashRepository extends EntityRepository
         $qb->setParameter('updated', $tillDate);
         $openingBalance = $qb->getQuery()->getOneOrNullResult()['balance'];
         return $openingBalance;
+    }
+
+    /**
+     * openingBalanceGroup() for a list of days, in two queries instead of one
+     * full-history SUM per day (the monthly cash report made 28-31 of them,
+     * the yearly one 12).
+     *
+     * The balance before $days[0] comes from openingBalanceGroup(); every
+     * later day adds the per-day movements in between, read with one
+     * GROUP BY. Same rows as openingBalanceGroup() (inner join on the
+     * transaction method, optional created-by user), so the same values.
+     *
+     * @param string[] $days 'Y-m-d', ascending
+     * @return array<string, string> day => balance
+     */
+    public function openingBalanceGroupSeries(User $user, array $data, array $days): array
+    {
+        if (!$days) {
+            return [];
+        }
+        $first = reset($days);
+        $base = $this->openingBalanceGroup($user, '', array_merge($data, ['startDate' => $first]));
+
+        // movements from the first day up to the end of the day before the last one
+        $last = new DateTime(end($days));
+        $last->add(DateInterval::createFromDateString('yesterday'));
+        $sql = "SELECT DATE(e.updated) AS day, COALESCE(SUM(e.debit),0) - COALESCE(SUM(e.credit),0) AS amount
+                FROM AccountCash e
+                INNER JOIN TransactionMethod t ON e.transactionMethod_id = t.id
+                WHERE e.globalOption_id = :option AND e.updated >= :start AND e.updated <= :end";
+        $params = [
+            'option' => $user->getGlobalOption()->getId(),
+            'start' => $first.' 00:00:00',
+            'end' => $last->format('Y-m-d 23:59:59'),
+        ];
+        if (!empty($data['user'])) {
+            $sql .= ' AND e.createdBy_id = :user';
+            $params['user'] = $data['user'];
+        }
+        $sql .= ' GROUP BY day ORDER BY day';
+        $movements = $this->getEntityManager()->getConnection()->fetchAllKeyValue($sql, $params);
+
+        $result = [];
+        $running = (int) $base;
+        $next = $first;
+        foreach ($days as $day) {
+            foreach ($movements as $movementDay => $amount) {
+                if ($movementDay >= $next && $movementDay < $day) {
+                    $running += (int) $amount;
+                }
+            }
+            $next = $day;
+            $result[$day] = $day === $first ? $base : (string) $running;
+        }
+
+        return $result;
     }
 
     public function cashOverview(User $user,$transactionMethods,$data)
@@ -1086,12 +1149,13 @@ class AccountCashRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT DATE_FORMAT(invoice.updated,'%d-%m-%Y') as date ,COALESCE(SUM(invoice.debit),0) as debit,COALESCE(SUM(invoice.credit),0) as credit
                 FROM AccountCash as invoice
-                WHERE invoice.globalOption_id = :option AND MONTHNAME(invoice.updated) =:month AND YEAR(invoice.updated) =:year AND invoice.processHead =:process
+                WHERE invoice.globalOption_id = :option AND invoice.updated >= :rangeStart AND invoice.updated < :rangeEnd AND invoice.processHead =:process
                 GROUP BY date";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('option', $option);
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt->bindValue('process', $head);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
@@ -1110,11 +1174,13 @@ class AccountCashRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT MONTH(invoice.updated) as month ,COALESCE(SUM(invoice.debit),0) as debit,COALESCE(SUM(invoice.credit),0) as credit
                 FROM AccountCash as invoice
-                WHERE invoice.globalOption_id = :option AND YEAR(invoice.updated) =:year AND invoice.processHead =:process
+                WHERE invoice.globalOption_id = :option AND invoice.updated >= :rangeStart AND invoice.updated < :rangeEnd AND invoice.processHead =:process
                 GROUP BY month";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('option', $option);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt->bindValue('process', $head);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();

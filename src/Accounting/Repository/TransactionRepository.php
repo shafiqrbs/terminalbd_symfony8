@@ -2931,12 +2931,13 @@ class TransactionRepository extends EntityRepository
         $year = $data['year'] ?? $year;
         $sql = "SELECT DATE_FORMAT(invoice.updated,'%d-%m-%Y') as date ,COALESCE(SUM(invoice.debit),0) as debit,COALESCE(SUM(invoice.credit),0) as credit
                 FROM Transaction as invoice
-                WHERE invoice.globalOption_id = :option AND MONTHNAME(invoice.updated) =:month AND YEAR(invoice.updated) =:year AND invoice.processHead =:process 
+                WHERE invoice.globalOption_id = :option AND invoice.updated >= :rangeStart AND invoice.updated < :rangeEnd AND invoice.processHead =:process 
                 GROUP BY date";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('option', $option);
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt->bindValue('process', $head);
         $stmt = $stmt->executeQuery();
         $results =  $stmt->fetchAllAssociative();
@@ -3662,12 +3663,13 @@ class TransactionRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT trans.process as process,COALESCE(SUM(trans.debit),0) as debit, COALESCE(SUM(trans.credit),0) as credit
                 FROM Transaction as trans
-                WHERE trans.globalOption_id = :config AND trans.process = :process AND  MONTHNAME(trans.created) =:month AND YEAR(trans.created) =:year";
+                WHERE trans.globalOption_id = :config AND trans.process = :process AND  trans.created >= :rangeStart AND trans.created < :rangeEnd";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', $process);
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAssociative();
         return $result;
@@ -3681,12 +3683,13 @@ class TransactionRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT COALESCE(SUM(trans.debit),0)
                 FROM Transaction as trans
-                WHERE trans.globalOption_id = :config AND trans.process = :process AND  MONTHNAME(trans.created) =:month AND YEAR(trans.created) =:year";
+                WHERE trans.globalOption_id = :config AND trans.process = :process AND  trans.created >= :rangeStart AND trans.created < :rangeEnd";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'sales-return');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAssociative();
         return $result;

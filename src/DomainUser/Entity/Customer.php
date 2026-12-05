@@ -30,6 +30,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Customer
  */
 #[ORM\Table]
+#[ORM\Index(name: 'IDX_CUST_OPTION_MOBILE', columns: ['globalOption_id', 'mobile'])]
+#[ORM\Index(name: 'IDX_CUST_OPTION_CUSTOMERID', columns: ['globalOption_id', 'customerId'])]
 #[ORM\Entity(repositoryClass: CustomerRepository::class)]
 #[UniqueEntity(fields: ['mobile', 'name', 'globalOption'], message: 'Mobile no already existing,Please try again.')]
 class Customer

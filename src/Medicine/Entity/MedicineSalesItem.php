@@ -11,6 +11,7 @@ use Gedmo\Mapping\Annotation as Gedmo;
  * MedicineSalesItem
  */
 #[ORM\Table(name: 'medicine_sales_item')]
+#[ORM\Index(name: 'IDX_MSI_STOCK_QTY', columns: ['medicineStock_id', 'quantity'])]
 #[ORM\Entity(repositoryClass: MedicineSalesItemRepository::class)]
 class MedicineSalesItem
 {

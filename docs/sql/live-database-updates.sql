@@ -26,6 +26,7 @@
 --   4. Deploy the code, clear the cache
 --   5. Cash flow ledger backfill, per store                     (writes data)
 --   6. Medicine stock ledger opening rows                       (writes data)
+--   7. Query speed indexes, round 2           (Version20261206090000)
 --
 -- New database changes go at the end of this file as the next numbered step.
 -- =============================================================================
@@ -52,7 +53,35 @@ SELECT CONCAT('step 3: ', t.tbl, '.', t.idx),
 FROM (SELECT 'medicine_sales' tbl, 'IDX_MS_CONFIG_PROCESS_CREATED' idx
       UNION ALL SELECT 'account_purchase', 'IDX_AP_OPTION_PROCESS_CREATED'
       UNION ALL SELECT 'Expenditure', 'IDX_EXP_OPTION_PROCESS_UPDATED'
-      UNION ALL SELECT 'medicine_stock', 'IDX_MST_CONFIG_MIN') t;
+      UNION ALL SELECT 'medicine_stock', 'IDX_MST_CONFIG_MIN') t
+UNION ALL
+SELECT CONCAT('step 7: ', t.tbl, '.', t.idx),
+       EXISTS (SELECT 1 FROM information_schema.STATISTICS s
+               WHERE s.TABLE_SCHEMA = DATABASE() AND s.TABLE_NAME = t.tbl AND s.INDEX_NAME = t.idx)
+FROM (SELECT 'AccountCash' tbl, 'IDX_AC_OPTION_METHOD_UPDATED' idx
+      UNION ALL SELECT 'AccountCash', 'IDX_AC_OPTION_HEAD_UPDATED'
+      UNION ALL SELECT 'AccountCash', 'IDX_AC_OPTION_UPDATED'
+      UNION ALL SELECT 'account_sales', 'IDX_AS_OPTION_PROCESS_UPDATED'
+      UNION ALL SELECT 'account_sales', 'IDX_AS_OPTION_CUSTOMER'
+      UNION ALL SELECT 'account_sales', 'IDX_AS_OPTION_UPDATED_CODE'
+      UNION ALL SELECT 'account_sales', 'IDX_AS_OPTION_HEAD'
+      UNION ALL SELECT 'account_sales', 'IDX_AS_OPTION_CREATEDBY'
+      UNION ALL SELECT 'medicine_sales', 'IDX_MS_CONFIG_CREATED'
+      UNION ALL SELECT 'medicine_sales', 'IDX_MS_CONFIG_UPDATED_CODE'
+      UNION ALL SELECT 'medicine_sales', 'IDX_MS_CONFIG_DEVICE'
+      UNION ALL SELECT 'medicine_sales_item', 'IDX_MSI_STOCK_QTY'
+      UNION ALL SELECT 'medicine_purchase', 'IDX_MP_CONFIG_PROCESS_CREATED'
+      UNION ALL SELECT 'medicine_purchase', 'IDX_MP_CONFIG_CREATED'
+      UNION ALL SELECT 'medicine_purchase', 'IDX_MP_CONFIG_UPDATED_CODE'
+      UNION ALL SELECT 'medicine_purchase', 'IDX_MP_CONFIG_DEVICE'
+      UNION ALL SELECT 'account_purchase', 'IDX_AP_OPTION_PROCESS_UPDATED'
+      UNION ALL SELECT 'account_purchase', 'IDX_AP_OPTION_COMPANY'
+      UNION ALL SELECT 'account_purchase', 'IDX_AP_OPTION_UPDATED_CODE'
+      UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_MODE_PROCESS_CREATED'
+      UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_UPDATED_CODE'
+      UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_CREATEDBY'
+      UNION ALL SELECT 'Customer', 'IDX_CUST_OPTION_MOBILE'
+      UNION ALL SELECT 'Customer', 'IDX_CUST_OPTION_CUSTOMERID') t;
 
 -- migrations already recorded
 SELECT version, executed_at FROM doctrine_migration_versions
@@ -580,3 +609,66 @@ WHERE ROUND(h.closingQuantity, 4) <> ROUND(s.remainingQuantity, 4)
 --   AND created >= '2026-12-05 00:00:00'          -- the day the insert was run
 --   -- AND medicineConfig_id = 91
 -- ;
+
+
+-- =============================================================================
+-- 7. Query speed indexes, round 2 (cash, sales, purchase, hospital, customer)
+-- -----------------------------------------------------------------------------
+-- The big tables had only one-column indexes, so cash pages, sales lists,
+-- reports and the per-sale balance / invoice-number queries read every row of
+-- the store. Measured on a copy of live data (largest store), page times:
+--   hand cash 8.7 s -> 0.42 s, cash monthly 92 s -> 0.44 s,
+--   account sales 8.8 s -> 0.50 s; per POS sale: MAX(code) 1 s -> 2 ms.
+-- Full figures: docs/plans/query-performance.md (migration Version20261206090000).
+-- Built online (INPLACE, LOCK=NONE): tables stay readable and writable.
+-- Changes data: no.  Time: 2.7 min in all on the local copy (43M rows);
+-- allow 10-20 min on the server. medicine_sales_item (16.5M rows) is slowest.
+-- Disk: +2.5 GB of index (account_sales 0.9, AccountCash 0.6, medicine_sales_item
+-- 0.5, medicine_sales 0.35). Check free disk first; run at a quiet hour.
+-- Error 1061 "Duplicate key name" = already there; go to the next one.
+-- Check: step 0 lists each index with done = 1.
+-- =============================================================================
+
+-- 7a. AccountCash
+ALTER TABLE AccountCash ADD INDEX IDX_AC_OPTION_METHOD_UPDATED (globalOption_id, transactionMethod_id, updated, debit, credit), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE AccountCash ADD INDEX IDX_AC_OPTION_HEAD_UPDATED (globalOption_id, processHead, updated, debit, credit), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE AccountCash ADD INDEX IDX_AC_OPTION_UPDATED (globalOption_id, updated, debit, credit), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 7b. account_sales
+ALTER TABLE account_sales ADD INDEX IDX_AS_OPTION_PROCESS_UPDATED (globalOption_id, process, updated), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE account_sales ADD INDEX IDX_AS_OPTION_CUSTOMER (globalOption_id, customer_id, process, totalAmount, amount), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE account_sales ADD INDEX IDX_AS_OPTION_UPDATED_CODE (globalOption_id, updated, code), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE account_sales ADD INDEX IDX_AS_OPTION_HEAD (globalOption_id, processHead), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE account_sales ADD INDEX IDX_AS_OPTION_CREATEDBY (globalOption_id, createdBy_id), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 7c. medicine_sales
+ALTER TABLE medicine_sales ADD INDEX IDX_MS_CONFIG_CREATED (medicineConfig_id, created), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE medicine_sales ADD INDEX IDX_MS_CONFIG_UPDATED_CODE (medicineConfig_id, updated, code), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE medicine_sales ADD INDEX IDX_MS_CONFIG_DEVICE (medicineConfig_id, deviceSalesId), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 7d. medicine_sales_item
+ALTER TABLE medicine_sales_item ADD INDEX IDX_MSI_STOCK_QTY (medicineStock_id, quantity), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 7e. medicine_purchase
+ALTER TABLE medicine_purchase ADD INDEX IDX_MP_CONFIG_PROCESS_CREATED (medicineConfig_id, process, created), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE medicine_purchase ADD INDEX IDX_MP_CONFIG_CREATED (medicineConfig_id, created), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE medicine_purchase ADD INDEX IDX_MP_CONFIG_UPDATED_CODE (medicineConfig_id, updated, code), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE medicine_purchase ADD INDEX IDX_MP_CONFIG_DEVICE (medicineConfig_id, devicePurchaseId), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 7f. account_purchase
+ALTER TABLE account_purchase ADD INDEX IDX_AP_OPTION_PROCESS_UPDATED (globalOption_id, process, updated), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE account_purchase ADD INDEX IDX_AP_OPTION_COMPANY (globalOption_id, companyName), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE account_purchase ADD INDEX IDX_AP_OPTION_UPDATED_CODE (globalOption_id, updated, code), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 7g. hms_invoice
+ALTER TABLE hms_invoice ADD INDEX IDX_HI_CONFIG_MODE_PROCESS_CREATED (hospitalConfig_id, invoiceMode, process, created), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE hms_invoice ADD INDEX IDX_HI_CONFIG_UPDATED_CODE (hospitalConfig_id, updated, code), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE hms_invoice ADD INDEX IDX_HI_CONFIG_CREATEDBY (hospitalConfig_id, createdBy_id), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 7h. Customer
+ALTER TABLE Customer ADD INDEX IDX_CUST_OPTION_MOBILE (globalOption_id, mobile), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE Customer ADD INDEX IDX_CUST_OPTION_CUSTOMERID (globalOption_id, customerId), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- 7i. Record the migration as run
+INSERT IGNORE INTO doctrine_migration_versions (version, executed_at, execution_time)
+VALUES ('DoctrineMigrations\\Version20261206090000', NOW(), 0);

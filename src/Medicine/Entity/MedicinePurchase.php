@@ -19,6 +19,10 @@ use App\Tool\Entity\TransactionMethod;
  * MedicinePurchase
  */
 #[ORM\Table(name: 'medicine_purchase')]
+#[ORM\Index(name: 'IDX_MP_CONFIG_PROCESS_CREATED', columns: ['medicineConfig_id', 'process', 'created'])]
+#[ORM\Index(name: 'IDX_MP_CONFIG_CREATED', columns: ['medicineConfig_id', 'created'])]
+#[ORM\Index(name: 'IDX_MP_CONFIG_UPDATED_CODE', columns: ['medicineConfig_id', 'updated', 'code'])]
+#[ORM\Index(name: 'IDX_MP_CONFIG_DEVICE', columns: ['medicineConfig_id', 'devicePurchaseId'])]
 #[ORM\Entity(repositoryClass: MedicinePurchaseRepository::class)]
 class MedicinePurchase
 {

@@ -133,12 +133,13 @@ class AccountProfitRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT processType,transactionMethod_id as method,accountBank_id as bank ,accountMobileBank_id as mobile ,COALESCE(SUM(purchase.purchaseAmount),0) as total, COALESCE(SUM(purchase.payment),0) as amount
                 FROM account_purchase as purchase
-                WHERE purchase.globalOption_id = :config AND purchase.process = :process AND  MONTHNAME(purchase.created) =:month AND YEAR(purchase.created) =:year GROUP BY transactionMethod_id,processType,accountBank_id,accountMobileBank_id";
+                WHERE purchase.globalOption_id = :config AND purchase.process = :process AND  purchase.created >= :rangeStart AND purchase.created < :rangeEnd GROUP BY transactionMethod_id,processType,accountBank_id,accountMobileBank_id";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;
@@ -152,12 +153,13 @@ class AccountProfitRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT processHead,transactionMethod_id as method,accountBank_id as bank ,accountMobileBank_id as mobile ,(COALESCE(SUM(sales.totalAmount),0) + COALESCE(SUM(sales.tloPrice),0)) as total, COALESCE(SUM(sales.amount),0) as amount
                 FROM account_sales as sales
-                WHERE sales.globalOption_id = :config AND sales.process = :process AND  MONTHNAME(sales.created) =:month AND YEAR(sales.created) =:year GROUP BY transactionMethod_id,processHead,accountBank_id,accountMobileBank_id";
+                WHERE sales.globalOption_id = :config AND sales.process = :process AND  sales.created >= :rangeStart AND sales.created < :rangeEnd GROUP BY transactionMethod_id,processHead,accountBank_id,accountMobileBank_id";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;
@@ -171,12 +173,13 @@ class AccountProfitRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT (COALESCE(SUM(sales.totalAmount),0) + COALESCE(SUM(sales.tloPrice),0)) as total, COALESCE(SUM(sales.amount),0) as amount
                 FROM account_sales as sales
-                WHERE sales.globalOption_id = :config AND sales.process = :process AND  MONTHNAME(sales.created) =:month AND YEAR(sales.created) =:year";
+                WHERE sales.globalOption_id = :config AND sales.process = :process AND  sales.created >= :rangeStart AND sales.created < :rangeEnd";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAssociative();
         return $result;
@@ -201,12 +204,13 @@ class AccountProfitRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT COALESCE(SUM(sales.sales),0) as sales, COALESCE(SUM(sales.purchase),0) as purchase
                 FROM account_sales_adjustment as sales
-                WHERE sales.globalOption_id = :config AND sales.process = :process AND  MONTHNAME(sales.created) =:month AND YEAR(sales.created) =:year";
+                WHERE sales.globalOption_id = :config AND sales.process = :process AND  sales.created >= :rangeStart AND sales.created < :rangeEnd";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAssociative();
         return $result;
@@ -220,12 +224,13 @@ class AccountProfitRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT COALESCE(SUM(sales.purchasePrice),0) as total
                 FROM account_sales as sales
-                WHERE sales.globalOption_id = :config AND sales.process = :process AND  MONTHNAME(sales.created) =:month AND YEAR(sales.created) =:year";
+                WHERE sales.globalOption_id = :config AND sales.process = :process AND  sales.created >= :rangeStart AND sales.created < :rangeEnd";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAssociative();
         return $result;
@@ -242,12 +247,13 @@ class AccountProfitRepository extends EntityRepository
         $sql = "SELECT COALESCE(SUM(salesItem.totalQuantity * salesItem.purchasePrice),0) as total
                 FROM business_invoice_particular as salesItem
                 JOIN business_invoice as sales ON salesItem.businessInvoice_id = sales.id
-                WHERE sales.businessConfig_id = :config AND sales.process = :process AND  MONTHNAME(sales.created) =:month AND YEAR(sales.created) =:year";
+                WHERE sales.businessConfig_id = :config AND sales.process = :process AND  sales.created >= :rangeStart AND sales.created < :rangeEnd";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'Done');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAssociative();
         return $result;
@@ -262,12 +268,13 @@ class AccountProfitRepository extends EntityRepository
         $sql = "SELECT ec.accountHead_id as head,expense.transactionMethod_id as method,expense.accountBank_id as bank,expense.accountMobileBank_id as mobile,COALESCE(SUM(expense.amount),0) as amount
                 FROM Expenditure as expense
                 JOIN expenseCategory as ec ON expense.expenseCategory_id = ec.id  
-                WHERE expense.globalOption_id = :config AND expense.process = :process AND  MONTHNAME(expense.created) =:month AND YEAR(expense.created) =:year GROUP BY transactionMethod_id,ec.accountHead_id,accountBank_id,accountMobileBank_id";
+                WHERE expense.globalOption_id = :config AND expense.process = :process AND  expense.created >= :rangeStart AND expense.created < :rangeEnd GROUP BY transactionMethod_id,ec.accountHead_id,accountBank_id,accountMobileBank_id";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;
@@ -281,12 +288,13 @@ class AccountProfitRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT contra.fromTransactionMethod_id as fromMethod ,contra.fromAccountBank_id as fromBank,contra.fromAccountMobileBank_id as fromMobileBank,contra.toTransactionMethod_id as toMethod,contra.toAccountBank_id as toBank,contra.toAccountMobileBank_id as toMobileBank,COALESCE(SUM(contra.amount),0) as amount
                 FROM account_balance_transfer as contra
-                WHERE contra.globalOption_id = :config AND contra.process = :process AND  MONTHNAME(contra.created) =:month AND YEAR(contra.created) =:year GROUP BY contra.fromTransactionMethod_id,contra.fromAccountBank_id,contra.fromAccountMobileBank_id,contra.toTransactionMethod_id,contra.toAccountBank_id,contra.toAccountMobileBank_id";
+                WHERE contra.globalOption_id = :config AND contra.process = :process AND  contra.created >= :rangeStart AND contra.created < :rangeEnd GROUP BY contra.fromTransactionMethod_id,contra.fromAccountBank_id,contra.fromAccountMobileBank_id,contra.toTransactionMethod_id,contra.toAccountBank_id,contra.toAccountMobileBank_id";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;

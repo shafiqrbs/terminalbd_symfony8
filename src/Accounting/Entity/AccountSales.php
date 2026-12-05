@@ -21,6 +21,11 @@ use App\Tool\Entity\TransactionMethod;
  * AccountSales
  */
 #[ORM\Table(name: 'account_sales')]
+#[ORM\Index(name: 'IDX_AS_OPTION_PROCESS_UPDATED', columns: ['globalOption_id', 'process', 'updated'])]
+#[ORM\Index(name: 'IDX_AS_OPTION_CUSTOMER', columns: ['globalOption_id', 'customer_id', 'process', 'totalAmount', 'amount'])]
+#[ORM\Index(name: 'IDX_AS_OPTION_UPDATED_CODE', columns: ['globalOption_id', 'updated', 'code'])]
+#[ORM\Index(name: 'IDX_AS_OPTION_HEAD', columns: ['globalOption_id', 'processHead'])]
+#[ORM\Index(name: 'IDX_AS_OPTION_CREATEDBY', columns: ['globalOption_id', 'createdBy_id'])]
 #[ORM\Entity(repositoryClass: AccountSalesRepository::class)]
 class AccountSales
 {

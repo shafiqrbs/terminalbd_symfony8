@@ -410,6 +410,9 @@ class MedicineSalesItemRepository extends EntityRepository
         $qb = $this->createQueryBuilder('si');
         $qb->join('si.medicineSales','s');
         $qb->join("si.medicineStock",'m');
+        // the list prints the sale and the medicine of every row: load them
+        // with the rows, not one query each
+        $qb->addSelect('s', 'm');
         $qb->where('s.medicineConfig = :config')->setParameter('config', $config) ;
         $this->handleSearchBetween($qb,$data);
         $qb->orderBy('s.created','DESC');

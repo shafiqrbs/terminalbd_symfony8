@@ -62,8 +62,10 @@ class InvoiceRepository extends EntityRepository
         if (!empty($created)) {
             $compareTo = new DateTime($created);
             $created =  $compareTo->format('Y-m-d');
-            $qb->andWhere("e.created LIKE :created");
-            $qb->setParameter('created', $created.'%');
+            // a range, not LIKE 'Y-m-d%', so the date index is used
+            $qb->andWhere("e.created >= :createdStart AND e.created < :createdEnd");
+            $qb->setParameter('createdStart', $created.' 00:00:00');
+            $qb->setParameter('createdEnd', $compareTo->modify('+1 day')->format('Y-m-d').' 00:00:00');
         }
 
         if (!empty($posted)) {
@@ -115,8 +117,9 @@ class InvoiceRepository extends EntityRepository
         if (!empty($released)) {
             $compareTo = new DateTime($released);
             $created =  $compareTo->format('Y-m-d');
-            $qb->andWhere("e.updated LIKE :created");
-            $qb->setParameter('created', $created.'%');
+            $qb->andWhere("e.updated >= :releasedStart AND e.updated < :releasedEnd");
+            $qb->setParameter('releasedStart', $created.' 00:00:00');
+            $qb->setParameter('releasedEnd', $compareTo->modify('+1 day')->format('Y-m-d').' 00:00:00');
         }
 
         if(!empty($transactionMethod)){
@@ -237,6 +240,8 @@ class InvoiceRepository extends EntityRepository
         $qb->where('e.hospitalConfig = :hospital')->setParameter('hospital', $hospital);
         $qb->andWhere('p.name IS NOT NULL');
         $qb->groupBy("u.id");
+        // without ORDER BY the dropdown order depended on the index MySQL chose
+        $qb->orderBy('p.name', 'ASC');
         $result = $qb->getQuery()->getArrayResult();
         return $result;
     }

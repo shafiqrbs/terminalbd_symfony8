@@ -22,6 +22,9 @@ use App\Tool\Entity\TransactionMethod;
  * Invoice
  */
 #[ORM\Table(name: 'medicine_sales')]
+#[ORM\Index(name: 'IDX_MS_CONFIG_CREATED', columns: ['medicineConfig_id', 'created'])]
+#[ORM\Index(name: 'IDX_MS_CONFIG_UPDATED_CODE', columns: ['medicineConfig_id', 'updated', 'code'])]
+#[ORM\Index(name: 'IDX_MS_CONFIG_DEVICE', columns: ['medicineConfig_id', 'deviceSalesId'])]
 #[ORM\Index(name: 'IDX_MS_CONFIG_PROCESS_CREATED', columns: ['medicineConfig_id', 'process', 'created'])]
 #[ORM\Entity(repositoryClass: MedicineSalesRepository::class)]
 class MedicineSales

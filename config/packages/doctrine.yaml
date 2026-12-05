@@ -34,6 +34,27 @@ doctrine:
                 prefix: 'App'
                 alias: App
 
+# Without this, prod used a per-request ArrayAdapter for the query cache, so
+# every DQL query was parsed to SQL again on every request. cache.system is
+# the PHP-files cache (opcache-backed), cleared by cache:clear on deploy.
+when@prod:
+    doctrine:
+        orm:
+            query_cache_driver:
+                type: pool
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool
+
+    framework:
+        cache:
+            pools:
+                doctrine.result_cache_pool:
+                    adapter: cache.app
+                doctrine.system_cache_pool:
+                    adapter: cache.system
+
 when@test:
     doctrine:
         dbal:

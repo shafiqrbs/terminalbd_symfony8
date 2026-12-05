@@ -52,10 +52,21 @@ Each entry is written in English first, then in Bangla.
 - Medicine dashboard: the Balance and Expense cards read the cash flow ledger (`AccountCashFlowRepository::methodBalance()` / `typePaid()`), falling back to the old queries when a store has no ledger or the page is filtered by user.
 - Medicine dashboard loads in about 0.5 s instead of 13–23 s: the new indexes, and the daily / hourly / monthly sales queries filter `created` by date range instead of `YEAR()` / `MONTH()` / `DAY()`, so the index is used. Same results (checked on November, 21-11 and 2025).
 
+- Faster pages on the largest store (median of 3 loads, same output): Cash monthly report 92 s → 0.44 s; Hand cash 8.7 s → 0.42 s; All account cash 9.2 s → 0.62 s; Account sales list 8.8 s → 0.50 s; Medicine sales list 270 → 24 ms; Medicine sales-item list 334 → 31 ms; HMS invoice list 1.4 → 0.68 s. Hidden reads on each POS sale: about 4.1 s → 0.24 s. Plan, all figures and next steps: `docs/plans/query-performance.md`.
+  - 24 composite indexes (store + process/method/customer + date) on `AccountCash`, `account_sales`, `medicine_sales`, `medicine_sales_item`, `medicine_purchase`, `account_purchase`, `hms_invoice` and `Customer` (migration `Version20261206090000`, `#[ORM\Index]` on the entities, step 7 of `docs/sql/live-database-updates.sql`). Additive, built online; +2.5 GB.
+  - 23 raw SQL report queries in Accounting, Medicine and Hospital filter by a date range instead of `MONTHNAME()` / `YEAR()` (new `App\Tool\Service\SqlDateRange`), so the indexes are used.
+  - Monthly and yearly cash reports read their opening balances in 2 queries (`AccountCashRepository::openingBalanceGroupSeries()`) instead of one full-history sum per day / month.
+  - `AccountCashRepository::openingBalance()` is native SQL with an index hint (MySQL chose a slower index).
+  - Medicine sales-item list loads each row's sale and medicine with the rows (71 → 46 queries).
+  - Prod Doctrine query and result cache use cache pools (`config/packages/doctrine.yaml`); before, DQL was parsed again on every request.
+- Hospital invoice search: the created and released date filters use a date range instead of `LIKE 'Y-m-d%'`; the employee filter list is sorted by name.
+
 #### Fixed
 
 - Approving a balance transfer no longer fails with "Undefined property `$branches`": the unused branch code was removed from `AccountBalanceTransfer` and its cash and transaction writers.
 - Cash Flow Ledger: the type filter now applies to the summary tables' receive and payment too (it used to apply only to an account's ledger).
+
+- Hospital invoice search: giving both a created and a released date no longer lets the second overwrite the first (they shared one `:created` parameter).
 
 #### Verified
 
@@ -70,6 +81,7 @@ Each entry is written in English first, then in Bangla.
   - the Stock Ledger page with filters, paging and the store check.
 - Backfill dry run for one store: 16,041 medicines, 2.4 million rows, and only 22 needing a reconcile row. Mapping check: 340 entities valid; `lint:container` OK.
 - Cash flow ledger: stores 154, 303, 86 and 119 backfilled with every ledger equal to AccountCash and nothing to reconcile; 14 write tests (add, edit, move, delete, cascade, reverse) passed inside a rolled-back transaction; a second writer waits for the ledger lock and reads the right opening. Store 154's Cash Overview gives the same totals as before (1,526,220).
+- Query speed round: every changed page gives the same HTML as before (except the hospital employee list, now sorted by name); the new opening-balance code equals the old one in 1,104 checks on the 6 largest stores (0 differences); old and new date-range SQL return the same rows; the binlog shows no data written by the test runs; mapping check 342 valid; the schema diff lists none of the new indexes.
 
 ### বাংলা
 
@@ -118,10 +130,21 @@ Each entry is written in English first, then in Bangla.
 - Medicine ড্যাশবোর্ড: Balance ও Expense কার্ড এখন ক্যাশ ফ্লো লেজার থেকে আসে; লেজার না থাকলে বা ইউজার ফিল্টার থাকলে আগের কোয়েরি।
 - Medicine ড্যাশবোর্ড ১৩–২৩ সেকেন্ডের বদলে প্রায় ০.৫ সেকেন্ডে লোড হয়: নতুন ইনডেক্স, এবং দৈনিক / ঘণ্টাভিত্তিক / মাসিক বিক্রির কোয়েরি `YEAR()` / `MONTH()` / `DAY()`-এর বদলে তারিখের সীমা দিয়ে ফিল্টার করে। ফলাফল একই।
 
+- সবচেয়ে বড় দোকানে পেজ দ্রুত হয়েছে (৩ বার লোডের মধ্যমা, আউটপুট একই): Cash মাসিক রিপোর্ট ৯২ সেকেন্ড → ০.৪৪ সেকেন্ড; Hand cash ৮.৭ → ০.৪২ সেকেন্ড; All account cash ৯.২ → ০.৬২ সেকেন্ড; Account sales তালিকা ৮.৮ → ০.৫০ সেকেন্ড; Medicine বিক্রয় তালিকা ২৭০ → ২৪ মিলিসেকেন্ড; Medicine বিক্রয়-আইটেম তালিকা ৩৩৪ → ৩১ মিলিসেকেন্ড; HMS ইনভয়েস তালিকা ১.৪ → ০.৬৮ সেকেন্ড। প্রতিটি POS বিক্রয়ের লুকানো পড়া প্রায় ৪.১ সেকেন্ড → ০.২৪ সেকেন্ড। পরিকল্পনা, সব হিসাব ও পরের ধাপ: `docs/plans/query-performance.md`।
+  - `AccountCash`, `account_sales`, `medicine_sales`, `medicine_sales_item`, `medicine_purchase`, `account_purchase`, `hms_invoice` ও `Customer` টেবিলে ২৪টি যৌগিক ইনডেক্স (দোকান + process/পদ্ধতি/গ্রাহক + তারিখ) (মাইগ্রেশন `Version20261206090000`, এনটিটিতে `#[ORM\Index]`, `docs/sql/live-database-updates.sql`-এর ৭ নম্বর ধাপ)। শুধু যোগ করা, চালু অবস্থায় তৈরি হয়; +২.৫ GB।
+  - Accounting, Medicine ও Hospital-এর ২৩টি SQL রিপোর্ট কোয়েরি এখন `MONTHNAME()` / `YEAR()`-এর বদলে তারিখের সীমা দিয়ে ফিল্টার করে (নতুন `App\Tool\Service\SqlDateRange`), তাই ইনডেক্স কাজে লাগে।
+  - মাসিক ও বার্ষিক ক্যাশ রিপোর্ট প্রতিদিন / প্রতিমাসে পুরো ইতিহাস যোগ না করে ২টি কোয়েরিতে শুরুর ব্যালেন্স পড়ে (`AccountCashRepository::openingBalanceGroupSeries()`)।
+  - `AccountCashRepository::openingBalance()` এখন ইনডেক্স হিন্টসহ নেটিভ SQL (MySQL ধীর ইনডেক্স বেছে নিচ্ছিল)।
+  - Medicine বিক্রয়-আইটেম তালিকা প্রতিটি সারির বিক্রয় ও ওষুধ সারির সঙ্গেই লোড করে (৭১ → ৪৬ কোয়েরি)।
+  - প্রোডাকশনে Doctrine-এর কোয়েরি ও রেজাল্ট ক্যাশ এখন ক্যাশ পুল ব্যবহার করে (`config/packages/doctrine.yaml`); আগে প্রতিটি রিকোয়েস্টে DQL আবার পার্স হতো।
+- Hospital ইনভয়েস খোঁজা: তৈরি ও রিলিজের তারিখের ফিল্টার এখন `LIKE 'Y-m-d%'`-এর বদলে তারিখের সীমা ব্যবহার করে; কর্মচারীর তালিকা নাম অনুযায়ী সাজানো।
+
 #### সংশোধন
 
 - ব্যালেন্স ট্রান্সফার অনুমোদন করলে আর "Undefined property `$branches`" ত্রুটি হয় না: `AccountBalanceTransfer` এবং তার ক্যাশ ও ট্রানজ্যাকশন লেখার কোড থেকে অব্যবহৃত ব্রাঞ্চ কোড সরানো হয়েছে।
 - Cash Flow Ledger: ধরন ফিল্টার এখন সারসংক্ষেপ টেবিলের জমা ও খরচেও কাজ করে (আগে শুধু একটি হিসাবের লেজারে কাজ করত)।
+
+- Hospital ইনভয়েস খোঁজা: তৈরি ও রিলিজ দুই তারিখ দিলে দ্বিতীয়টি আর প্রথমটিকে মুছে দেয় না (দুটি একই `:created` প্যারামিটার ব্যবহার করত)।
 
 #### যাচাই
 
@@ -136,6 +159,8 @@ Each entry is written in English first, then in Bangla.
   - ফিল্টার, পেজিং ও স্টোর যাচাইসহ Stock Ledger পেজ।
 - একটি স্টোরের ব্যাকফিল ড্রাই রান: ১৬,০৪১টি ওষুধ, ২৪ লাখ সারি; মাত্র ২২টি ওষুধে `reconcile` সারি দরকার। ম্যাপিং যাচাই: ৩৪০টি এনটিটি বৈধ; `lint:container` ঠিক আছে।
 - ক্যাশ ফ্লো লেজার: ১৫৪, ৩০৩, ৮৬ ও ১১৯ নম্বর দোকানে ব্যাকফিল করা হয়েছে, প্রতিটি লেজার AccountCash-এর সমান এবং মেলানোর কিছু নেই; রোলব্যাক করা ট্রানজ্যাকশনে ১৪টি লেখার পরীক্ষা (যোগ, সম্পাদনা, স্থানান্তর, মোছা, ক্যাসকেড, রিভার্স) পাস করেছে; দ্বিতীয় জন লেজারের লকের জন্য অপেক্ষা করে এবং সঠিক শুরুর পরিমাণ পড়ে। ১৫৪ নম্বর দোকানের Cash Overview আগের মতোই একই মোট দেখায় (১,৫২৬,২২০)।
+- কোয়েরি গতির কাজ: বদলানো প্রতিটি পেজ আগের মতো একই HTML দেয় (শুধু হাসপাতালের কর্মচারী তালিকা এখন নাম অনুযায়ী সাজানো); নতুন শুরুর ব্যালেন্সের কোড ৬টি বড় দোকানে ১,১০৪টি যাচাইয়ে পুরনোটির সমান (০টি পার্থক্য); পুরনো ও নতুন তারিখ-সীমার SQL একই সারি দেয়; binlog-এ পরীক্ষা চালানোর সময় কোনো ডেটা লেখা হয়নি; ম্যাপিং যাচাই ৩৪২টি বৈধ; স্কিমা ডিফে নতুন কোনো ইনডেক্স নেই।
+
 
 ## 2026-12-01
 

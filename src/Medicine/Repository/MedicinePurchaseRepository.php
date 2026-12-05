@@ -187,12 +187,13 @@ class MedicinePurchaseRepository extends EntityRepository
         $year =  $compare->format('Y');
         $sql = "SELECT transactionMethod_id,accountBank_id,accountMobileBank_id,sum(netTotal),sum(payment)
                 FROM medicine_purchase as purchase
-                WHERE purchase.medicineConfig_id = :config AND purchase.process = :process AND  MONTHNAME(purchase.created) =:month AND YEAR(purchase.created) =:year GROUP BY transactionMethod_id,accountBank_id,accountMobileBank_id";
+                WHERE purchase.medicineConfig_id = :config AND purchase.process = :process AND  purchase.created >= :rangeStart AND purchase.created < :rangeEnd GROUP BY transactionMethod_id,accountBank_id,accountMobileBank_id";
         $stmt = $this->getEntityManager()->getConnection()->prepare($sql);
         $stmt->bindValue('config', $config);
         $stmt->bindValue('process', 'approved');
-        $stmt->bindValue('month', $month);
-        $stmt->bindValue('year', $year);
+        [$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::month($month, $year);
+        $stmt->bindValue('rangeStart', $rangeStart);
+        $stmt->bindValue('rangeEnd', $rangeEnd);
         $stmt = $stmt->executeQuery();
         $result =  $stmt->fetchAllAssociative();
         return $result;
@@ -302,12 +303,14 @@ class MedicinePurchaseRepository extends EntityRepository
 		$year = $data['year'] ?? $year;
 		$sql = "SELECT MONTH (purchase.created) as month,SUM(purchase.netTotal) AS total
                 FROM medicine_purchase as purchase
-                WHERE purchase.medicineConfig_id = :config AND purchase.process = :process  AND YEAR(purchase.updated) =:year
+                WHERE purchase.medicineConfig_id = :config AND purchase.process = :process  AND purchase.updated >= :rangeStart AND purchase.updated < :rangeEnd
                 GROUP BY month ORDER BY month ASC";
 		$stmt = $this->getEntityManager()->getConnection()->prepare($sql);
 		$stmt->bindValue('config', $config);
 		$stmt->bindValue('process', 'Approved');
-		$stmt->bindValue('year', $year);
+		[$rangeStart, $rangeEnd] = \App\Tool\Service\SqlDateRange::year($year);
+		$stmt->bindValue('rangeStart', $rangeStart);
+		$stmt->bindValue('rangeEnd', $rangeEnd);
 		$stmt = $stmt->executeQuery();
 		$result =  $stmt->fetchAllAssociative();
 		return $result;

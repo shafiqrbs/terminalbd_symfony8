@@ -556,14 +556,18 @@ class TransactionController extends AbstractController
             $end =  $compare->format('t');
             $data['monthYear'] = $compare->format('Y-m-d');
         }
-        $openingBalance = [];
+        // one query for the whole month, not a full-history SUM per day
+        $days = [];
         for ($i = 1; $end >= $i ; $i++ ){
             $no = sprintf("%s", str_pad($i,2, '0', STR_PAD_LEFT));
-            $start =  $compare->format("Y-m-{$no}");
-            $day =  $compare->format("{$no}-m-Y");
-            $data['startDate'] = $start;
-            $openingBalance[$day] = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->openingBalanceGroup($user,'',$data);
+            $days[$compare->format("{$no}-m-Y")] = $compare->format("Y-m-{$no}");
         }
+        $balances = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->openingBalanceGroupSeries($user, $data, array_values($days));
+        $openingBalance = [];
+        foreach ($days as $day => $start) {
+            $openingBalance[$day] = $balances[$start];
+        }
+        $data['startDate'] = end($days);
         $sales = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->dailyProcessHead($user,'Sales',$data);
         $purchase = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->dailyProcessHead($user,'Purchase',$data);
         $purchaseCommission = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->dailyProcessHead($user,'Purchase-Commission',$data);
@@ -613,15 +617,20 @@ class TransactionController extends AbstractController
             $year = $data['year'];
         }
         $months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-        $openingBalance = [];
+        // one query for the whole year, not a full-history SUM per month
+        $starts = [];
         $i = 1;
         foreach ($months as $month){
             $compare = new DateTime("{$year}-{$month}-01");
-            $start =  $compare->format("Y-m-01");
-            $data['startDate'] = $start;
-            $openingBalance[$i] = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->openingBalanceGroup($user,'',$data);
+            $starts[$i] = $compare->format("Y-m-01");
             $i++;
         }
+        $balances = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->openingBalanceGroupSeries($user, $data, array_values($starts));
+        $openingBalance = [];
+        foreach ($starts as $i => $start) {
+            $openingBalance[$i] = $balances[$start];
+        }
+        $data['startDate'] = end($starts);
         $sales = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->monthlyProcessHead($user,'Sales',$data);
         $purchase = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->monthlyProcessHead($user,'Purchase',$data);
         $purchaseCommission = $this->em->getRepository(\App\Accounting\Entity\AccountCash::class)->monthlyProcessHead($user,'Purchase-Commission',$data);
