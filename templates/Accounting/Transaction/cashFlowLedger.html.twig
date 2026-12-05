@@ -73,6 +73,9 @@
                     <div class="portlet box blue">
                         <div class="portlet-title">
                             <div class="caption"><i class="icon-reorder"></i>Account summary</div>
+                            <div class="actions">
+                                <a class="btn purple" target="_blank" href="{{ path('account_transaction_cash_flow_ledger', filters|merge({startDate: summary.start|date('Y-m-d'), endDate: summary.end|date('Y-m-d'), pdf: 1})) }}"><i class="icon icon-print"></i> Download</a>
+                            </div>
                         </div>
                         <div class="portlet-body">
                             <table class="table table-striped table-bordered table-hover tb-ledger-table">
@@ -159,6 +162,9 @@
                         <div class="portlet box blue">
                             <div class="portlet-title">
                                 <div class="caption"><i class="icon-reorder"></i>{{ ledger.methodName }}{% if ledger.accountName != ledger.methodName %} &ndash; {{ ledger.accountName }}{% endif %}</div>
+                                <div class="actions">
+                                    <a class="btn purple" target="_blank" href="{{ path('account_transaction_cash_flow_ledger', filters|merge({startDate: summary.start|date('Y-m-d'), endDate: summary.end|date('Y-m-d'), pdf: 1})) }}"><i class="icon icon-print"></i> Download</a>
+                                </div>
                             </div>
                             <div class="portlet-body">
                                 {% include 'Accounting/Transaction/_cashFlowLedgerBody.html.twig' %}

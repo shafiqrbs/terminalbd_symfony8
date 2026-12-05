@@ -1,0 +1,107 @@
+{#
+    Cash Flow Ledger as a PDF (TransactionController::cashFlowLedgerAction, pdf=1):
+    one account's ledger when a ledger is chosen, otherwise the account and
+    sub-account summary. Layout: _cashPdfLayout.html.twig.
+#}
+{% extends 'Accounting/Transaction/_cashPdfLayout.html.twig' %}
+{% set typeLabels = {
+    'Sales': 'Sales', 'Purchase': 'Purchase', 'SalesReturn': 'Sales return', 'Expense': 'Expense',
+    'PurchaseReturn': 'Purchase return', 'BalanceTransfer': 'Balance transfer', 'Journal': 'Journal',
+    'Loan': 'Loan', 'Purchase-Commission': 'Purchase commission'
+} %}
+{% set entryLabels = {'adjust': 'Edited', 'reversal': 'Deleted'} %}
+{% set typeName = filters.type ? (typeLabels[filters.type] ?? filters.type) : '' %}
+{% block title %}Cash Flow Ledger{% if ledger %} &ndash; {{ ledger.methodName }}{% if ledger.accountName != ledger.methodName %} &ndash; {{ ledger.accountName }}{% endif %}{% endif %}{% endblock %}
+{% block period %}Period: {{ summary.start|date('d-m-Y') }} &ndash; {{ summary.end|date('d-m-Y') }}{% if typeName %} &middot; Type: {{ typeName }}{% endif %}{% endblock %}
+{% block content %}
+    {% if ledger %}
+        {# ----- one account ----- #}
+        <table class="stats">
+            <tr>
+                <td><span>Opening balance</span><strong>{{ ledger.opening|number_format(2) }}</strong></td>
+                <td><span>Total {{ typeName ? typeName ~ ' ' : '' }}receive</span><strong class="in">{{ ledger.debit|number_format(2) }}</strong></td>
+                <td><span>Total {{ typeName ? typeName ~ ' ' : '' }}payment</span><strong class="out">{{ ledger.credit|number_format(2) }}</strong></td>
+                <td><span>Closing balance</span><strong>{{ ledger.closing|number_format(2) }}</strong></td>
+            </tr>
+        </table>
+        {% if typeName %}
+            <div class="note">Showing {{ typeName }} entries only. Opening and closing are the account's running balance, so they jump where other entries sit between the rows shown.</div>
+        {% endif %}
+        {% if rows|length < ledger.rows %}
+            <div class="note">The first {{ rows|length|number_format }} of {{ ledger.rows|number_format }} movements are shown. Choose a shorter period for the rest.</div>
+        {% endif %}
+        {% if rows is empty %}
+            <p class="muted">No movements on this account with these filters.</p>
+        {% else %}
+            <table class="data">
+                <thead>
+                <tr><th>Date</th><th>Type</th><th>Ref. no</th><th>Contra account</th><th class="num">Opening</th><th class="num">Receive</th><th class="num">Payment</th><th class="num">Closing</th></tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td style="white-space: nowrap">{{ row.transactionDate ? row.transactionDate|date('d-m-Y H:i') : '' }}</td>
+                        <td>
+                            {{ typeLabels[row.transactionType] ?? row.transactionType }}
+                            {% if row.transactionDate is null or row.transactionDate|date('Y-m-d H:i:s') < summary.start %} <span class="tag">Backdated</span>
+                            {% elseif row.transactionDate|date('Y-m-d H:i:s') > summary.end %} <span class="tag">Post-dated</span>{% endif %}
+                            {% if entryLabels[row.entryType] is defined %} <span class="tag">{{ entryLabels[row.entryType] }}</span>{% endif %}
+                        </td>
+                        <td>{{ row.accountRefNo }}</td>
+                        <td>{{ row.contraName }}{% if row.contraType %} <span class="muted">({{ row.contraType }})</span>{% endif %}</td>
+                        <td class="num">{{ row.openingAmount|number_format(2) }}</td>
+                        <td class="num in">{% if row.debit > 0 %}{{ row.debit|number_format(2) }}{% endif %}</td>
+                        <td class="num out">{% if row.credit > 0 %}{{ row.credit|number_format(2) }}{% endif %}</td>
+                        <td class="num"><strong>{{ row.closingAmount|number_format(2) }}</strong></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% else %}
+        {# ----- account summary ----- #}
+        <h3>Account summary</h3>
+        <table class="data">
+            <thead><tr><th>Account</th><th class="num">Opening balance</th><th class="num">Receive</th><th class="num">Payment</th><th class="num">Closing balance</th></tr></thead>
+            <tbody>
+            {% set t = {opening: 0, debit: 0, credit: 0, closing: 0} %}
+            {% for name, m in summary.methods %}
+                {% set t = {opening: t.opening + m.opening, debit: t.debit + m.debit, credit: t.credit + m.credit, closing: t.closing + m.closing} %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td class="num">{{ m.opening|number_format(2) }}</td>
+                    <td class="num in">{{ m.debit|number_format(2) }}</td>
+                    <td class="num out">{{ m.credit|number_format(2) }}</td>
+                    <td class="num"><strong>{{ m.closing|number_format(2) }}</strong></td>
+                </tr>
+            {% endfor %}
+            <tr class="total">
+                <td>Total</td>
+                <td class="num">{{ t.opening|number_format(2) }}</td>
+                <td class="num">{{ t.debit|number_format(2) }}</td>
+                <td class="num">{{ t.credit|number_format(2) }}</td>
+                <td class="num">{{ t.closing|number_format(2) }}</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h3>Account &amp; sub-account ledgers</h3>
+        <table class="data">
+            <thead><tr><th>Account</th><th>Sub-account</th><th class="num">Opening balance</th><th class="num">Receive</th><th class="num">Payment</th><th class="num">Closing balance</th></tr></thead>
+            <tbody>
+            {% for row in summary.ledgers %}
+                <tr>
+                    <td>{{ row.methodName }}</td>
+                    <td>{% if row.unassigned %}<span class="muted">Unassigned</span>{% else %}{{ row.accountName }}{% endif %}</td>
+                    <td class="num">{{ row.opening|number_format(2) }}</td>
+                    <td class="num in">{{ row.debit|number_format(2) }}</td>
+                    <td class="num out">{{ row.credit|number_format(2) }}</td>
+                    <td class="num"><strong>{{ row.closing|number_format(2) }}</strong></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="muted">No cash movements up to this date.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

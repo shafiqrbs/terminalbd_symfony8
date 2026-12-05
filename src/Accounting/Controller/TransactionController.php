@@ -51,6 +51,46 @@ class TransactionController extends AbstractController
         return $this->balanceSheetAction();
     }
 
+    /** Most ledger rows one Cash Flow Ledger PDF holds */
+    private const PDF_ROWS = 5000;
+
+    /**
+     * A cash report (Cash Overview, Cash Flow Ledger) as a downloaded PDF,
+     * rendered by wkhtmltopdf: under a virtual X display where xvfb-run is
+     * installed (the server, as the other downloadPdf() helpers), otherwise
+     * the wkhtmltopdf on the PATH (development).
+     */
+    private function cashPdf(string $html, string $fileName): Response
+    {
+        if (is_executable('/usr/bin/xvfb-run') && is_executable('/usr/bin/wkhtmltopdf')) {
+            $binary = 'xvfb-run --server-args="-screen 0, 1280x1024x24" /usr/bin/wkhtmltopdf --use-xserver';
+        } else {
+            $binary = 'wkhtmltopdf';
+            foreach (['/usr/local/bin/wkhtmltopdf', '/opt/homebrew/bin/wkhtmltopdf', '/usr/bin/wkhtmltopdf'] as $path) {
+                if (is_executable($path)) {
+                    $binary = $path;
+                    break;
+                }
+            }
+        }
+        $pdf = (new Pdf($binary))->getOutputFromHtml($html, [
+            'encoding' => 'utf-8',
+            'page-size' => 'A4',
+            'margin-top' => '12mm',
+            'margin-bottom' => '14mm',
+            'margin-left' => '10mm',
+            'margin-right' => '10mm',
+            'footer-font-size' => 7,
+            'footer-right' => 'Page [page] of [topage]',
+        ]);
+        $fileName = preg_replace('/[^A-Za-z0-9._-]+/', '-', strtolower($fileName));
+
+        return new Response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => \Symfony\Component\HttpFoundation\HeaderUtils::makeDisposition('attachment', $fileName),
+        ]);
+    }
+
     /**
      * Cash Flow Ledger (account_cash_flow): opening, receive, payment and
      * closing per transaction method and per account for a period, and the
@@ -90,6 +130,27 @@ class TransactionController extends AbstractController
                 ['distinct' => false]
             );
             $pagination->setTemplate('Tool/Widget/pagination.html.twig');
+        }
+
+        if ($request->query->getBoolean('pdf')) {
+            // Download: this account's ledger (every row of the period, up to
+            // PDF_ROWS) or, with no account chosen, the summary
+            $rows = [];
+            if ($ledger) {
+                $rows = $flow->ledgerQuery($store, $filters['ledger'], $range, $filters)
+                    ->setMaxResults(self::PDF_ROWS)->getQuery()->getResult();
+            } elseif ($modal) {
+                $summary = $flow->summary($store, $filters);
+            }
+            $name = $ledger ? $ledger['methodName'].' '.($ledger['unassigned'] ? 'unassigned' : $ledger['accountName']) : 'summary';
+
+            return $this->cashPdf($this->renderView('Accounting/Transaction/cashFlowLedgerPdf.html.twig', [
+                'globalOption' => $this->getUser()->getGlobalOption(),
+                'summary' => $summary,
+                'ledger' => $ledger,
+                'rows' => $rows,
+                'filters' => $filters,
+            ]), sprintf('cash-flow-ledger-%s-%s-%s.pdf', $name, substr($start, 0, 10), substr($end, 0, 10)));
         }
 
         if ($ledger && $modal) {
@@ -207,7 +268,9 @@ class TransactionController extends AbstractController
                 'searchForm' => $data,
             ]);
         }else{
-            echo $html = $this->renderView(
+            // the period as the queries read it: empty dates mean today
+            $period = ['start' => ($data['startDate'] ?? '') ?: date('d-m-Y'), 'end' => ($data['endDate'] ?? '') ?: date('d-m-Y')];
+            $html = $this->renderView(
                 'Accounting/Transaction/cashoverviewPdf.html.twig', [
                 'globalOption'                  => $this->getUser()->getGlobalOption(),
                 'transactionCashOverviews'                  => $transactionCashOverview,
@@ -215,9 +278,9 @@ class TransactionController extends AbstractController
                 'transactionMobileBankCashOverviews'        => $transactionMobileBankCashOverviews,
                 'transactionAccountHeadCashOverviews'       => $transactionAccountHeadCashOverviews,
                 'searchForm' => $data,
+                'period' => $period,
             ]);
-            exit;
-            $this->downloadPdf($html,'dailyCashPdf.pdf');
+            return $this->cashPdf($html, sprintf('cash-overview-%s-%s.pdf', $period['start'], $period['end']));
         }
 
     }

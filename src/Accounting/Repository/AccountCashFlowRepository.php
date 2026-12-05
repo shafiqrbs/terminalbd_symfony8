@@ -487,13 +487,15 @@ class AccountCashFlowRepository extends EntityRepository
             "SELECT b.ledgerKey,
                     ROUND(b.closingAmount - COALESCE(p.fromStart, 0), 2) AS opening,
                     ROUND(COALESCE(p.debit, 0), 2) AS debit,
-                    ROUND(COALESCE(p.credit, 0), 2) AS credit
+                    ROUND(COALESCE(p.credit, 0), 2) AS credit,
+                    ROUND(b.closingAmount - COALESCE(p.fromStart, 0) + COALESCE(p.netInPeriod, 0), 2) AS closing
              FROM account_cash_flow_balance b
              LEFT JOIN (
                  SELECT f.ledgerKey,
                         SUM(f.debit - f.credit) AS fromStart,
-                        SUM(CASE WHEN f.transactionDate <= :end THEN f.debit ELSE 0 END) AS debit,
-                        SUM(CASE WHEN f.transactionDate <= :end THEN f.credit ELSE 0 END) AS credit
+                        SUM(CASE WHEN f.transactionDate <= :end THEN f.debit - f.credit ELSE 0 END) AS netInPeriod,
+                        SUM(CASE WHEN f.transactionDate <= :end AND (:type = '' OR f.transactionType = :type) THEN f.debit ELSE 0 END) AS debit,
+                        SUM(CASE WHEN f.transactionDate <= :end AND (:type = '' OR f.transactionType = :type) THEN f.credit ELSE 0 END) AS credit
                  FROM account_cash_flow f
                  WHERE f.globalOption_id = :store AND f.transactionDate >= :start
                  GROUP BY f.ledgerKey
@@ -504,12 +506,14 @@ class AccountCashFlowRepository extends EntityRepository
                     OR EXISTS (SELECT 1 FROM account_cash_flow x WHERE x.globalOption_id = :store AND x.ledgerKey = b.ledgerKey
                                AND (x.transactionDate IS NULL OR x.transactionDate <= :end)))
              ORDER BY b.ledgerKey",
-            ['store' => $store, 'start' => $start, 'end' => $end]
+            ['store' => $store, 'start' => $start, 'end' => $end, 'type' => (string) ($filters['type'] ?? '')]
         );
         $labels = $this->ledgerLabels($store);
         $methods = [];
         foreach ($rows as &$row) {
-            $row['closing'] = round($row['opening'] + $row['debit'] - $row['credit'], 2);
+            // with a type filter, debit / credit count that type only; opening
+            // and closing stay the account's balance
+            $row['closing'] = round((float) $row['closing'], 2);
             $row += $labels[$row['ledgerKey']] ?? $this->labelFor($row['ledgerKey'], [], []);
             $m = &$methods[$row['methodName']];
             foreach (['opening', 'debit', 'credit', 'closing'] as $f) {

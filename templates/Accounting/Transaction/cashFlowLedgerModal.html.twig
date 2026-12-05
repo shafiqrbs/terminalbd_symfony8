@@ -3,5 +3,8 @@
     Cash Flow Ledger page). TransactionController::cashFlowLedgerAction with modal=1.
 #}
 <div class="tb-cashflow-modal" data-title="{{ ledger.methodName }}{% if ledger.accountName != ledger.methodName %} &ndash; {{ ledger.accountName }}{% endif %} &middot; {{ summary.start|date('d-m-Y') }} &ndash; {{ summary.end|date('d-m-Y') }}">
+    <div class="tb-cashflow-modal-bar">
+        <a class="btn purple" target="_blank" href="{{ path('account_transaction_cash_flow_ledger', filters|merge({ledger: ledger.key, startDate: summary.start|date('Y-m-d'), endDate: summary.end|date('Y-m-d'), pdf: 1})) }}"><i class="icon icon-print"></i> Download</a>
+    </div>
     {% include 'Accounting/Transaction/_cashFlowLedgerBody.html.twig' %}
 </div>

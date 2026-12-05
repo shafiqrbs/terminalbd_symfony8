@@ -37,6 +37,8 @@ Each entry is written in English first, then in Bangla.
 - New page Accounting → Cash → **Cash Flow Ledger** (`/accounting/transaction/cash-flow-ledger`): account and sub-account summary for a period, and each account's ledger in a pop-up with AJAX paging and type filter.
 - Symfony web debug toolbar for development (`symfony/web-profiler-bundle`, `symfony/debug-bundle`, dev only).
 
+- PDF download on Cash Overview and the Cash Flow Ledger (summary, one account, and the ledger pop-up), in one shared layout: company name, mobile and address at the top, report title, period and printed date on the right, page numbers at the bottom. Built with wkhtmltopdf (`TransactionController::cashPdf()`); the Cash Overview Download used to open a print page.
+
 #### Changed
 
 - Migration `migrations/Version20261205000000.php`: in `medicine_stock_history`, the links to source lines, warehouse and user change from `ON DELETE CASCADE` to `ON DELETE SET NULL`, so deleting a line keeps its ledger rows. Only this table changes.
@@ -48,6 +50,7 @@ Each entry is written in English first, then in Bangla.
 #### Fixed
 
 - Approving a balance transfer no longer fails with "Undefined property `$branches`": the unused branch code was removed from `AccountBalanceTransfer` and its cash and transaction writers.
+- Cash Flow Ledger: the type filter now applies to the summary tables' receive and payment too (it used to apply only to an account's ledger).
 
 #### Verified
 
@@ -95,6 +98,8 @@ Each entry is written in English first, then in Bangla.
 - নতুন পেজ Accounting → Cash → **Cash Flow Ledger** (`/accounting/transaction/cash-flow-ledger`): নির্দিষ্ট সময়ের হিসাব ও উপ-হিসাবের সারসংক্ষেপ, আর প্রতিটি হিসাবের লেজার পপ-আপে, AJAX পেজিং ও ধরন ফিল্টারসহ।
 - ডেভেলপমেন্টের জন্য Symfony ওয়েব ডিবাগ টুলবার (`symfony/web-profiler-bundle`, `symfony/debug-bundle`, শুধু dev-এ)।
 
+- Cash Overview ও Cash Flow Ledger-এ (সারসংক্ষেপ, একটি হিসাব এবং লেজার পপ-আপ) PDF ডাউনলোড, একই নকশায়: উপরে কোম্পানির নাম, মোবাইল ও ঠিকানা; ডানে রিপোর্টের নাম, সময়কাল ও প্রিন্টের তারিখ; নিচে পৃষ্ঠা নম্বর। wkhtmltopdf দিয়ে তৈরি (`TransactionController::cashPdf()`); আগে Cash Overview-এর Download শুধু একটি প্রিন্ট পেজ খুলত।
+
 #### পরিবর্তন
 
 - মাইগ্রেশন `migrations/Version20261205000000.php`: `medicine_stock_history`-এ উৎস লাইন, গুদাম ও ব্যবহারকারীর সংযোগ `ON DELETE CASCADE` থেকে `ON DELETE SET NULL` করা হয়েছে, তাই কোনো লাইন মুছলেও তার লেজার সারি থেকে যায়। শুধু এই টেবিলটি বদলেছে।
@@ -106,6 +111,7 @@ Each entry is written in English first, then in Bangla.
 #### সংশোধন
 
 - ব্যালেন্স ট্রান্সফার অনুমোদন করলে আর "Undefined property `$branches`" ত্রুটি হয় না: `AccountBalanceTransfer` এবং তার ক্যাশ ও ট্রানজ্যাকশন লেখার কোড থেকে অব্যবহৃত ব্রাঞ্চ কোড সরানো হয়েছে।
+- Cash Flow Ledger: ধরন ফিল্টার এখন সারসংক্ষেপ টেবিলের জমা ও খরচেও কাজ করে (আগে শুধু একটি হিসাবের লেজারে কাজ করত)।
 
 #### যাচাই
 

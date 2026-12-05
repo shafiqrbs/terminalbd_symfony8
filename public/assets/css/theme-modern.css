@@ -4549,3 +4549,10 @@ html[data-style] body .page-content .tb-transfer .tb-transfer-side .controls.tb-
     color: var(--tb-text-2);
     font-weight: 500;
 }
+
+/* Cash Flow Ledger pop-up: Download button above the figures */
+html[data-style] body .dialogModal .tb-cashflow-modal-bar{
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 8px;
+}
