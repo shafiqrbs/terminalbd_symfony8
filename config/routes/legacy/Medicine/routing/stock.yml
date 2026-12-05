@@ -32,6 +32,10 @@ medicine_stock_item_history:
     path:     /item-history
     defaults: { _controller: 'App\Medicine\Controller\MedicineStockController::stockItemHistoryAction' }
 
+medicine_stock_ledger:
+    path:     /ledger
+    defaults: { _controller: 'App\Medicine\Controller\MedicineStockController::stockLedgerAction' }
+
 medicine_stock_show:
     path:     /{id}/show
     defaults: { _controller: 'App\Medicine\Controller\MedicineStockController::showAction' }

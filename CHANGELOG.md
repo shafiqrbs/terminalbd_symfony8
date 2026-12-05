@@ -3,6 +3,86 @@
 Each entry is written in English first, then in Bangla.
 প্রতিটি পরিবর্তন প্রথমে ইংরেজিতে, তারপর বাংলায় লেখা হয়েছে।
 
+## 2026-12-05
+
+### English
+
+#### Added
+
+- Medicine stock ledger: every stock movement now writes a row to `medicine_stock_history` with its opening, quantity and closing stock, linked to the line that caused it. Requirements are in `docs/plans/medicine-stock-history-spec.md`; the plan and decisions are in `docs/plans/medicine-stock-history.md`.
+  - The ledger is kept per medicine, and a row is written when the stock actually changes, so every row's closing equals `remainingQuantity`.
+  - Covered: purchases (when approved, bonus included), sales, sales returns, purchase returns, damages and adjustments.
+  - Writing a line again adds nothing; an edited line writes only the difference; a deleted line gets a reversing row. Rows are never deleted.
+  - If stock changed outside the ledger (the old app, bulk SQL, imports), a `reconcile` row closes the gap.
+  - Each write runs in one database transaction with the stock update and locks the stock row.
+- `MedicineStockHistoryListener` (Doctrine `onFlush`) notes which stock lines change in each save. `MedicineStockRepository::remainingQnt()`, which every stock update goes through, writes their ledger rows. The POS sale and Android sales sync paths, which update stock with SQL, now do the same.
+- Console command `app:medicine:stock-history:backfill` fills the ledger from past transactions:
+  - only for medicines with no ledger rows yet;
+  - a dry run unless `--execute` is given;
+  - options `--config`, `--stock`, `--all` and `--limit`.
+- New page Medicine → Manage Stock → **Stock Ledger** (`/medicine/stock/ledger`):
+  - pick a medicine and filter by date and type;
+  - opening stock, stock in, stock out and closing stock for the period;
+  - every movement with a link to its invoice;
+  - only the user's own store's medicines can be opened.
+- Login page: an eye button in the password field shows or hides the password.
+
+#### Changed
+
+- Migration `migrations/Version20261205000000.php`: in `medicine_stock_history`, the links to source lines, warehouse and user change from `ON DELETE CASCADE` to `ON DELETE SET NULL`, so deleting a line keeps its ledger rows. Only this table changes.
+
+#### Verified
+
+- Tests on real data inside rolled-back transactions:
+  - sales add, edit and delete;
+  - approving an 11-line purchase;
+  - adjustment approval;
+  - the POS SQL path;
+  - unbroken opening/closing chains.
+- In the browser:
+  - a POS sale, adding and deleting a damage, and approving an adjustment each wrote the correct row;
+  - the Stock Ledger page with filters, paging and the store check.
+- Backfill dry run for one store: 16,041 medicines, 2.4 million rows, and only 22 needing a reconcile row. Mapping check: 340 entities valid; `lint:container` OK.
+
+### বাংলা
+
+#### সংযোজন
+
+- মেডিসিন স্টক লেজার: এখন প্রতিটি স্টক চলাচলে `medicine_stock_history`-এ একটি সারি লেখা হয়, তাতে শুরুর স্টক, পরিমাণ ও শেষের স্টক থাকে এবং যে লাইনের কারণে চলাচল হয়েছে তার সাথে সংযোগ থাকে। প্রয়োজনীয়তা `docs/plans/medicine-stock-history-spec.md`-এ; পরিকল্পনা ও সিদ্ধান্ত `docs/plans/medicine-stock-history.md`-এ।
+  - লেজার প্রতিটি ওষুধ অনুযায়ী রাখা হয়, আর স্টক আসলে যখন বদলায় তখনই সারি লেখা হয়, তাই প্রতিটি সারির শেষের স্টক `remainingQuantity`-এর সমান থাকে।
+  - অন্তর্ভুক্ত: ক্রয় (অনুমোদনের পর, বোনাসসহ), বিক্রয়, বিক্রয় রিটার্ন, ক্রয় রিটার্ন, ড্যামেজ ও অ্যাডজাস্টমেন্ট।
+  - একই লাইন আবার লিখলে নতুন কিছু যোগ হয় না; লাইন সম্পাদনা করলে শুধু পার্থক্যটুকু লেখা হয়; লাইন মুছলে একটি উল্টো সারি লেখা হয়। কোনো সারি মোছা হয় না।
+  - লেজারের বাইরে স্টক বদলালে (পুরনো অ্যাপ, সরাসরি SQL, ইমপোর্ট) একটি `reconcile` সারি পার্থক্য মিলিয়ে দেয়।
+  - প্রতিটি লেখা স্টক আপডেটের সাথে একই ডাটাবেস ট্রানজ্যাকশনে হয় এবং স্টকের সারিটি লক করে।
+- `MedicineStockHistoryListener` (Doctrine `onFlush`) প্রতিবার সেভ করার সময় কোন কোন স্টক লাইন বদলেছে তা টুকে রাখে। প্রতিটি স্টক আপডেট `MedicineStockRepository::remainingQnt()`-এর মধ্য দিয়ে যায়, আর সেখানেই সেগুলোর লেজার সারি লেখা হয়। POS বিক্রয় ও Android বিক্রয় সিঙ্ক SQL দিয়ে স্টক আপডেট করে; সেগুলোও এখন একইভাবে লেজার লেখে।
+- কনসোল কমান্ড `app:medicine:stock-history:backfill` পুরনো লেনদেন থেকে লেজার পূরণ করে:
+  - শুধু সেই ওষুধগুলোর জন্য, যাদের এখনো কোনো লেজার সারি নেই;
+  - `--execute` না দিলে শুধু ড্রাই রান হয়, কিছু লেখা হয় না;
+  - অপশন `--config`, `--stock`, `--all` ও `--limit`।
+- নতুন পেজ মেডিসিন → Manage Stock → **Stock Ledger** (`/medicine/stock/ledger`):
+  - একটি ওষুধ বেছে নিয়ে তারিখ ও ধরন অনুযায়ী ফিল্টার করা যায়;
+  - নির্বাচিত সময়ের শুরুর স্টক, স্টক ইন, স্টক আউট ও শেষের স্টক দেখায়;
+  - প্রতিটি চলাচল তার ইনভয়েসের লিংকসহ দেখায়;
+  - ব্যবহারকারী শুধু নিজের স্টোরের ওষুধ খুলতে পারেন।
+- লগইন পেজ: পাসওয়ার্ড ফিল্ডে একটি চোখের বাটন পাসওয়ার্ড দেখায় বা লুকায়।
+
+#### পরিবর্তন
+
+- মাইগ্রেশন `migrations/Version20261205000000.php`: `medicine_stock_history`-এ উৎস লাইন, গুদাম ও ব্যবহারকারীর সংযোগ `ON DELETE CASCADE` থেকে `ON DELETE SET NULL` করা হয়েছে, তাই কোনো লাইন মুছলেও তার লেজার সারি থেকে যায়। শুধু এই টেবিলটি বদলেছে।
+
+#### যাচাই
+
+- রোলব্যাক করা ট্রানজ্যাকশনের ভেতরে আসল ডেটায় পরীক্ষা:
+  - বিক্রয় যোগ, সম্পাদনা ও মোছা;
+  - ১১ লাইনের একটি ক্রয় অনুমোদন;
+  - অ্যাডজাস্টমেন্ট অনুমোদন;
+  - POS-এর SQL পথ;
+  - শুরু ও শেষের স্টকের ধারাবাহিকতা অটুট।
+- ব্রাউজারে:
+  - একটি POS বিক্রয়, একটি ড্যামেজ যোগ ও মোছা, এবং একটি অ্যাডজাস্টমেন্ট অনুমোদন প্রতিটিই সঠিক সারি লিখেছে;
+  - ফিল্টার, পেজিং ও স্টোর যাচাইসহ Stock Ledger পেজ।
+- একটি স্টোরের ব্যাকফিল ড্রাই রান: ১৬,০৪১টি ওষুধ, ২৪ লাখ সারি; মাত্র ২২টি ওষুধে `reconcile` সারি দরকার। ম্যাপিং যাচাই: ৩৪০টি এনটিটি বৈধ; `lint:container` ঠিক আছে।
+
 ## 2026-12-01
 
 ### English

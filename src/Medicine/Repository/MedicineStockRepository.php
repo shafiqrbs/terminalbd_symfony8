@@ -9,6 +9,8 @@ use App\Medicine\Entity\MedicinePurchaseItem;
 use App\Medicine\Entity\MedicineSales;
 use App\Medicine\Entity\MedicineSalesItem;
 use App\Medicine\Entity\MedicineStock;
+use App\Medicine\Entity\MedicineStockHistory;
+use App\Medicine\EventListener\MedicineStockHistoryListener;
 use App\User\Entity\User;
 use Doctrine\ORM\EntityRepository;
 use Gregwar\Image\Image;
@@ -472,13 +474,22 @@ class MedicineStockRepository extends EntityRepository
         $this->remainingQnt($stock);
     }
 
+    /**
+     * Every Medicine stock update path ends here. The new total and its stock
+     * ledger rows (medicine_stock_history) are written in one transaction; see
+     * MedicineStockHistoryListener and docs/plans/medicine-stock-history.md.
+     */
     public function remainingQnt(MedicineStock $stock)
     {
         $em = $this->getEntityManager();
 	    $qnt = ($stock->getOpeningQuantity() + $stock->getPurchaseQuantity() + $stock->getSalesReturnQuantity() + $stock->getBonusQuantity() + $stock->getBonusAdjustment() + $stock->getAdjustmentQuantity()) - ($stock->getPurchaseReturnQuantity() + $stock->getSalesQuantity() + $stock->getDamageQuantity());
-        $stock->setRemainingQuantity($qnt);
-        $em->persist($stock);
-        $em->flush();
+        $em->wrapInTransaction(function () use ($em, $stock, $qnt) {
+            $stock->setRemainingQuantity($qnt);
+            $em->persist($stock);
+            $em->flush();
+            [$lines, $reversals] = MedicineStockHistoryListener::take($stock);
+            $em->getRepository(MedicineStockHistory::class)->syncStock($stock, $lines, $reversals);
+        });
     }
 
     public function updatePurchasePrice(MedicineStock $stock,MedicinePurchaseItem $item)

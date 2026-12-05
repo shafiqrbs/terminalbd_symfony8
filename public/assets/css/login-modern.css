@@ -294,3 +294,37 @@ body.login .tb-login-remember div.checker{
     display: inline-flex !important;
     margin: 0 !important;
 }
+
+/* show / hide password: eye button inside the password field */
+body.login .tb-login-field--password input{
+    padding-right: 42px;
+}
+body.login .tb-login-eye{
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    color: var(--lg-muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+body.login .tb-login-eye:hover,
+body.login .tb-login-eye[aria-pressed="true"]{
+    color: var(--lg-primary);
+}
+body.login .tb-login-eye:focus-visible{
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15) !important;
+}

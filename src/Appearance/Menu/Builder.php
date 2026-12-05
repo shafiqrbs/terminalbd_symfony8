@@ -1291,6 +1291,7 @@ class Builder
                     ;
                 $menu['Medicine']['Manage Stock']->addChild('Stock Item History', ['route' => 'medicine_stock_item_history'])
                     ;
+                $menu['Medicine']['Manage Stock']->addChild('Stock Ledger', ['route' => 'medicine_stock_ledger']);
                 $menu['Medicine']['Manage Stock']->addChild('Medicine Expiration', ['route' => 'medicine_expiry_item'])
                     ;
                 $menu['Medicine']['Manage Stock']->addChild('Current Short List', ['route' => 'medicine_stock_current_short_item']);

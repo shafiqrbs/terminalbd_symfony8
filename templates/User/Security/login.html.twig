@@ -54,9 +54,12 @@
                 </div>
 
                 <label class="tb-login-label" for="password">Password</label>
-                <div class="tb-login-field">
+                <div class="tb-login-field tb-login-field--password">
                     <i class="icon-lock"></i>
                     <input type="password" autocomplete="current-password" placeholder="Password" id="password" name="_password" required/>
+                    <button type="button" class="tb-login-eye" id="tb-password-toggle" aria-controls="password" aria-label="Show password" aria-pressed="false" title="Show password">
+                        <i class="icon-eye-open"></i>
+                    </button>
                 </div>
 
                 <div class="tb-login-row">
@@ -73,4 +76,21 @@
         </section>
     </div>
 </div>
+<script>
+(function () {
+    var btn = document.getElementById('tb-password-toggle');
+    var input = document.getElementById('password');
+    if (!btn || !input) { return; }
+    btn.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.firstElementChild.className = show ? 'icon-eye-close' : 'icon-eye-open';
+        var label = show ? 'Hide password' : 'Show password';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        input.focus();
+    });
+})();
+</script>
 {% endblock body %}

@@ -17,6 +17,10 @@ use Gedmo\Mapping\Annotation as Gedmo;
  * for the Medicine module. The Business "marketing" link has no Medicine
  * counterpart and is left out. Associations are one-way: no inverse side is
  * added to the linked entities.
+ *
+ * Ledger rows outlive their source: deleting a source line, warehouse or user
+ * sets the link to NULL instead of deleting the row (only the medicine and the
+ * tenant cascade). Rows are written by MedicineStockHistoryRepository only.
  */
 #[ORM\Table(name: 'medicine_stock_history')]
 #[ORM\Entity(repositoryClass: MedicineStockHistoryRepository::class)]
@@ -37,43 +41,43 @@ class MedicineStockHistory
     #[ORM\ManyToOne(targetEntity: MedicineStock::class)]
     private $item;
 
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: MedicinePurchaseItem::class)]
     private $purchaseItem;
 
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: MedicinePurchaseReturnItem::class)]
     private $purchaseReturnItem;
 
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: MedicineSalesItem::class)]
     private $salesItem;
 
     /** Medicine sales returns are stored per item */
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: MedicineSalesReturn::class)]
     private $salesReturnItem;
 
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: MedicineDamage::class)]
     private $damageItem;
 
     /** Warehouse: a MedicineParticular, as in MedicineStockHouse */
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: MedicineParticular::class)]
     private $wearHouse;
 
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: MedicineTransferItem::class)]
     private $itemTransfer;
 
     /** Stock adjustment (plus/minus correction) that caused this movement */
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: MedicineStockAdjustment::class)]
     private $adjustmentItem;
 
     #[Gedmo\Blameable(on: 'create')]
-    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     #[ORM\ManyToOne(targetEntity: User::class)]
     private $createdBy;
 

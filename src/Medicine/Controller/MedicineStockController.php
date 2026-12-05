@@ -178,6 +178,51 @@ class MedicineStockController extends AbstractController
 	#[IsGranted('ROLE_MEDICINE_STOCK')]
 
 
+    /**
+     * Stock ledger (medicine_stock_history) of one medicine: opening, stock in,
+     * stock out and closing over a period, with every movement and its source
+     * document. See docs/plans/medicine-stock-history.md, step 4.
+     */
+    #[IsGranted('ROLE_MEDICINE_STOCK')]
+    public function stockLedgerAction(Request $request)
+    {
+        $config = $this->getUser()->getGlobalOption()->getMedicineConfig();
+        $filters = [
+            'stock' => (int) $request->query->get('stock', 0),
+            'startDate' => (string) $request->query->get('startDate', ''),
+            'endDate' => (string) $request->query->get('endDate', ''),
+            'process' => (string) $request->query->get('process', ''),
+        ];
+
+        $stock = null;
+        $summary = null;
+        $pagination = null;
+        if ($filters['stock'] > 0) {
+            // only a medicine of this tenant
+            $stock = $this->em->getRepository(\App\Medicine\Entity\MedicineStock::class)->findOneBy(['medicineConfig' => $config, 'id' => $filters['stock']]);
+        }
+        if ($stock) {
+            /** @var \App\Medicine\Repository\MedicineStockHistoryRepository $history */
+            $history = $this->em->getRepository(\App\Medicine\Entity\MedicineStockHistory::class);
+            $summary = $history->ledgerSummary($config->getId(), $stock->getId(), $filters);
+            $pagination = $this->paginator->paginate(
+                $history->ledgerQuery($config->getId(), $stock->getId(), $filters)->getQuery(),
+                max(1, $request->query->getInt('page', 1)),
+                50,
+                ['distinct' => false]
+            );
+            $pagination->setTemplate('Tool/Widget/pagination.html.twig');
+        }
+
+        return $this->render('Medicine/MedicineStock/ledger.html.twig', [
+            'stock' => $stock,
+            'summary' => $summary,
+            'pagination' => $pagination,
+            'filters' => $filters,
+            'processes' => \App\Medicine\Repository\MedicineStockHistoryRepository::LEDGER_PROCESSES,
+        ]);
+    }
+
 	public function stockItemHistoryAction()
     {
         $em = $this->em;

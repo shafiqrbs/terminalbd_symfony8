@@ -223,8 +223,11 @@ class MedicineSalesItemRepository extends EntityRepository
   SET stock.remainingQuantity = ((COALESCE(stock.openingQuantity,0) + COALESCE(stock.purchaseQuantity,0) + COALESCE(stock.salesReturnQuantity,0)+ COALESCE(stock.bonusQuantity,0)+ COALESCE(stock.bonusAdjustment,0)+ COALESCE(stock.adjustmentQuantity,0)) - (COALESCE(pa.salesQuantity,0) + COALESCE(stock.purchaseReturnQuantity,0) + COALESCE(stock.damageQuantity,0)))
  , stock.salesQuantity = pa.salesQuantity";
 
-        $qb5 = $this->getEntityManager()->getConnection()->prepare($sqlStockRemin);
-        $qb5 = $qb5->executeQuery();
+        $em->wrapInTransaction(function () use ($em, $sqlStockRemin, $stockIds) {
+            $em->getConnection()->executeStatement($sqlStockRemin);
+            // stock ledger rows for the sales lines flushed above
+            $em->getRepository(\App\Medicine\Entity\MedicineStockHistory::class)->syncQueued(array_unique($stockIds));
+        });
 
         $DoctorInvoice = $em->createQuery('DELETE App\Medicine\Entity\MedicineSalesTemporary e WHERE e.user = '.$user->getId());
         $DoctorInvoice->execute();

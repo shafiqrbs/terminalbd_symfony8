@@ -1,0 +1,182 @@
+{% extends 'base.html.twig' %}
+{#
+    Stock ledger of one medicine (medicine_stock_history).
+    MedicineStockController::stockLedgerAction; docs/plans/medicine-stock-history.md, step 4.
+#}
+{% set processLabels = {
+    'opening': 'Opening', 'purchase': 'Purchase', 'purchase-return': 'Purchase return', 'sales': 'Sales',
+    'sales-return': 'Sales return', 'damage': 'Damage', 'adjustment': 'Adjustment', 'reconcile': 'Reconcile',
+    'transfer': 'Transfer'
+} %}
+{% block body %}
+    <div class="container-fluid">
+        <div class="row-fluid">
+            <div class="span12">
+                <h3 class="page-title">Stock Ledger</h3>
+                <ul class="breadcrumb">
+                    <li>
+                        <i class="icon-home"></i>
+                        <a href="{{ path('homepage') }}">Home</a>
+                        <span class="icon-angle-right"></span>
+                    </li>
+                    <li>
+                        <a href="{{ path('medicine_stock') }}">Stock</a>
+                        <span class="icon-angle-right"></span>
+                    </li>
+                    <li>Stock Ledger</li>
+                    <li class="pull-right btn blue disabled mini">
+                        <i class="fa fa-calendar"></i>
+                        {{ "now"|date("d-F-Y") }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="row-fluid">
+            <div class="span12">
+                <form class="search-form tb-ledger-search" action="{{ path('medicine_stock_ledger') }}" method="get">
+                    <div class="row-fluid">
+                        <div class="span5">
+                            <input type="hidden" name="stock" id="ledgerStock" class="span12 select2LedgerStock"
+                                   value="{{ stock ? stock.id : '' }}" data-text="{{ stock ? stock.name : '' }}">
+                        </div>
+                        <div class="span2">
+                            <input type="date" name="startDate" class="span12 m-wrap" value="{{ filters.startDate }}" title="From date">
+                        </div>
+                        <div class="span2">
+                            <input type="date" name="endDate" class="span12 m-wrap" value="{{ filters.endDate }}" title="To date">
+                        </div>
+                        <div class="span3">
+                            <div class="input-append span12">
+                                <select name="process" class="span10 m-wrap">
+                                    <option value="">All types</option>
+                                    {% for process in processes %}
+                                        <option value="{{ process }}" {% if filters.process == process %}selected="selected"{% endif %}>{{ processLabels[process] ?? process }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn blue" type="submit"><i class="icon-search"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                {% if stock is empty %}
+                    <div class="alert alert-info">
+                        {% if filters.stock > 0 %}That medicine was not found in this store.{% else %}Choose a medicine to see its stock ledger.{% endif %}
+                    </div>
+                {% else %}
+                    <div class="portlet box blue">
+                        <div class="portlet-title">
+                            <div class="caption"><i class="icon-reorder"></i>{{ stock.name }}</div>
+                            <div class="actions">
+                                <span class="tb-ledger-current">Current stock: <strong>{{ stock.remainingQuantity|number_format(2) }}</strong></span>
+                            </div>
+                        </div>
+                        <div class="portlet-body">
+                            <div class="tb-ledger-stats">
+                                <div class="tb-ledger-stat"><span>Opening stock</span><strong>{{ summary.opening|number_format(2) }}</strong></div>
+                                <div class="tb-ledger-stat is-in"><span>Stock in</span><strong>{{ summary.in > 0 ? '+' : '' }}{{ summary.in|number_format(2) }}</strong></div>
+                                <div class="tb-ledger-stat is-out"><span>Stock out</span><strong>{% if summary.out > 0 %}&minus;{% endif %}{{ summary.out|number_format(2) }}</strong></div>
+                                <div class="tb-ledger-stat"><span>Closing stock</span><strong>{{ summary.closing|number_format(2) }}</strong></div>
+                            </div>
+
+                            {% if summary.rows == 0 %}
+                                {% if filters.startDate or filters.endDate or filters.process %}
+                                    <div class="alert">No stock movements for this medicine with these filters.</div>
+                                {% else %}
+                                    <div class="alert">This medicine has no ledger history yet. Its movements appear here from its next purchase, sale, return, damage or adjustment.</div>
+                                {% endif %}
+                            {% else %}
+                                <table class="table table-striped table-bordered table-hover tb-ledger-table">
+                                    <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Reference</th>
+                                        <th class="text-right">Opening</th>
+                                        <th class="text-right">In</th>
+                                        <th class="text-right">Out</th>
+                                        <th class="text-right">Closing</th>
+                                        <th class="text-right">Price</th>
+                                        <th>By</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for row in pagination %}
+                                        <tr>
+                                            <td>{{ row.created|date('d-m-Y H:i') }}</td>
+                                            <td><span class="tb-ledger-type tb-ledger-type--{{ row.process }}">{{ processLabels[row.process] ?? row.process }}</span></td>
+                                            <td>
+                                                {% if row.salesId %}
+                                                    <a href="{{ path('medicine_sales_show', {id: row.salesId}) }}">Sales #{{ row.salesInvoice ?: row.salesId }}</a>
+                                                {% elseif row.purchaseId %}
+                                                    <a href="{{ path('medicine_purchase_show', {id: row.purchaseId}) }}">Purchase #{{ row.purchaseInvoice ?: row.purchaseGrn ?: row.purchaseId }}</a>
+                                                {% elseif row.salesReturnId %}
+                                                    <a href="{{ path('medicine_sales_return_invoice_show', {id: row.salesReturnId}) }}">Sales return #{{ row.salesReturnInvoice ?: row.salesReturnId }}</a>
+                                                {% elseif row.purchaseReturnId %}
+                                                    <a href="{{ path('medicine_purchase_return_show', {id: row.purchaseReturnId}) }}">Purchase return #{{ row.purchaseReturnInvoice ?: row.purchaseReturnId }}</a>
+                                                {% elseif row.damageId %}
+                                                    Damage #{{ row.damageId }}
+                                                {% elseif row.adjustmentId %}
+                                                    Adjustment #{{ row.adjustmentId }}{% if row.adjustmentMode %} ({{ row.adjustmentMode }}){% endif %}
+                                                {% elseif row.process == 'reconcile' %}
+                                                    <span class="tb-ledger-muted">Stock changed outside the ledger</span>
+                                                {% elseif row.process == 'opening' %}
+                                                    <span class="tb-ledger-muted">Opening quantity</span>
+                                                {% else %}
+                                                    <span class="tb-ledger-muted">Source deleted</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-right">{{ row.openingQuantity|number_format(2) }}</td>
+                                            <td class="text-right is-in">{% if row.quantity > 0 %}{{ row.quantity|number_format(2) }}{% endif %}</td>
+                                            <td class="text-right is-out">{% if row.quantity < 0 %}{{ (0 - row.quantity)|number_format(2) }}{% endif %}</td>
+                                            <td class="text-right"><strong>{{ row.closingQuantity|number_format(2) }}</strong></td>
+                                            <td class="text-right">
+                                                {% if row.process in ['sales', 'sales-return'] and row.salesPrice %}{{ row.salesPrice|number_format(2) }}
+                                                {% elseif row.purchasePrice %}{{ row.purchasePrice|number_format(2) }}{% endif %}
+                                            </td>
+                                            <td>{{ row.createdBy }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                                <div class="tb-ledger-footer">
+                                    <span>{{ summary.rows }} movement{{ summary.rows == 1 ? '' : 's' }}</span>
+                                    {{ knp_pagination_render(pagination) }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascriptBlock %}
+    {{ parent() }}
+    <script type="text/javascript">
+        $(function () {
+            var $stock = $('.select2LedgerStock');
+            $stock.select2({
+                placeholder: 'Search stock medicine name',
+                allowClear: true,
+                ajax: {
+                    url: Routing.generate('medicine_stock_search'),
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (term) { return {q: term, page_limit: 100}; },
+                    results: function (data) { return {results: data}; },
+                    cache: true
+                },
+                escapeMarkup: function (m) { return m; },
+                initSelection: function (element, callback) {
+                    var id = $(element).val();
+                    if (id) { callback({id: id, text: $(element).data('text') || id}); }
+                },
+                minimumInputLength: 1
+            });
+            // picking a medicine shows its ledger straight away
+            $stock.on('change', function () { if ($(this).val()) { this.form.submit(); } });
+        });
+    </script>
+{% endblock %}
