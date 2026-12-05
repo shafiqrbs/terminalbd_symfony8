@@ -1539,6 +1539,36 @@ class InvoiceRepository extends EntityRepository
 
     public function getAssignProcess($hospital, $mode = '')
     {
+        // Doctor filter dropdowns on the invoice, admission, report-process and
+        // prescription lists. The GROUP BY below joined the doctor row for every
+        // invoice of the store (83k on the largest: ~200 ms per dropdown, 2-3 per
+        // page). Instead read the distinct doctor ids from the (hospitalConfig,
+        // doctor, invoiceMode) index, then load only those doctors. Same rows;
+        // doctors with identical names now come in id order.
+        $columns = ['assign-doctor' => 'assignDoctor_id', 'anesthesia-doctor' => 'anesthesiaDoctor_id', 'referred-doctor' => 'referredDoctor_id'];
+        if (isset($columns[$mode])) {
+            $column = $columns[$mode];
+            $hospitalId = (int) (is_object($hospital) ? $hospital->getId() : $hospital);
+            // the assigned and anesthesia lists also require an assigned doctor, as before
+            $extra = $mode === 'referred-doctor' ? '' : ' AND assignDoctor_id IS NOT NULL';
+            $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+                "SELECT DISTINCT $column FROM hms_invoice WHERE hospitalConfig_id = ? AND invoiceMode IN ('visit','admission','diagnostic') AND $column IS NOT NULL$extra",
+                [$hospitalId]
+            );
+            if (!$ids) {
+                return [];
+            }
+            $qb = $this->getEntityManager()->createQueryBuilder()
+                ->from(\App\Hospital\Entity\Particular::class, 'd')
+                ->select('d.id as id', 'd.name as name')
+                ->where('d.id IN (:ids)')->setParameter('ids', array_map('intval', $ids))
+                ->orderBy('d.name', 'ASC')->addOrderBy('d.id', 'ASC');
+            if ($mode === 'referred-doctor') {
+                $qb->addSelect('d.mobile as mobile');
+            }
+            return $qb->getQuery()->getArrayResult();
+        }
+
         $qb = $this->createQueryBuilder('e');
         $qb->where('e.hospitalConfig = :hospital')->setParameter('hospital', $hospital) ;
         $qb->andWhere('e.invoiceMode IN (:mode)')->setParameter('mode',['visit','admission','diagnostic']) ;

@@ -5,6 +5,7 @@ use App\Medicine\Entity\MedicineConfig;
 use App\Medicine\Entity\MedicineVendor;
 use App\User\Entity\User;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use App\Tool\Entity\GlobalOption;
 use App\Report\Entity\AppsApi;
 
@@ -18,6 +19,18 @@ use App\Report\Entity\AppsApi;
 
 class MedicineVendorRepository extends EntityRepository
 {
+    /**
+     * Fetch-joins MedicineVendor's inverse one-to-one (account head).
+     * Doctrine cannot lazy-load an inverse one-to-one, so without this every
+     * vendor in a select box costs one extra query: 471 vendors on the largest
+     * store made the purchase forms run ~480 queries. One-to-one, so the rows
+     * do not multiply. Same idea as CustomerRepository::withInverseOneToOnes().
+     */
+    public static function withInverseOneToOnes(QueryBuilder $qb, string $alias): QueryBuilder
+    {
+        return $qb->leftJoin($alias.'.accountHead', $alias.'_accountHead')->addSelect($alias.'_accountHead');
+    }
+
 
     public function findWithSearch(User $user, $data = [])
     {

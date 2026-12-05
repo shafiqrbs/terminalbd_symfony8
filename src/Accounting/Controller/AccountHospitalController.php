@@ -31,14 +31,15 @@ class AccountHospitalController extends AbstractController
     }
 
 
-    public function paginate($entities)
+    public function paginate($entities, array $options = [])
     {
 
         $paginator  = $this->paginator;
         $pagination = $paginator->paginate(
             $entities,
             $this->requestStack->getCurrentRequest()->query->get('page', 1)/*page number*/,
-            25  /*limit per page*/
+            25  /*limit per page*/,
+            $options
         );
         return $pagination;
     }
@@ -54,7 +55,8 @@ class AccountHospitalController extends AbstractController
         $data = $_REQUEST;
         $user = $this->getUser();
         $entities = $em->getRepository(\App\Accounting\Entity\AccountSales::class)->findWithSearch($user,$data);
-        $pagination = $this->paginate($entities);
+        // only to-one joins: no DISTINCT needed for the count and the page ids
+        $pagination = $this->paginate($entities, ['distinct' => false]);
         $overview = $this->em->getRepository(\App\Accounting\Entity\AccountSales::class)->salesOverview($user,$data);
         $accountHead = $this->em->getRepository(\App\Accounting\Entity\AccountHead::class)->getChildrenAccountHead($parent =array(20,29));
         $transactionMethods = $this->em->getRepository(\App\Tool\Entity\TransactionMethod::class)->findBy(array('status'=>1),array('name'=>'asc'));

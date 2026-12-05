@@ -59,7 +59,7 @@ class AccountMedicinePurchaseType extends AbstractType
                 'constraints' =>[
                     new NotBlank(message: 'Please input required')
                 ],
-                'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('wt')
+                'query_builder' => fn(EntityRepository $er) => \App\Medicine\Repository\MedicineVendorRepository::withInverseOneToOnes($er->createQueryBuilder('wt'), 'wt')
                     ->where("wt.status = 1")
                     ->andWhere("wt.medicineConfig =".$this->globalOption->getMedicineConfig()->getId()),
             ])

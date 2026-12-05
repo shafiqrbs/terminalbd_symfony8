@@ -35,7 +35,7 @@ class PurchaseReturnType extends AbstractType
                 'choice_label' => 'companyName',
                 'attr'=>['class'=>'m-wrap span12 inputs'],
                 'constraints' =>[ new NotBlank(message: 'Please select your vendor name') ],
-                'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('wt')
+                'query_builder' => fn(EntityRepository $er) => \App\Medicine\Repository\MedicineVendorRepository::withInverseOneToOnes($er->createQueryBuilder('wt'), 'wt')
                     ->where("wt.status = 1")
                     ->andWhere("wt.medicineConfig =".$this->option->getMedicineConfig()->getId()),
             ]);

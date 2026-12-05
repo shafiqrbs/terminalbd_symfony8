@@ -19,6 +19,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Invoice
  */
 #[ORM\Table(name: 'hms_doctor_invoice')]
+#[ORM\Index(name: 'IDX_HDI_CONFIG_PROCESS_UPDATED', columns: ['hospitalConfig_id', 'process', 'updated'])]
 #[ORM\Entity(repositoryClass: DoctorInvoiceRepository::class)]
 class DoctorInvoice
 {

@@ -15,6 +15,17 @@ Each entry is written in English first, then in Bangla.
   - The two sides line up: the logo starts level with "Sign in", and the last row of tiles ends level with the copyright line.
   - The POSKeeper contact block sits under the login button: address, phone numbers, email and website. The numbers open a WhatsApp chat, the email opens the mail app and the website opens in a new tab.
   - The copyright reads "© 2018–<current year> Terminalbd.com".
+- Faster Hospital pages (store 101, the largest: 113 pages in total went from 20.1 s to 11.0 s; figures in `docs/plans/query-performance.md`, "Hospital module"):
+  - New date indexes on hospital payments and doctor invoices (migration `Version20261208090000`, step 10 of `docs/sql/live-database-updates.sql`; additive, built online). The HMS dashboard went from 0.82 s to 0.14 s, and the sales summary from 1.7 s to 0.66 s.
+  - The doctor filter dropdowns on the invoice, admission, report-process and prescription lists read the doctor ids from an index, then load only those doctors (`InvoiceRepository::getAssignProcess()`). Doctors with the same name are now listed in id order.
+- Accounting sales lists (HMS, Medicine, Business, Restaurant, Hotel and general) no longer sort the store's every row by a second column that never changed the order (`AccountSalesRepository::findWithSearch()`). The HMS and Medicine lists page without DISTINCT. The HMS sales list went from 1.04 s to 0.46 s.
+- Medicine purchase forms and the three Accounting purchase forms load each vendor's account head in the same query (`MedicineVendorRepository::withInverseOneToOnes()`). Before, each vendor in the select box cost one more query (about 480 on the largest store).
+
+#### Fixed
+
+- Medicine Report → Product brand stock sales price (`productPurchaseStockSalesPriceReport()`):
+  - It joined every sales line of each medicine, which multiplied every total by the number of sales and filled the database server's disk with a temporary table. It now sums the purchase lines only, and also returns the quantity columns the page shows.
+  - The page is paged over the grouped rows, not over purchases.
 
 ### বাংলা
 
@@ -26,6 +37,17 @@ Each entry is written in English first, then in Bangla.
   - দুই পাশ এখন সমান রেখায়: লোগো "Sign in"-এর সমান উচ্চতায় শুরু হয়, আর টাইলের শেষ সারি কপিরাইট লাইনের সমান রেখায় শেষ হয়।
   - লগইন বাটনের নিচে POSKeeper-এর যোগাযোগের তথ্য: ঠিকানা, ফোন নম্বর, ইমেইল ও ওয়েবসাইট। নম্বরে ক্লিক করলে WhatsApp চ্যাট খোলে, ইমেইলে ক্লিক করলে মেইল অ্যাপ খোলে, আর ওয়েবসাইট নতুন ট্যাবে খোলে।
   - কপিরাইট এখন "© 2018–<চলতি বছর> Terminalbd.com"।
+- হাসপাতালের পেজগুলো দ্রুত হয়েছে (সবচেয়ে বড় স্টোর ১০১-এ মোট ১১৩টি পেজ ২০.১ সেকেন্ড থেকে ১১.০ সেকেন্ডে নেমেছে; বিস্তারিত হিসাব `docs/plans/query-performance.md`-এর "Hospital module" অংশে):
+  - হাসপাতালের পেমেন্ট ও ডাক্তার ইনভয়েসে তারিখের নতুন ইনডেক্স যোগ হয়েছে (মাইগ্রেশন `Version20261208090000`, `docs/sql/live-database-updates.sql`-এর ধাপ ১০; শুধু নতুন ইনডেক্স যোগ হয়, টেবিল লক না করেই তৈরি হয়)। HMS ড্যাশবোর্ড ০.৮২ থেকে ০.১৪ সেকেন্ডে, আর সেলস সামারি ১.৭ থেকে ০.৬৬ সেকেন্ডে নেমেছে।
+  - ইনভয়েস, ভর্তি, রিপোর্ট-প্রসেস ও প্রেসক্রিপশন তালিকার ডাক্তার ফিল্টার ড্রপডাউন এখন ইনডেক্স থেকে ডাক্তারের আইডি পড়ে, তারপর শুধু সেই ডাক্তারদের লোড করে (`InvoiceRepository::getAssignProcess()`)। একই নামের ডাক্তাররা এখন আইডি অনুযায়ী সাজানো থাকে।
+- অ্যাকাউন্টিং সেলস তালিকাগুলো (HMS, মেডিসিন, বিজনেস, রেস্টুরেন্ট, হোটেল ও সাধারণ) আর দ্বিতীয় একটি কলাম দিয়ে স্টোরের সব সারি সাজায় না; সেই কলাম ক্রমে কখনো কোনো পরিবর্তন আনত না (`AccountSalesRepository::findWithSearch()`)। HMS ও মেডিসিন তালিকার পেজিং এখন DISTINCT ছাড়া হয়। HMS সেলস তালিকা ১.০৪ থেকে ০.৪৬ সেকেন্ডে নেমেছে।
+- মেডিসিন ক্রয়ের ফর্মগুলো ও অ্যাকাউন্টিংয়ের তিনটি ক্রয় ফর্ম এখন প্রতিটি ভেন্ডরের অ্যাকাউন্ট হেড একই কোয়েরিতে লোড করে (`MedicineVendorRepository::withInverseOneToOnes()`)। আগে সিলেক্ট বক্সের প্রতিটি ভেন্ডরের জন্য আরও একটি কোয়েরি লাগত (সবচেয়ে বড় স্টোরে প্রায় ৪৮০টি)।
+
+#### সংশোধন
+
+- মেডিসিন রিপোর্ট → Product brand stock sales price (`productPurchaseStockSalesPriceReport()`):
+  - আগে এটি প্রতিটি ওষুধের সব বিক্রয় লাইন যুক্ত করত, ফলে প্রতিটি মোট অঙ্ক বিক্রয়ের সংখ্যা দিয়ে গুণ হয়ে যেত, আর অস্থায়ী টেবিলে ডাটাবেস সার্ভারের ডিস্ক ভরে যেত। এখন এটি শুধু ক্রয় লাইনের যোগফল নেয়, এবং পেজে দেখানো পরিমাণের কলামগুলোও ফেরত দেয়।
+  - পেজিং এখন ক্রয় অনুযায়ী না হয়ে গ্রুপ করা সারি অনুযায়ী হয়।
 
 ## 2026-12-05
 

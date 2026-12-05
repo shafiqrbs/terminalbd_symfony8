@@ -17,6 +17,8 @@ use App\Tool\Entity\TransactionMethod;
  * Invoice
  */
 #[ORM\Table(name: 'hms_invoice_transaction')]
+#[ORM\Index(name: 'IDX_HIT_UPDATED', columns: ['updated'])]
+#[ORM\Index(name: 'IDX_HIT_CREATED', columns: ['created'])]
 #[ORM\Entity(repositoryClass: InvoiceTransactionRepository::class)]
 class InvoiceTransaction
 {

@@ -480,16 +480,27 @@ class MedicinePurchaseRepository extends EntityRepository
             return $res;
     }
 
+    /**
+     * Report -> Product brand stock sales price: per medicine name, what was
+     * bought, returned, sold, damaged and is left, from the purchase lines.
+     *
+     * It used to also join every sales line of the medicine (for a salesPrice
+     * the page never shows). That multiplied each purchase line by the number
+     * of times the medicine was sold: millions of rows per store, sorted in a
+     * temporary table that filled the database server's disk, and every sum
+     * multiplied by that count. The quantity columns the page shows were not
+     * selected at all; they are now.
+     */
     public function productPurchaseStockSalesPriceReport(User $user , $data = [])
     {
         $config =  $user->getGlobalOption()->getMedicineConfig()->getId();
         $qb = $this->createQueryBuilder('e');
         $qb->join('e.medicinePurchaseItems','mpi');
         $qb->join('mpi.medicineStock','ms');
-        $qb->leftJoin('ms.medicineSalesItems','msi');
         $qb->leftJoin('ms.rackNo','rack');
-        // MedicineSalesItem has no salesQuantity (legacy typo); its sold quantity field is "quantity".
-        $qb->select('ms.name,rack.name AS medicineRack,ms.brandName as brandName, ms.mode as mode , sum(mpi.quantity * mpi.purchasePrice) as purchasePrice , sum(mpi.purchaseReturnQuantity * mpi.purchasePrice) as purchaseReturnPrice, sum(msi.quantity * msi.discountPrice) as salesPrice, sum(mpi.salesReturnQuantity * mpi.purchasePrice) as salesReturnPrice, sum(mpi.damageQuantity * mpi.purchasePrice) as damagePrice,  sum(mpi.remainingQuantity * mpi.purchasePrice ) as remainingPurchasePrice, sum(mpi.remainingQuantity * mpi.salesPrice ) as remainingSalesPrice');
+        $qb->select('ms.name,rack.name AS medicineRack,ms.brandName as brandName, ms.mode as mode');
+        $qb->addSelect('sum(mpi.quantity) as purchaseQuantity, sum(mpi.purchaseReturnQuantity) as purchaseReturnQuantity, sum(mpi.salesQuantity) as salesQuantity, sum(mpi.salesReturnQuantity) as salesReturnQuantity, sum(mpi.damageQuantity) as damageQuantity, sum(mpi.remainingQuantity) as remainingQuantity');
+        $qb->addSelect('sum(mpi.quantity * mpi.purchasePrice) as purchasePrice , sum(mpi.purchaseReturnQuantity * mpi.purchasePrice) as purchaseReturnPrice, sum(mpi.salesReturnQuantity * mpi.purchasePrice) as salesReturnPrice, sum(mpi.damageQuantity * mpi.purchasePrice) as damagePrice,  sum(mpi.remainingQuantity * mpi.purchasePrice ) as remainingPurchasePrice, sum(mpi.remainingQuantity * mpi.salesPrice ) as remainingSalesPrice');
         $qb->where('e.medicineConfig = :config');
         $qb->setParameter('config', $config);
         $qb->andWhere('e.process = :process');

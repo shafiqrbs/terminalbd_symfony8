@@ -30,6 +30,7 @@
 --   8. Hospital list / filter indexes         (Version20261207090000)
 --   9. Business invoices approved twice: remove the extra accounting rows
 --      (console command, writes data; after step 5)
+--  10. Hospital payment / doctor-invoice date indexes (Version20261208090000)
 --
 -- New database changes go at the end of this file as the next numbered step.
 -- =============================================================================
@@ -91,7 +92,14 @@ SELECT CONCAT('step 8: ', t.tbl, '.', t.idx),
                WHERE s.TABLE_SCHEMA = DATABASE() AND s.TABLE_NAME = t.tbl AND s.INDEX_NAME = t.idx)
 FROM (SELECT 'hms_invoice_particular' tbl, 'IDX_HIP_INVOICE_PARTICULAR' idx
       UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_ASSIGN_MODE'
-      UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_REFERRED_MODE') t;
+      UNION ALL SELECT 'hms_invoice', 'IDX_HI_CONFIG_REFERRED_MODE') t
+UNION ALL
+SELECT CONCAT('step 10: ', t.tbl, '.', t.idx),
+       EXISTS (SELECT 1 FROM information_schema.STATISTICS s
+               WHERE s.TABLE_SCHEMA = DATABASE() AND s.TABLE_NAME = t.tbl AND s.INDEX_NAME = t.idx)
+FROM (SELECT 'hms_invoice_transaction' tbl, 'IDX_HIT_UPDATED' idx
+      UNION ALL SELECT 'hms_invoice_transaction', 'IDX_HIT_CREATED'
+      UNION ALL SELECT 'hms_doctor_invoice', 'IDX_HDI_CONFIG_PROCESS_UPDATED') t;
 
 -- migrations already recorded
 SELECT version, executed_at FROM doctrine_migration_versions
@@ -744,3 +752,29 @@ FROM account_sales a
 WHERE a.processType = 'Sales' AND a.businessInvoice_id IS NOT NULL
 GROUP BY a.businessInvoice_id
 HAVING COUNT(*) > 1;
+
+
+-- =============================================================================
+-- 10. Hospital payment / doctor-invoice date indexes (Hospital speed pass)
+-- -----------------------------------------------------------------------------
+-- The sales summary, the hospital dashboard and the sales details report
+-- total payments (hms_invoice_transaction) and doctor payments
+-- (hms_doctor_invoice) for a date range. Neither table had a date index, so
+-- each total read every payment of the hospital through its invoices.
+-- Measured on a copy of live data (largest hospital, 1-21 Nov):
+-- sales summary 1.8 s -> 0.66 s, dashboard 0.86 s -> 0.14 s,
+-- sales details 0.20 s -> 0.03 s.
+-- Full figures: docs/plans/query-performance.md (migration Version20261208090000).
+-- Built online (INPLACE, LOCK=NONE). Changes data: no.
+-- Time: about 1 s per index locally (0.3M and 0.18M rows). Disk: +17 MB.
+-- Error 1061 "Duplicate key name" = already there; go to the next one.
+-- Check: step 0 lists each index with done = 1.
+-- =============================================================================
+
+ALTER TABLE hms_invoice_transaction ADD INDEX IDX_HIT_UPDATED (updated), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE hms_invoice_transaction ADD INDEX IDX_HIT_CREATED (created), ALGORITHM=INPLACE, LOCK=NONE;
+ALTER TABLE hms_doctor_invoice ADD INDEX IDX_HDI_CONFIG_PROCESS_UPDATED (hospitalConfig_id, process, updated), ALGORITHM=INPLACE, LOCK=NONE;
+
+-- Record the migration as run
+INSERT IGNORE INTO doctrine_migration_versions (version, executed_at, execution_time)
+VALUES ('DoctrineMigrations\\Version20261208090000', NOW(), 0);

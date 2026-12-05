@@ -36,7 +36,7 @@ class PurchaseOpeningType extends AbstractType
                 'choice_label' => 'companyName',
                 'attr'=>['class'=>'m-wrap span12 select2 inputs'],
                 'constraints' =>[ new NotBlank(message: 'Please select your vendor name') ],
-                'query_builder' => fn(EntityRepository $er) => $er->createQueryBuilder('e')
+                'query_builder' => fn(EntityRepository $er) => \App\Medicine\Repository\MedicineVendorRepository::withInverseOneToOnes($er->createQueryBuilder('e'), 'e')
                     ->where("e.status = 1")
                     ->andWhere("e.medicineConfig =".$this->option->getMedicineConfig()->getId())
                     ->orderBy('e.companyName','ASC'),

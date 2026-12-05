@@ -239,6 +239,87 @@ Open in Business:
   purchase/sales create and update actions only write after a submitted form,
   which has its own CSRF token.
 
+## Hospital module (2026-12-06)
+
+Store 101 (hospital config 39, the largest: 83k invoices, 83k payments),
+user 1197, MySQL buffer pool 4 GB for both runs (it was the 128 MB default
+locally; see "Server" below). 113 pages: the 96 parameterless Hospital GET
+pages that do not write, plus a 1-21 Nov copy of each list and report. PDF and
+download routes were left out (they need wkhtmltopdf). Routes that write on GET
+were left out after reading each action and the repository methods it calls:
+111 of the 286 Hospital GET routes write (deletes, approvals, status toggles,
+`/hms/invoice/new`); see "Open in Hospital".
+
+Total for the 113 pages: **20.1 s -> 11.0 s (46% less).**
+
+| Page | Before | After | What changed |
+|---|---:|---:|---|
+| HMS dashboard `/hms/` | 819 ms | 143 ms | payment and doctor-payment date indexes |
+| Report → Sales summary (1-21 Nov) | 1,658 ms | 655 ms | same |
+| Report → Sales summary (no dates) | 1,694 ms | 775 ms | same |
+| Accounting → HMS → Sales | 1,040 ms | 462 ms | no tie-break sort, no DISTINCT |
+| Invoice list (diagnostic) | 485 ms | 228 ms | doctor dropdowns from the index |
+| Admission list | 510 ms | 177 ms | same |
+| Prescription list | 363 ms | 114 ms | same |
+| Report process → patient test | 492 ms | 228 ms | same |
+| Admitted patients (1-21 Nov) | 351 ms | 38 ms | payment date index |
+| Commission group / monthly commission | 251-407 ms | 16-31 ms | same |
+| Sales details / discount details | 165-203 ms | 35-51 ms | same |
+| Monthly cash | 138 ms | 13-17 ms | same |
+| Doctor invoices (1-21 Nov) | 528 ms | 229 ms | doctor-payment index |
+
+- **Indexes** (migration `Version20261208090000`, step 10 of
+  `docs/sql/live-database-updates.sql`, +17 MB, about 1 s each locally):
+  `hms_invoice_transaction (updated)` and `(created)`, and
+  `hms_doctor_invoice (hospitalConfig_id, process, updated)`. Payments have
+  no hospital column, so a dated total used to read every payment of the
+  hospital through its invoices (83k); now it starts from the payments in the
+  date range (4k across all hospitals for 1-21 Nov). The dashboard's doctor
+  payment total: 232 ms -> 36 ms.
+- **Doctor filter dropdowns** (`InvoiceRepository::getAssignProcess()`, on
+  the invoice, admission, report-process and prescription lists, 2-3 per
+  page): the distinct doctor ids come from the round-2
+  `(hospitalConfig, doctor, invoiceMode)` index (~46 ms), then only those
+  doctors are loaded. The GROUP BY joined the doctor row for every invoice.
+  SkipScan was not used: 817 referred doctors on this store.
+- **Accounting sales list** (`AccountSalesRepository::findWithSearch()`, used
+  by the HMS, Medicine, Business, Restaurant, Hotel and general accounting
+  sales lists): dropped `addOrderBy($sort)` after `ORDER BY e.id DESC`. id is
+  unique, so the second column never changed the order (and `?sort=` had no
+  effect before either), but it made MySQL sort every row of the store. The
+  HMS and Medicine lists now page with `['distinct' => false]` (only to-one
+  joins).
+
+Checked: 105 of 113 pages render the same HTML as before (CSRF tokens and
+error-page object ids masked). The other 8 (invoice, admission, prescription
+and patient-test lists, dated and not) differ only in the order of doctors
+with the same name in the referred-doctor dropdown (now by id; it was
+whatever the sort produced). The binlog from the baseline to the end held
+only the index DDL, the migration row and a browser session (not the
+harness): no page wrote.
+
+Open in Hospital:
+
+- Sales summary still reads the hospital's whole payment history once
+  (`InvoiceTransactionRepository::todaySalesOverview()` with no `$previous`,
+  shown as the "total" row): ~0.46 s. Same method: the mode filter never
+  applies (`$mode` is checked, `$modes` is passed) and the "today" branch
+  binds `endDate` to the start date; left as is because fixing them changes
+  the numbers.
+- Doctor invoice lists (0.4-0.64 s): two whole-history `SUM(payment)` totals
+  and KNP's DISTINCT count over the invoice join.
+- Report process lists (0.6 s, 66 queries): count of every lab line of the
+  hospital.
+- Patient list: 4 queries per row (Customer's three inverse one-to-ones and
+  `entity.sales is empty`), ~10 ms in all; a fetch-join on the paged list was
+  not tried (it slowed paging in round 1).
+- 111 GET routes write; the Business `WriteRouteGuard` does not cover them.
+- Pages that return 500 (not speed): `/hms/accessories/` and
+  `/hms/accessories-purchase/` (templates missing), `/hms/doctor/new`
+  (`DoctorType.php:151` null category), `/hms/invoice-admission/particular-search`
+  and `/hms/prescription/particular-search` (find with no id),
+  `/hms/prescription/delete` (empty action).
+
 ## Still open, by impact
 
 1. **POS write path.** `lastInsertCash()` still sums the store's whole cash

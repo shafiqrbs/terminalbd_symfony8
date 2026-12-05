@@ -393,9 +393,6 @@ class AccountSalesRepository extends EntityRepository
     {
         $globalOption = $user->getGlobalOption()->getId();
 
-	    $sort = $data['sort'] ?? 'e.created';
-	    $direction = $data['direction'] ?? 'DESC';
-
         $qb = $this->createQueryBuilder('e');
         $qb->join('e.customer','customer');
         $qb->leftJoin('e.transactionMethod','transactionMethod');
@@ -411,8 +408,10 @@ class AccountSalesRepository extends EntityRepository
         $qb->where("e.globalOption = :globalOption");
         $qb->setParameter('globalOption', $globalOption);
         $this->handleSearchBetween($qb,$data);
+        // id is unique, so a second sort column never changed the order, but
+        // it made MySQL sort every row of the store instead of reading the
+        // newest ids from the index (the old ?sort= value had no effect either)
         $qb->orderBy('e.id','DESC');
-	    $qb->addOrderBy("{$sort}",$direction);
         $result = $qb->getQuery();
         return $result;
 

@@ -532,7 +532,10 @@ class ReportController extends AbstractController
         $data = $_REQUEST;
         $user = $this->getUser();
         $config = $user->getGlobalOption()->getMedicineConfig();
-        $entities = $em->getRepository(\App\Medicine\Entity\MedicinePurchase::class)->productPurchaseStockSalesPriceReport($user, $data);
+        // One row per medicine name. Paged as an array: given the grouped
+        // query, the paginator counted and paged purchases instead of rows
+        // (13 s + 5 s) and then grouped only the 25 purchases it picked.
+        $entities = $em->getRepository(\App\Medicine\Entity\MedicinePurchase::class)->productPurchaseStockSalesPriceReport($user, $data)->getArrayResult();
         $pagination = $this->paginate($entities);
         $racks = $this->em->getRepository(\App\Medicine\Entity\MedicineParticular::class)->findBy(['medicineConfig' => $config, 'particularType' => '1']);
         $modeFor = $this->em->getRepository(\App\Medicine\Entity\MedicineParticularType::class)->findBy(['modeFor' => 'brand']);
