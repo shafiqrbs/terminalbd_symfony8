@@ -47,6 +47,27 @@ class ApiPoskeeperController extends AbstractController
         return "invalid";
     }
 
+    /**
+     * Form fields, or a raw JSON body when no form fields were sent.
+     * $withQuery also merges query-string params underneath (replaces $_REQUEST).
+     * A JSON "content" sent as an array/object is re-encoded to the string the repositories expect.
+     */
+    private function getRequestData(Request $request, bool $withQuery = false): array
+    {
+        $data = $request->request->all();
+        if (empty($data) && $request->getContent() !== '') {
+            $json = json_decode($request->getContent(), true);
+            $data = is_array($json) ? $json : [];
+        }
+        if ($withQuery) {
+            $data = array_merge($request->query->all(), $data);
+        }
+        if (isset($data['content']) && is_array($data['content'])) {
+            $data['content'] = json_encode($data['content']);
+        }
+        return $data;
+    }
+
     public function checkApiLoginValidation($request)
     {
         $key =  $this->getParameter('x-api-key');
@@ -78,7 +99,7 @@ class ApiPoskeeperController extends AbstractController
     public function setupAction(Request $request)
     {
 
-        $formData = $request->request->all();
+        $formData = $this->getRequestData($request);
         $key =  $this->getParameter('x-api-key');
         $value =  $this->getParameter('x-api-value');
         $uniqueCode = $formData['uniqueCode'];
@@ -204,7 +225,7 @@ class ApiPoskeeperController extends AbstractController
     {
         set_time_limit(0);
         ignore_user_abort(true);
-        $formData = $request->request->all();
+        $formData = $this->getRequestData($request);
         $key =  $this->getParameter('x-api-key');
         $value =  $this->getParameter('x-api-value');
         $uniqueCode = $formData['uniqueCode'];
@@ -321,7 +342,7 @@ class ApiPoskeeperController extends AbstractController
     {
         set_time_limit(0);
         ignore_user_abort(true);
-        $color = $_REQUEST['color_plate'];
+        $color = $this->getRequestData($request, true)['color_plate'];
         $color_plate = $this->em->getRepository(AppsApi::class)->colourPlate($color);
         $response = new Response();
         $response->headers->set('Content-Type', 'application/json');
@@ -344,7 +365,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $array = $request->request->all();
+            $array = $this->getRequestData($request);
             $datetime = new DateTime("now");
             $user_id = (isset($array['user_id']) and $array['user_id']) ? $array['user_id']:'';
             if($user_id){
@@ -409,10 +430,10 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $transactionMethods = [1,2,3];
             $datetime = new DateTime("now");
-            $user = $this->em->getRepository(User::class)->find($_REQUEST['user_id']);
+            $user = $this->em->getRepository(User::class)->find($this->getRequestData($request, true)['user_id']);
             $dataIncome['startDate'] = (isset($data['start_date']) and $data['start_date']) ? $data['start_date']: $entity->getCreated()->format('Y-m-d');
             $dataIncome['endDate'] = (isset($data['end_date']) and $data['end_date']) ? $data['end_date']:$datetime->format('Y-m-d');
             $data['startDate'] = (isset($data['start_date']) and $data['start_date']) ? $data['start_date']: $entity->getCreated()->format('Y-m-d');
@@ -487,7 +508,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $datetime = new DateTime("now");
             $dataIncome['startDate'] = (isset($data['start_date']) and $data['start_date']) ? $data['start_date']: $entity->getCreated()->format('Y-m-d');
             $dataIncome['endDate'] = (isset($data['end_date']) and $data['end_date']) ? $data['end_date']:$datetime->format('Y-m-d');
@@ -513,7 +534,7 @@ class ApiPoskeeperController extends AbstractController
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else {
             $entity = $this->checkApiValidation($request);
-            $method_id = $request->request->get('method_id');
+            $method_id = ($this->getRequestData($request)['method_id'] ?? null);
             $entities = $this->em->getRepository(AccountCash::class)->apiAccountDetails($entity->getId(),$method_id);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -526,7 +547,7 @@ class ApiPoskeeperController extends AbstractController
     public function loginAction(Request $request)
     {
 
-        $formData = $request->request->all();
+        $formData = $this->getRequestData($request);
         $mobile = $formData['mobile'];
         $data = [];
         if( $this->checkApiLoginValidation($request) == 'invalid') {
@@ -553,7 +574,7 @@ class ApiPoskeeperController extends AbstractController
     public function storeBuildAction(Request $request)
     {
 
-        $formData = $request->request->all();
+        $formData = $this->getRequestData($request);
         $key =  $this->getParameter('x-api-key');
         $value =  $this->getParameter('x-api-value');
         $deviceId = $formData['deviceId'];
@@ -654,7 +675,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $formData = $request->request->all();
+            $formData = $this->getRequestData($request);
             $entity = $this->checkApiValidation($request);
             $setup = $this->em->getRepository(\App\Tool\Entity\GlobalOption::class)->updateSetupInformation($entity,$formData);
              $data = $this->em->getRepository(\App\Tool\Entity\GlobalOption::class)->getSetupInformation($setup);
@@ -669,7 +690,7 @@ class ApiPoskeeperController extends AbstractController
     public function createUserAction(Request $request)
     {
 
-        $formData = $request->request->all();
+        $formData = $this->getRequestData($request);
         $username = $formData['username'];
         $userExist = $this->em->getRepository(\App\User\Entity\User::class)->checkExistingUser($username);
         if( $this->checkApiValidation($request) == 'invalid') {
@@ -718,7 +739,7 @@ class ApiPoskeeperController extends AbstractController
 
     public function checkDuplicateUserAction(Request $request)
     {
-        $username = $request->request->get('username');
+        $username = ($this->getRequestData($request)['username'] ?? null);
         $user = $this->em->getRepository(\App\User\Entity\User::class)
             ->checkExistingUser($username);
         if ($user == false) {
@@ -743,7 +764,7 @@ class ApiPoskeeperController extends AbstractController
 
      public function editUserAction(Request $request)
     {
-        $username = $request->request->get('user_id');
+        $username = ($this->getRequestData($request)['user_id'] ?? null);
         $user = $this->em->getRepository(\App\User\Entity\User::class)
             ->findOneBy(['id' => $username]);
         $data = [
@@ -762,7 +783,7 @@ class ApiPoskeeperController extends AbstractController
     public function updateUserAction(Request $request)
     {
 
-        $formData = $request->request->all();
+        $formData = $this->getRequestData($request);
         $username = $formData['user_id'];
         $userExist = $this->em->getRepository(\App\User\Entity\User::class)->find($username);
         if( $this->checkApiValidation($request) == 'invalid') {
@@ -798,7 +819,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $data = $this->em->getRepository(\App\Medicine\Entity\MedicineBrand::class)->getApiDims($data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -867,8 +888,8 @@ class ApiPoskeeperController extends AbstractController
 
     public function medicineNameAction(Request $request)
     {
-        $process = $_REQUEST['process'] ?? '';
-        $keyword = $_REQUEST['keyword'] ?? '';
+        $process = $this->getRequestData($request, true)['process'] ?? '';
+        $keyword = $this->getRequestData($request, true)['keyword'] ?? '';
         set_time_limit(0);
         ignore_user_abort(true);
         if( $this->checkApiValidation($request) == 'invalid') {
@@ -960,7 +981,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
@@ -985,7 +1006,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
 
             /* @var $entity GlobalOption */
-            $id = $_REQUEST['id'] ?? '';
+            $id = $this->getRequestData($request, true)['id'] ?? '';
             $entity = $this->checkApiValidation($request);
             $data = $this->em->getRepository(AppsApi::class)->getStockEdit($entity,$id);
 
@@ -1009,7 +1030,7 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
             $em = $this->em;
-            $stockId = $_REQUEST['id'] ?? '';
+            $stockId = $this->getRequestData($request, true)['id'] ?? '';
             $entity = $this->em->getRepository(MedicineStock::class)->find($stockId);
             if(empty($entity)) {
                 $status = 'failed';
@@ -1050,9 +1071,9 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $entity = $this->checkApiValidation($request);
-            $stockId = $_REQUEST['id'] ?? '';
+            $stockId = $this->getRequestData($request, true)['id'] ?? '';
             $array = $this->em->getRepository(AppsApi::class)->apiUpdateStock($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1075,8 +1096,8 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $request->request->all();
-            $stockId = $_REQUEST['stockId'] ?? '';
+            $data = $this->getRequestData($request);
+            $stockId = $this->getRequestData($request, true)['stockId'] ?? '';
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $this->em->getRepository('MedicineBundle:MedicineMeasurement')->insertAndroidStockMeasurement($stockId,$data);
@@ -1103,14 +1124,14 @@ class ApiPoskeeperController extends AbstractController
         }else{
 
             $em = $this->em;
-            $id = $_REQUEST['id'] ?? '';
+            $id = $this->getRequestData($request, true)['id'] ?? '';
             $entity = $em->getRepository('MedicineBundle:MedicineMeasurement')->find($id);
             if (!$entity) {
                 throw $this->createNotFoundException('Unable to find MedicineStock entity.');
             }
             $em->remove($entity);
             $em->flush();
-            $stockId = $_REQUEST['stockId'] ?? '';
+            $stockId = $this->getRequestData($request, true)['stockId'] ?? '';
             $data = $this->em->getRepository('MedicineBundle:MedicineMeasurement')->getApiMeasurement($stockId);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1133,8 +1154,8 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $request->request->all();
-            $stockId = $_REQUEST['stockId'] ?? '';
+            $data = $this->getRequestData($request);
+            $stockId = $this->getRequestData($request, true)['stockId'] ?? '';
             /* @var $entity GlobalOption */
             $id = $this->em->getRepository(\App\Medicine\Entity\MedicinePrepurchaseItem::class)->insertApiPurchaseShortList($stockId);
             $data = ['id' => $id];
@@ -1159,7 +1180,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $stockId = $_REQUEST['id'] ?? '';
+            $stockId = $this->getRequestData($request, true)['id'] ?? '';
             $entity = $this->em->getRepository(\App\Medicine\Entity\MedicinePrepurchaseItem::class)->find($stockId);
             $em->remove($entity);
             $em->flush();
@@ -1186,7 +1207,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
 
             $option = $this->checkApiValidation($request);
-            $stockId = $_REQUEST['medicineId'] ?? '';
+            $stockId = $this->getRequestData($request, true)['medicineId'] ?? '';
             /* @var $entity GlobalOption */
             $data = $this->em->getRepository(\App\Medicine\Entity\MedicineStock::class)->insertApiGlobalToLocal($option,$stockId);
             $response = new Response();
@@ -1397,7 +1418,7 @@ class ApiPoskeeperController extends AbstractController
 
     public function apiPingAction(Request $request){
 
-        $data = $request->request->all();
+        $data = $this->getRequestData($request);
         $ipAddress = $_SERVER['REMOTE_ADDR'];
 
         $response = new Response();
@@ -1425,7 +1446,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
@@ -1457,7 +1478,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $data = $this->em->getRepository(\App\Business\Entity\BusinessInvoice::class)->insertApiInvoiceToken($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1479,9 +1500,9 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $entity = $this->checkApiValidation($request);
-            $stockId = $_REQUEST['id'] ?? '';
+            $stockId = $this->getRequestData($request, true)['id'] ?? '';
             if($entity->getMainApp()->getSlug() == 'miss'){
                 $data = $this->em->getRepository(\App\Medicine\Entity\MedicineStock::class)->getApiStockDelete($entity,$stockId);
             }elseif($entity->getMainApp()->getSlug() == 'restaurant'){
@@ -1510,9 +1531,9 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $entity = $this->checkApiValidation($request);
-            $stockId = $_REQUEST['id'] ?? '';
+            $stockId = $this->getRequestData($request, true)['id'] ?? '';
             $this->em->getRepository(\App\Medicine\Entity\MedicineStock::class)->updateAndroidStock($data);
             if($entity->getMainApp()->getSlug() == 'miss'){
                 $data = $this->em->getRepository(\App\Medicine\Entity\MedicineStock::class)->getApiStock($entity);
@@ -1550,7 +1571,7 @@ class ApiPoskeeperController extends AbstractController
 
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $status = $this->em->getRepository(AppsApi::class)->insertFlutterOrderProcess($entity,$deviceId,$data);
             $ipAddress = $_SERVER['REMOTE_ADDR'];
             $response = new Response();
@@ -1576,7 +1597,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $entities = $this->em->getRepository(AppsApi::class)->apiSyncList($entity);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1601,7 +1622,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $processId = $data['id'];
             $status = $this->em->getRepository(AppsApi::class)->apiSyncProcess($processId);
             $ipAddress = $_SERVER['REMOTE_ADDR'];
@@ -1639,7 +1660,7 @@ class ApiPoskeeperController extends AbstractController
              {"purchaseId":"051900113","stockId":"10717","purchasePrice":"25","quantity":"2","subTotal":"50","measurement_id":1,"unit":"Pcs"}
             ]';
 
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
 
             $status = $this->em->getRepository(AppsApi::class)->insertFlutterSalesProcess($entity,$deviceId,'sales',$data);
             $ipAddress = $_SERVER['REMOTE_ADDR'];
@@ -1659,7 +1680,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $entities = $this->em->getRepository(AppsApi::class)->apiInventorySales($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1676,7 +1697,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $entities = $this->em->getRepository(AppsApi::class)->apiInventorySalesReturn($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1693,7 +1714,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $salesId = $_REQUEST['id'];
+            $salesId = $this->getRequestData($request, true)['id'];
             $entities = $this->em->getRepository(AppsApi::class)->apiSalesInvoiceDetails($entity,$salesId);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1710,7 +1731,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $em = $this->em;
             $this->checkApiValidation($request);
-            $salesId = $_REQUEST['id'];
+            $salesId = $this->getRequestData($request, true)['id'];
             $entity = $this->em->getRepository(\App\Medicine\Entity\MedicineSales::class)->find($salesId);
             if(empty($entity)) {
                 $status = 'failed';
@@ -1737,7 +1758,7 @@ class ApiPoskeeperController extends AbstractController
         if( $this->checkApiValidation($request) == 'invalid') {
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
-            $invoice = $request->request->get('invoice');
+            $invoice = ($this->getRequestData($request)['invoice'] ?? null);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             if($entity->getMainApp()->getSlug() == 'miss'){
@@ -1798,7 +1819,7 @@ class ApiPoskeeperController extends AbstractController
         if( $this->checkApiValidation($request) == 'invalid') {
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             /* @var $option GlobalOption */
             $option = $this->checkApiValidation($request);
             $status = $this->em->getRepository(AppsApi::class)->apiInsertSalesReceive($option,$data);
@@ -1825,7 +1846,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
-            $id = $_REQUEST['id'];
+            $id = $this->getRequestData($request, true)['id'];
             $status = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiDeleteSales($id);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1848,7 +1869,7 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $status = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiApproveAccountSales($entity,$form);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -1869,7 +1890,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $formArray = $_REQUEST;
+            $formArray = $this->getRequestData($request, true);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $result = $this->em->getRepository(AppsApi::class)->apiAccountSales($entity,$formArray);
@@ -1888,7 +1909,7 @@ class ApiPoskeeperController extends AbstractController
         if( $this->checkApiValidation($request) == 'invalid') {
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $entities = $this->em->getRepository(\App\Accounting\Entity\AccountSales::class)->customerSummary($entity,$data);
@@ -1910,7 +1931,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $formArray = $_REQUEST;
+            $formArray = $this->getRequestData($request, true);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $result = $this->em->getRepository(AppsApi::class)->apiAccountSales($entity,$formArray);
@@ -1933,7 +1954,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
 
             /* @var $entity GlobalOption */
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $entity = $this->checkApiValidation($request);
             $data = $this->em->getRepository(AppsApi::class)->getApiCustomerOutstanding($entity);
             $response = new Response();
@@ -1952,7 +1973,7 @@ class ApiPoskeeperController extends AbstractController
         if( $this->checkApiValidation($request) == 'invalid') {
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
-            $formArray = $_REQUEST;
+            $formArray = $this->getRequestData($request, true);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $result = $this->em->getRepository(AppsApi::class)->apiAccountSales($entity,$formArray);
@@ -1976,7 +1997,7 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
 
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $entity = $this->checkApiValidation($request);
             $data = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->apiCreateCustomer($entity,$form);
             $response = new Response();
@@ -2000,7 +2021,7 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $data = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->apiUpdateCustomer($entity,$form);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2024,7 +2045,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $this->checkApiValidation($request);
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $data = $this->em->getRepository(\App\DomainUser\Entity\Customer::class)->apiUpdateCustomer($form);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2052,7 +2073,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $status = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->insertFlutterPurchaseProcess($entity,$deviceId,'purchase',$data);
             $ipAddress = $_SERVER['REMOTE_ADDR'];
             $response = new Response();
@@ -2071,7 +2092,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $entities = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiInventoryPurchase($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2088,7 +2109,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $entity = $this->checkApiValidation($request);
             $deviceId = $request->headers->get('X-DEVICE-ID');
-            $salesId = $_REQUEST['id'];
+            $salesId = $this->getRequestData($request, true)['id'];
             $entities = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiPurchaseInvoiceDetails($entity,$salesId);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2105,7 +2126,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
             $em = $this->em;
             $this->checkApiValidation($request);
-            $salesId = $_REQUEST['id'];
+            $salesId = $this->getRequestData($request, true)['id'];
             $entity = $this->em->getRepository(\App\Medicine\Entity\MedicinePurchase::class)->find($salesId);
             if(empty($entity)) {
                 $status = 'failed';
@@ -2136,7 +2157,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             /* @var $option GlobalOption */
             $option = $this->checkApiValidation($request);
             $status = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiInsertPurchasePayment($option,$data);
@@ -2162,7 +2183,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
-            $id = $_REQUEST['id'];
+            $id = $this->getRequestData($request, true)['id'];
             $status = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiDeleteAccountPurchase($id);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2185,7 +2206,7 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $status = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiApproveAccountPurchase($entity,$form);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2203,7 +2224,7 @@ class ApiPoskeeperController extends AbstractController
         if( $this->checkApiValidation($request) == 'invalid') {
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
-            $formArray = $_REQUEST;
+            $formArray = $this->getRequestData($request, true);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $result = $this->em->getRepository(AppsApi::class)->apiAccountPurchase($entity,$formArray);
@@ -2222,7 +2243,7 @@ class ApiPoskeeperController extends AbstractController
         if( $this->checkApiValidation($request) == 'invalid') {
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $entities = $this->em->getRepository(\App\Accounting\Entity\AccountPurchase::class)->apiVendorMedicineOutstanding($entity);
@@ -2244,7 +2265,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $formArray = $_REQUEST;
+            $formArray = $this->getRequestData($request, true);
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
             $result = $this->em->getRepository(AppsApi::class)->apiAccountPurchase($entity,$formArray);
@@ -2265,7 +2286,7 @@ class ApiPoskeeperController extends AbstractController
         }else{
 
             /* @var $entity GlobalOption */
-            $keyword = $_REQUEST['keyword'] ?? '';
+            $keyword = $this->getRequestData($request, true)['keyword'] ?? '';
             $entity = $this->checkApiValidation($request);
             $data = $this->em->getRepository(\App\Medicine\Entity\MedicineVendor::class)->getApiVendor($entity,$keyword);
 
@@ -2290,7 +2311,7 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
 
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $entity = $this->checkApiValidation($request);
             $data = $this->em->getRepository(\App\Medicine\Entity\MedicineVendor::class)->apiCreateVendor($entity,$form);
             $response = new Response();
@@ -2314,7 +2335,7 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $data = $this->em->getRepository(\App\Medicine\Entity\MedicineVendor::class)->apiGetVendor($entity,$form);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2338,7 +2359,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $this->checkApiValidation($request);
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $data = $this->em->getRepository(MedicineVendor::class)->apiUpdateVendor($form);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2366,7 +2387,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $this->em->getRepository(\App\Accounting\Entity\ExpenseAndroidProcess::class)->insertAndroidProcess($entity,$ipAddress,$deviceId,'expenditure',$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2391,9 +2412,9 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
 
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $entities = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiExpense($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2420,7 +2441,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $status =$this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiInsertExpense($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2444,7 +2465,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
-            $id = $_REQUEST['id'];
+            $id = $this->getRequestData($request, true)['id'];
             $status = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiDeleteExpense($entity,$id);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2467,7 +2488,7 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
             $entity = $this->checkApiValidation($request);
-            $form = $_REQUEST;
+            $form = $this->getRequestData($request, true);
             $status = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiApproveExpense($entity,$form);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2492,9 +2513,9 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
 
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $entities = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiExpenseCategory($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2520,9 +2541,9 @@ class ApiPoskeeperController extends AbstractController
 
             /* @var $entity GlobalOption */
 
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $entities = $this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiExpenseHead($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2562,7 +2583,7 @@ class ApiPoskeeperController extends AbstractController
 
         }else{
 
-            $data = $_REQUEST;
+            $data = $this->getRequestData($request, true);
             $entity = $this->checkApiValidation($request);
             $data = $this->em->getRepository(\App\Restaurant\Entity\Coupon::class)->getValidCouponCode($entity,$data);
             $response = new Response();
@@ -2596,7 +2617,7 @@ class ApiPoskeeperController extends AbstractController
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $user_name = strtolower($data['user_name']);
             $name = ucfirst($data['name']);
             $emailApp = $user_name.'@gmail.com';
@@ -2670,7 +2691,7 @@ class ApiPoskeeperController extends AbstractController
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $name = (isset($data['name']) and $data['name']) ? $data['name'] : '';
             $mode = (isset($data['mode']) and $data['mode']) ? $data['mode'] : '';
             $em = $this->em;
@@ -2715,7 +2736,7 @@ class ApiPoskeeperController extends AbstractController
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $id = (isset($data['id']) and $data['id']) ? $data['id'] : '';
             $name = (isset($data['name']) and $data['name']) ? $data['name'] : '';
             $em = $this->em;
@@ -2761,7 +2782,7 @@ class ApiPoskeeperController extends AbstractController
             /* @var $entity GlobalOption */
 
             $entity = $this->checkApiValidation($request);
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $status =$this->em->getRepository(\App\Report\Entity\AppsApi::class)->apiInsertLogs($entity,$data);
             $response = new Response();
             $response->headers->set('Content-Type', 'application/json');
@@ -2782,7 +2803,7 @@ class ApiPoskeeperController extends AbstractController
             return new Response('Unauthorized access.', Response::HTTP_UNAUTHORIZED);
         }else{
 
-            $data = $request->request->all();
+            $data = $this->getRequestData($request);
             $mobile = $data['mobile'];
             $username = $data['user_name'];
             $em = $this->em;
