@@ -382,6 +382,27 @@ class ItemRepository extends EntityRepository
         return  $qb;
 
     }
+
+    /**
+     * Items of the CSV/Excel download. Everything a row prints is fetched here;
+     * the average prices read each item's purchase items.
+     *
+     * @return Item[]
+     */
+    public function findForExport($inventory, array $data): array
+    {
+        unset($data['sort'], $data['direction']);
+
+        return $this->findWithSearch($inventory, $data)
+            ->leftJoin('m.productUnit', 'exportUnit')->addSelect('m', 'exportUnit')
+            ->leftJoin('m.category', 'exportCategory')->addSelect('exportCategory')
+            ->leftJoin('item.brand', 'exportBrand')->addSelect('exportBrand')
+            ->leftJoin('item.purchaseItems', 'exportPurchase')->addSelect('exportPurchase')
+            ->addOrderBy('item.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function reportFindWithSearch($inventory,$data)
     {
 

@@ -22,11 +22,21 @@ Each entry is written in English first, then in Bangla.
   - A vendor with no mobile gets a placeholder number made from the vendor id (most vendors have none), so do not call or SMS those numbers.
 - The stock and customer downloads raise PHP's memory limit to 512 MB when the server's limit is lower.
 
+#### Fixed
+
+- Inventory item export (`/inventory/item/`):
+  - The Excel export (`item_stock_export_excel`) crashed on a missing class and on a sales query that does not exist, and no page linked to it. It now downloads the stock item list and has an "Export Excel" button.
+  - The CSV and Excel files have the same 15 columns and the same rows (`App\Inventory\Service\ItemExport`), and both follow the filters on the page. Before, the CSV button always exported every item.
+  - Item names with a comma no longer shift the CSV columns.
+  - Remaining quantity is now the one shown on the page. Before, the CSV left out stock adjustments.
+  - The CSV heading "Reaming" is now "Remaining".
+
 #### Verified
 
 - The stock file for store 136 matches the sample file on all 16,283 items; only two units ("1" and "5") are now text instead of numbers.
 - The customer files for stores 227, 154 and 101 (73,920 customers) match the query row by row.
 - The vendor files for stores 227, 270 and 154 match the query row by row, and their totals match the purchase table.
+- The inventory CSV and Excel files match in every cell for the store with 3,073 items, and the remaining total matches the database.
 
 ### বাংলা
 
@@ -45,11 +55,21 @@ Each entry is written in English first, then in Bangla.
   - যে ভেন্ডরের মোবাইল নেই (বেশির ভাগেরই নেই), তার জন্য ভেন্ডর id থেকে একটি কাল্পনিক নম্বর বসানো হয়, তাই ওই নম্বরে কল বা SMS করবেন না।
 - সার্ভারের PHP মেমোরি লিমিট কম থাকলে স্টক ও কাস্টমার ডাউনলোড তা বাড়িয়ে 512 MB করে নেয়।
 
+#### সংশোধন
+
+- ইনভেন্টরি আইটেম এক্সপোর্ট (`/inventory/item/`):
+  - Excel এক্সপোর্ট (`item_stock_export_excel`) একটি অনুপস্থিত ক্লাস ও অস্তিত্বহীন একটি বিক্রির কুয়েরির কারণে ক্র্যাশ করত, আর কোনো পেজে এর লিংকও ছিল না। এখন এটি স্টক আইটেমের তালিকা ডাউনলোড করে এবং পেজে "Export Excel" বাটন আছে।
+  - CSV ও Excel ফাইলে একই ১৫টি কলাম ও একই সারি থাকে (`App\Inventory\Service\ItemExport`), আর দুটিই পেজের ফিল্টার অনুযায়ী ডাউনলোড হয়। আগে CSV বাটনে সব সময় সব আইটেম আসত।
+  - আইটেমের নামে কমা থাকলেও CSV-এর কলাম আর সরে যায় না।
+  - অবশিষ্ট পরিমাণ এখন পেজে যা দেখায় তা-ই। আগে CSV-তে স্টক অ্যাডজাস্টমেন্ট বাদ পড়ত।
+  - CSV-এর "Reaming" শিরোনাম এখন "Remaining"।
+
 #### যাচাই
 
 - স্টোর ১৩৬-এর স্টক ফাইল নমুনা ফাইলের ১৬,২৮৩টি আইটেমের সঙ্গেই মিলেছে; শুধু দুটি ইউনিট ("1" ও "5") এখন সংখ্যার বদলে টেক্সট।
 - স্টোর ২২৭, ১৫৪ ও ১০১-এর (৭৩,৯২০ কাস্টমার) কাস্টমার ফাইল কুয়েরির প্রতিটি সারির সঙ্গে মিলেছে।
 - স্টোর ২২৭, ২৭০ ও ১৫৪-এর ভেন্ডর ফাইল কুয়েরির প্রতিটি সারির সঙ্গে মিলেছে, আর মোট টাকা ক্রয়ের টেবিলের সঙ্গে মিলেছে।
+- ৩,০৭৩ আইটেমের স্টোরে ইনভেন্টরির CSV ও Excel ফাইলের প্রতিটি ঘর মিলেছে, আর মোট অবশিষ্ট পরিমাণ ডাটাবেসের সঙ্গে মিলেছে।
 
 ## 2026-12-06
 

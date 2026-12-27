@@ -36,7 +36,9 @@
                         <div class="actions">
                             <div class="btn-group">
                             <a class="btn red" href="{{ path('item_new') }}"><i class="icon-plus-sign"></i>&nbsp; Create</a>
-                            <a class="btn purple" href="{{ path('item_stock_export_csv') }}"><i class="fa fa-file-excel-o"></i>&nbsp; Export CSV</a>
+                            {% set exportFilters = app.request.query.all|filter((v, k) => k not in ['page', 'sort', 'direction']) %}
+                            <a class="btn purple" href="{{ path('item_stock_export_csv', exportFilters) }}"><i class="fa fa-file-excel-o"></i>&nbsp; Export CSV</a>
+                            <a class="btn green" href="{{ path('item_stock_export_excel', exportFilters) }}"><i class="icon-download-alt"></i>&nbsp; Export Excel</a>
                             <a href="{{ path('barcode_item_add') }}" id="btn-create-barcode" class="btn yellow"  onclick="return prepareBarCode()" >Barcode <i class="icon-barcode"></i></a>
                                 {% if app.user.granted("ROLE_DOMAIN")  %}
                                         <a class="btn" href="#" data-toggle="dropdown" data-hover="dropdown" data-close-others="true">
