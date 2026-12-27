@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\DomainUser\Entity\Customer;
 use App\DomainUser\Form\CustomerEditType;
 use App\DomainUser\Form\CustomerType;
+use App\DomainUser\Service\CustomerOutstandingExport;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use JMS\SecurityExtraBundle\Annotation\Secure;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -60,6 +61,31 @@ class CustomerController extends AbstractController
             'entities' => $pagination,
             'searchForm' => $data,
         ));
+    }
+
+    /**
+     * Excel download of the store's customers.
+     * ?outstanding=no writes 0 in the three amount columns.
+     */
+    #[IsGranted(new Expression("is_granted('ROLE_CRM_MANAGER') or is_granted('ROLE_DOMAIN')"))]
+    public function exportAction(Request $request, CustomerOutstandingExport $export): Response
+    {
+        // the largest store has 74,000 customers; never lower a higher (or unlimited) server limit
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+        if ($limit > 0 && $limit < 512 * 1024 * 1024) {
+            ini_set('memory_limit', '512M');
+        }
+
+        $globalOptionId = (int) $this->getUser()->getGlobalOption()->getId();
+        $rows = $this->em->getRepository(Customer::class)->findForOutstandingExport($globalOptionId);
+
+        $file = $export->write($rows, $request->query->get('outstanding') !== 'no');
+        $name = sprintf('customer_export_%d_%s.xlsx', $globalOptionId, date('Ymd_His'));
+
+        $response = $this->file($file, $name);
+        $response->headers->set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        return $response->deleteFileAfterSend();
     }
 
      #[IsGranted(new Expression("is_granted('ROLE_CRM') or is_granted('ROLE_DOMAIN')"))]

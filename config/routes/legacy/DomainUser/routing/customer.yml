@@ -4,6 +4,11 @@ domain_customer:
     path: /
     defaults:
         _controller: 'App\DomainUser\Controller\CustomerController::indexAction'
+domain_customer_export:
+    path: /export
+    defaults:
+        _controller: 'App\DomainUser\Controller\CustomerController::exportAction'
+    methods: GET
 domain_association_member:
     path: /association-member
     defaults:

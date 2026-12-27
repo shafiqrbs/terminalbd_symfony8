@@ -53,6 +53,10 @@
                                     <i class="icon-tasks"></i>
                                 </a>
                                 <ul class="dropdown-menu pull-right">
+                                    {% set exportFilters = app.request.query.all|filter((v, k) => k not in ['page', 'sort', 'direction']) %}
+                                    <li><a href="{{ path('medicine_stock_export', exportFilters|merge({'remaining': 'yes'})) }}"><i class="icon-download-alt"></i>&nbsp; Excel (Remaining Stock: Yes)</a></li>
+                                    <li><a href="{{ path('medicine_stock_export', exportFilters|merge({'remaining': 'no'})) }}"><i class="icon-download-alt"></i>&nbsp; Excel (Remaining Stock: No)</a></li>
+                                    <li class="divider"></li>
                                     <li><a href="{{ path('medicine_update_remaining_quantity') }}"><i class="icon-th-list"></i>&nbsp; Stock Remaining</a></li>
                                     <li><a href="javascript:" class="migration" data-action="{{ path('medicine_particular_migration') }}"><i class="icon-th-list"></i>&nbsp; Particular</a></li>
                                     <li><a href="javascript:" class="migration" data-action="{{ path('medicine_stock_migration') }}"><i class="icon-th-list"></i>&nbsp; Stock</a></li>

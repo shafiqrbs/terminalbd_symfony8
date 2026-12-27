@@ -3,6 +3,44 @@
 Each entry is written in English first, then in Bangla.
 প্রতিটি পরিবর্তন প্রথমে ইংরেজিতে, তারপর বাংলায় লেখা হয়েছে।
 
+## 2026-12-27
+
+### English
+
+#### Added
+
+- Medicine stock Excel download (`/medicine/stock/`, Tools menu, store owners only; `GET /medicine/stock/export`):
+  - Two choices. "Remaining Stock: Yes" puts the remaining quantity in the `OpeningStock` column, and "Remaining Stock: No" writes 0 there.
+  - The file has the 12 columns of the `medicine_export_*.xlsx` files and follows the filters on the page. Barcodes are saved as text, so leading zeros are kept.
+- Customer Excel download (`/crm/`, "Download Excel" button, store owners and CRM managers; `GET /crm/export`):
+  - Two choices. "With Outstanding" has each customer's sales, receive and outstanding amounts, highest outstanding first. "Without Outstanding" has the same customers with 0 in the three amount columns.
+  - It lists customers with at least one approved sales entry. The page's search filters do not change it.
+  - Mobiles without a leading 0 get one, and `88017…` / `+88017…` become `017…`. A customer with no mobile gets a placeholder number made from the customer id, so do not send SMS to those numbers. The database is not changed.
+- Both downloads raise PHP's memory limit to 512 MB when the server's limit is lower.
+
+#### Verified
+
+- The stock file for store 136 matches the sample file on all 16,283 items; only two units ("1" and "5") are now text instead of numbers.
+- The customer files for stores 227, 154 and 101 (73,920 customers) match the query row by row.
+
+### বাংলা
+
+#### সংযোজন
+
+- মেডিসিন স্টকের Excel ডাউনলোড (`/medicine/stock/`, Tools মেনু, শুধু স্টোর মালিকের জন্য; `GET /medicine/stock/export`):
+  - দুটি অপশন আছে। "Remaining Stock: Yes" দিলে `OpeningStock` কলামে অবশিষ্ট স্টকের পরিমাণ থাকে, আর "Remaining Stock: No" দিলে সেখানে 0 থাকে।
+  - ফাইলে `medicine_export_*.xlsx` ফাইলের ১২টি কলামই আছে এবং পেজে দেওয়া ফিল্টার অনুযায়ী ডাউনলোড হয়। বারকোড টেক্সট হিসেবে থাকে, তাই শুরুর শূন্য হারায় না।
+- কাস্টমারের Excel ডাউনলোড (`/crm/`, "Download Excel" বাটন, স্টোর মালিক ও CRM ম্যানেজারের জন্য; `GET /crm/export`):
+  - দুটি অপশন আছে। "With Outstanding" দিলে প্রত্যেক কাস্টমারের বিক্রি, জমা ও বকেয়া থাকে, বেশি বকেয়া আগে। "Without Outstanding" দিলে একই কাস্টমার থাকে, তবে টাকার তিনটি কলামে 0 থাকে।
+  - যেসব কাস্টমারের অন্তত একটি অনুমোদিত বিক্রির এন্ট্রি আছে, শুধু তারাই তালিকায় আসে। পেজের সার্চ ফিল্টারে এই তালিকা বদলায় না।
+  - মোবাইল নম্বরের শুরুতে 0 না থাকলে যোগ করা হয়, আর `88017…` / `+88017…` হয়ে যায় `017…`। যে কাস্টমারের মোবাইল নেই, তার জন্য কাস্টমার id থেকে একটি কাল্পনিক নম্বর বসানো হয়, তাই ওই নম্বরে SMS পাঠাবেন না। ডাটাবেসে কোনো পরিবর্তন হয় না।
+- সার্ভারের PHP মেমোরি লিমিট কম থাকলে দুটি ডাউনলোডই তা বাড়িয়ে 512 MB করে নেয়।
+
+#### যাচাই
+
+- স্টোর ১৩৬-এর স্টক ফাইল নমুনা ফাইলের ১৬,২৮৩টি আইটেমের সঙ্গেই মিলেছে; শুধু দুটি ইউনিট ("1" ও "5") এখন সংখ্যার বদলে টেক্সট।
+- স্টোর ২২৭, ১৫৪ ও ১০১-এর (৭৩,৯২০ কাস্টমার) কাস্টমার ফাইল কুয়েরির প্রতিটি সারির সঙ্গে মিলেছে।
+
 ## 2026-12-06
 
 ### English

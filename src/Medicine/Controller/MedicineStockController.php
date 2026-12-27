@@ -11,6 +11,7 @@ use App\Medicine\Entity\MedicineSalesItem;
 use App\Medicine\Entity\MedicineStock;
 use App\Medicine\Form\AccessoriesStockType;
 use App\Medicine\Form\MedicineStockType;
+use App\Medicine\Service\MedicineStockExport;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -69,6 +70,31 @@ class MedicineStockController extends AbstractController
             'searchForm' => $data,
         ));
 
+    }
+
+    /**
+     * Excel download of the stock list, with the list's current filters.
+     * ?remaining=no writes 0 in OpeningStock instead of the remaining quantity.
+     */
+    #[IsGranted('ROLE_DOMAIN')]
+    public function exportAction(Request $request, MedicineStockExport $export): Response
+    {
+        // 18,500 items need about 270 MB; never lower a higher (or unlimited) server limit
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+        if ($limit > 0 && $limit < 512 * 1024 * 1024) {
+            ini_set('memory_limit', '512M');
+        }
+
+        $config = $this->getUser()->getGlobalOption()->getMedicineConfig();
+        $rows = $this->em->getRepository(MedicineStock::class)->findForExport($config, $request->query->all());
+
+        $file = $export->write($rows, $request->query->get('remaining') !== 'no');
+        $name = sprintf('medicine_export_%d_%s.xlsx', $config->getId(), date('Ymd_His'));
+
+        $response = $this->file($file, $name);
+        $response->headers->set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        return $response->deleteFileAfterSend();
     }
 
     #[IsGranted('ROLE_MEDICINE_STOCK')]

@@ -2,6 +2,11 @@ medicine_stock:
     path:     /
     defaults: { _controller: 'App\Medicine\Controller\MedicineStockController::indexAction' }
 
+medicine_stock_export:
+    path:     /export
+    defaults: { _controller: 'App\Medicine\Controller\MedicineStockController::exportAction' }
+    methods:  [GET]
+
 medicine_stock_selected_preview:
     path:     /stock-selected-preview
     defaults: { _controller: 'App\Medicine\Controller\MedicineStockController::selectedPreviewAction' }

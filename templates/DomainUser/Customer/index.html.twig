@@ -37,6 +37,13 @@
                             <div class="btn-group">
                                 <a class="btn red" href="{{ path('domain_customer_new') }}"><i class="icon-th-list"></i>&nbsp;New Customer</a>
                                 <a class="btn purple" href="{{ path('domain_gp_customer_import') }}"><i class="icon-th-list"></i>&nbsp;Import Customer</a>
+                                {% if is_granted('ROLE_DOMAIN') or is_granted('ROLE_CRM_MANAGER') %}
+                                <a class="btn green" href="#" data-toggle="dropdown" data-hover="dropdown" data-close-others="true"><i class="icon-download-alt"></i>&nbsp;Download Excel <i class="icon-angle-down"></i></a>
+                                <ul class="dropdown-menu pull-right">
+                                    <li><a href="{{ path('domain_customer_export', {'outstanding': 'yes'}) }}"><i class="icon-download-alt"></i>&nbsp; With Outstanding</a></li>
+                                    <li><a href="{{ path('domain_customer_export', {'outstanding': 'no'}) }}"><i class="icon-download-alt"></i>&nbsp; Without Outstanding</a></li>
+                                </ul>
+                                {% endif %}
                             </div>
                         </div>
                     </div>

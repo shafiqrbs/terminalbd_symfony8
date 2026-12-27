@@ -437,6 +437,42 @@ class CustomerRepository extends EntityRepository
 
     }
 
+    /**
+     * Customers of the CRM Excel download: everyone with an approved
+     * account_sales row, with sales, receive and outstanding (never below 0).
+     * A customer without a mobile gets a placeholder number made from the id.
+     */
+    public function findForOutstandingExport(int $globalOptionId): array
+    {
+        $sql = <<<'SQL'
+            SELECT
+                c.name AS name,
+                COALESCE(
+                    NULLIF(TRIM(c.mobile), ''),
+                    CONCAT(
+                        '01',
+                        ELT((c.id % 7) + 1, '3','4','5','6','7','8','9'),
+                        LPAD(c.id % 100000000, 8, '0')
+                    )
+                ) AS mobile,
+                c.email AS email,
+                c.address AS address,
+                ROUND(COALESCE(SUM(e.totalAmount), 0), 0) AS totalAmount,
+                ROUND(COALESCE(SUM(e.amount), 0), 0) AS receive,
+                ROUND(GREATEST(COALESCE(SUM(e.totalAmount), 0) - COALESCE(SUM(e.amount), 0), 0), 0) AS amount
+            FROM account_sales e
+            INNER JOIN Customer c ON c.id = e.customer_id
+            WHERE e.globalOption_id = :globalOption
+              AND e.process = 'approved'
+              AND NULLIF(TRIM(c.name), '') IS NOT NULL
+            GROUP BY c.id
+            ORDER BY amount DESC, c.id ASC
+            SQL;
+
+        return $this->getEntityManager()->getConnection()
+            ->fetchAllAssociative($sql, ['globalOption' => $globalOptionId]);
+    }
+
     public function customerCount($globalOption,$id,$mobile)
     {
 

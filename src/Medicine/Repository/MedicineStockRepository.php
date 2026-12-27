@@ -163,6 +163,31 @@ class MedicineStockRepository extends EntityRepository
 
     public function findWithSearch($config,$data){
 
+        return $this->searchQueryBuilder($config,$data)->getQuery();
+    }
+
+    /**
+     * Rows of the stock Excel download: the same filters as the stock list,
+     * read as plain arrays because a store can have 18,000+ items.
+     */
+    public function findForExport($config, array $data): array
+    {
+        unset($data['sort'], $data['direction']);
+
+        return $this->searchQueryBuilder($config, $data)
+            ->leftJoin('e.unit', 'exportUnit')
+            ->leftJoin('e.rackNo', 'exportRack')
+            ->leftJoin('e.accessoriesBrand', 'exportBrand')
+            ->select('e.barcode', 'exportUnit.name AS unitName', 'e.name', 'e.minQuantity', 'e.remainingQuantity')
+            ->addSelect('e.purchasePrice', 'e.salesPrice', 'exportRack.name AS rackName', 'e.brandName')
+            ->addSelect('exportBrand.name AS accessoriesBrandName', 'e.averagePurchasePrice', 'e.averageSalesPrice', 'e.slug')
+            ->orderBy('e.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    private function searchQueryBuilder($config, $data): \Doctrine\ORM\QueryBuilder
+    {
         $sort = $data['sort'] ?? 'e.name';
         $direction = $data['direction'] ?? 'ASC';
         $process = $data['process'] ?? '';
@@ -227,8 +252,7 @@ class MedicineStockRepository extends EntityRepository
         }
         $this->handleSearchBetween($qb,$data);
         $qb->orderBy("{$sort}",$direction);
-        $result = $qb->getQuery();
-        return  $result;
+        return $qb;
     }
 
     public function insertBarcodeMedicineStock($config,$data)
