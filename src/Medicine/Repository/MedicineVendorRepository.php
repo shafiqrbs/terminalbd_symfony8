@@ -48,6 +48,40 @@ class MedicineVendorRepository extends EntityRepository
 
     }
 
+    /**
+     * Vendors of the Excel download: everyone with an approved account_purchase
+     * row, with the outstanding (purchase - payment; negative = paid in advance).
+     * A vendor without a mobile gets a placeholder number made from the id.
+     */
+    public function findForOutstandingExport(int $globalOptionId): array
+    {
+        $sql = <<<'SQL'
+            SELECT
+                v.companyName AS company_name,
+                COALESCE(NULLIF(TRIM(v.name), ''), v.companyName) AS name,
+                COALESCE(
+                    NULLIF(TRIM(v.mobile), ''),
+                    CONCAT(
+                        '01',
+                        ELT((v.id % 7) + 1, '3','4','5','6','7','8','9'),
+                        LPAD(v.id % 100000000, 8, '0')
+                    )
+                ) AS mobile,
+                v.email AS email,
+                v.address AS address,
+                (COALESCE(SUM(e.purchaseAmount), 0) - COALESCE(SUM(e.payment), 0)) AS amount
+            FROM account_purchase e
+            INNER JOIN medicine_vendor v ON v.id = e.medicineVendor_id
+            WHERE e.globalOption_id = :globalOption
+              AND e.process = 'approved'
+            GROUP BY v.id
+            ORDER BY SUM(e.purchaseAmount) DESC, v.id ASC
+            SQL;
+
+        return $this->getEntityManager()->getConnection()
+            ->fetchAllAssociative($sql, ['globalOption' => $globalOptionId]);
+    }
+
     public function getVendorLists($config)
     {
 

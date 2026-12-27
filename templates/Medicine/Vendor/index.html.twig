@@ -34,6 +34,9 @@
                             <div class="btn-group">
                                 <a class="btn red" href="{{ path('medicine_vendor_new') }}"><i class="icon-plus-sign"></i> Add Vendor</a>
                                 <a class="btn" href="{{ path('medicine_vendor') }}"><i class="icon-th-list"></i> Vendor</a>
+                                {% if is_granted('ROLE_DOMAIN') or is_granted('ROLE_MEDICINE_PURCHASE') %}
+                                <a class="btn green" href="{{ path('medicine_vendor_export') }}"><i class="icon-download-alt"></i> Download Excel</a>
+                                {% endif %}
                             </div>
                         </div>
                     </div>

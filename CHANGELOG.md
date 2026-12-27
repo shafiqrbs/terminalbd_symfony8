@@ -16,12 +16,17 @@ Each entry is written in English first, then in Bangla.
   - Two choices. "With Outstanding" has each customer's sales, receive and outstanding amounts, highest outstanding first. "Without Outstanding" has the same customers with 0 in the three amount columns.
   - It lists customers with at least one approved sales entry. The page's search filters do not change it.
   - Mobiles without a leading 0 get one, and `88017…` / `+88017…` become `017…`. A customer with no mobile gets a placeholder number made from the customer id, so do not send SMS to those numbers. The database is not changed.
-- Both downloads raise PHP's memory limit to 512 MB when the server's limit is lower.
+- Vendor Excel download (`/medicine/vendor/`, "Download Excel" button, store owners and users with the medicine purchase role; `GET /medicine/vendor/export`):
+  - It has company name, name, mobile, email, address and outstanding (purchase minus payment), with the largest total purchase first. A negative amount means the vendor was paid more than was purchased.
+  - It lists vendors with at least one approved purchase entry. The page's search box does not change it.
+  - A vendor with no mobile gets a placeholder number made from the vendor id (most vendors have none), so do not call or SMS those numbers.
+- The stock and customer downloads raise PHP's memory limit to 512 MB when the server's limit is lower.
 
 #### Verified
 
 - The stock file for store 136 matches the sample file on all 16,283 items; only two units ("1" and "5") are now text instead of numbers.
 - The customer files for stores 227, 154 and 101 (73,920 customers) match the query row by row.
+- The vendor files for stores 227, 270 and 154 match the query row by row, and their totals match the purchase table.
 
 ### বাংলা
 
@@ -34,12 +39,17 @@ Each entry is written in English first, then in Bangla.
   - দুটি অপশন আছে। "With Outstanding" দিলে প্রত্যেক কাস্টমারের বিক্রি, জমা ও বকেয়া থাকে, বেশি বকেয়া আগে। "Without Outstanding" দিলে একই কাস্টমার থাকে, তবে টাকার তিনটি কলামে 0 থাকে।
   - যেসব কাস্টমারের অন্তত একটি অনুমোদিত বিক্রির এন্ট্রি আছে, শুধু তারাই তালিকায় আসে। পেজের সার্চ ফিল্টারে এই তালিকা বদলায় না।
   - মোবাইল নম্বরের শুরুতে 0 না থাকলে যোগ করা হয়, আর `88017…` / `+88017…` হয়ে যায় `017…`। যে কাস্টমারের মোবাইল নেই, তার জন্য কাস্টমার id থেকে একটি কাল্পনিক নম্বর বসানো হয়, তাই ওই নম্বরে SMS পাঠাবেন না। ডাটাবেসে কোনো পরিবর্তন হয় না।
-- সার্ভারের PHP মেমোরি লিমিট কম থাকলে দুটি ডাউনলোডই তা বাড়িয়ে 512 MB করে নেয়।
+- ভেন্ডরের Excel ডাউনলোড (`/medicine/vendor/`, "Download Excel" বাটন, স্টোর মালিক ও মেডিসিন পারচেজ রোলের ইউজারের জন্য; `GET /medicine/vendor/export`):
+  - এতে কোম্পানির নাম, নাম, মোবাইল, ইমেইল, ঠিকানা ও বকেয়া (ক্রয় থেকে পেমেন্ট বাদ) থাকে, মোট ক্রয় যার বেশি সে আগে। টাকার পরিমাণ ঋণাত্মক হলে বুঝতে হবে, ক্রয়ের চেয়ে বেশি পেমেন্ট করা হয়েছে।
+  - যেসব ভেন্ডরের অন্তত একটি অনুমোদিত ক্রয়ের এন্ট্রি আছে, শুধু তারাই তালিকায় আসে। পেজের সার্চ বক্সে এই তালিকা বদলায় না।
+  - যে ভেন্ডরের মোবাইল নেই (বেশির ভাগেরই নেই), তার জন্য ভেন্ডর id থেকে একটি কাল্পনিক নম্বর বসানো হয়, তাই ওই নম্বরে কল বা SMS করবেন না।
+- সার্ভারের PHP মেমোরি লিমিট কম থাকলে স্টক ও কাস্টমার ডাউনলোড তা বাড়িয়ে 512 MB করে নেয়।
 
 #### যাচাই
 
 - স্টোর ১৩৬-এর স্টক ফাইল নমুনা ফাইলের ১৬,২৮৩টি আইটেমের সঙ্গেই মিলেছে; শুধু দুটি ইউনিট ("1" ও "5") এখন সংখ্যার বদলে টেক্সট।
 - স্টোর ২২৭, ১৫৪ ও ১০১-এর (৭৩,৯২০ কাস্টমার) কাস্টমার ফাইল কুয়েরির প্রতিটি সারির সঙ্গে মিলেছে।
+- স্টোর ২২৭, ২৭০ ও ১৫৪-এর ভেন্ডর ফাইল কুয়েরির প্রতিটি সারির সঙ্গে মিলেছে, আর মোট টাকা ক্রয়ের টেবিলের সঙ্গে মিলেছে।
 
 ## 2026-12-06
 

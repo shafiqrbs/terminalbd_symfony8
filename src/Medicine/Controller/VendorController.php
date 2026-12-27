@@ -10,9 +10,13 @@ use Exception;
 use Symfony\Component\Form\Form;
 use App\Medicine\Entity\MedicineVendor;
 use App\Medicine\Form\VendorType;
+use App\Medicine\Service\VendorOutstandingExport;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\ExpressionLanguage\Expression;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Vendor controller.
@@ -56,6 +60,21 @@ class VendorController extends AbstractController
             'entities' => $pagination,
             'searchForm'   => $data,
         ]);
+    }
+
+    /**
+     * Excel download of the store's vendors with their outstanding.
+     */
+    #[IsGranted(new Expression("is_granted('ROLE_MEDICINE_PURCHASE') or is_granted('ROLE_DOMAIN')"))]
+    public function exportAction(VendorOutstandingExport $export): Response
+    {
+        $globalOptionId = (int) $this->getUser()->getGlobalOption()->getId();
+        $file = $export->write($this->em->getRepository(MedicineVendor::class)->findForOutstandingExport($globalOptionId));
+
+        $response = $this->file($file, sprintf('vendor_export_%d_%s.xlsx', $globalOptionId, date('Ymd_His')));
+        $response->headers->set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        return $response->deleteFileAfterSend();
     }
 
     /**
