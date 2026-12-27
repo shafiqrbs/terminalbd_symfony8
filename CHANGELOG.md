@@ -26,10 +26,10 @@ Each entry is written in English first, then in Bangla.
 
 - Inventory item export (`/inventory/item/`):
   - The Excel export (`item_stock_export_excel`) crashed on a missing class and on a sales query that does not exist, and no page linked to it. It now downloads the stock item list and has an "Export Excel" button.
+  - The column labels are the CSV's existing ones, unchanged.
   - The CSV and Excel files have the same 15 columns and the same rows (`App\Inventory\Service\ItemExport`), and both follow the filters on the page. Before, the CSV button always exported every item.
   - Item names with a comma no longer shift the CSV columns.
   - Remaining quantity is now the one shown on the page. Before, the CSV left out stock adjustments.
-  - The CSV heading "Reaming" is now "Remaining".
 
 #### Verified
 
@@ -59,10 +59,10 @@ Each entry is written in English first, then in Bangla.
 
 - ইনভেন্টরি আইটেম এক্সপোর্ট (`/inventory/item/`):
   - Excel এক্সপোর্ট (`item_stock_export_excel`) একটি অনুপস্থিত ক্লাস ও অস্তিত্বহীন একটি বিক্রির কুয়েরির কারণে ক্র্যাশ করত, আর কোনো পেজে এর লিংকও ছিল না। এখন এটি স্টক আইটেমের তালিকা ডাউনলোড করে এবং পেজে "Export Excel" বাটন আছে।
+  - কলামের শিরোনাম CSV-তে আগে যা ছিল তা-ই আছে, বদলানো হয়নি।
   - CSV ও Excel ফাইলে একই ১৫টি কলাম ও একই সারি থাকে (`App\Inventory\Service\ItemExport`), আর দুটিই পেজের ফিল্টার অনুযায়ী ডাউনলোড হয়। আগে CSV বাটনে সব সময় সব আইটেম আসত।
   - আইটেমের নামে কমা থাকলেও CSV-এর কলাম আর সরে যায় না।
   - অবশিষ্ট পরিমাণ এখন পেজে যা দেখায় তা-ই। আগে CSV-তে স্টক অ্যাডজাস্টমেন্ট বাদ পড়ত।
-  - CSV-এর "Reaming" শিরোনাম এখন "Remaining"।
 
 #### যাচাই
 

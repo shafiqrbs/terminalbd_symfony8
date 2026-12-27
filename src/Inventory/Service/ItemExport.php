@@ -16,7 +16,7 @@ class ItemExport
 {
     private const HEADINGS = [
         'Barcode', 'Model', 'Name', 'Category Name', 'Brand', 'Unit', 'Purchase', 'Purchase Return', 'Sales',
-        'Sales Return', 'Damage', 'Remaining', 'Avg Purchase', 'Avg Sales', 'Sales Price',
+        'Sales Return', 'Damage', 'Reaming', 'Avg Purchase', 'Avg Sales', 'Sales Price',
     ];
 
     /** The first columns are text, the rest numbers. */
